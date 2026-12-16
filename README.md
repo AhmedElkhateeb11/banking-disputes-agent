@@ -22,6 +22,14 @@ uv run pytest -q
 uv run python -m scripts.check_leaks
 ```
 
+## Regenerate the data
+The mock bank (`data/world/`) and the eval cases (`evals/cases/`) come from one seed. A test fails if the committed files differ from what the generator produces.
+```
+uv run python -m scripts.generate_world --seed 42
+uv run python -m scripts.generate_disputes --seed 42
+```
+To add a situation, add a function to `scripts/worldgen/scenarios.py` and regenerate.
+
 Project rules are in `AGENTS.md` and the full specification is in `CLAUDE.md`.
 
 ## Monitoring
