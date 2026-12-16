@@ -19,7 +19,17 @@ for setup and trusted analyst code. The agent process gets the reader login for 
 
 A write locks the case, checks for a saved response and locks disputed purchases in ID order.
 The purchase allocation includes prior returns and reserves chargebacks against duplicate payouts.
-The case total also gates cumulative provisional credit. A proposal fingerprint covers the tool
+The case stores final payments, outstanding credit and lifetime credit issued separately.
+The approval threshold uses lifetime credit. A final payment absorbs credit and allocates only
+the difference. Declining releases outstanding credit and is blocked after a final payment.
+Each case tracks its provisional share per purchase so a release preserves other cases' funds.
+A case cannot close as paid while credit is outstanding.
+
+Escalation permits only analyst-approved final actions, including a freeze or closure.
+Owner code calls `record_customer_reply(db, case_id)` to reopen a case awaiting information.
+The audit records receipt without the customer's message.
+
+A proposal fingerprint covers the tool
 and canonical arguments. Only a human-facing process with owner privileges issues a random
 approval. It stores a digest and an expiry. Consumption, execution, the retry result and the
 append-only event commit together. A retry uses the same key. Submitting an approval starts

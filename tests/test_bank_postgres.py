@@ -16,7 +16,8 @@ from scripts.seed_bank import seed
 from services.core_banking_mcp import bank, reads
 from services.core_banking_mcp.bank import DB, action, issue_approval, scope
 from services.tools.auth import Identity
-from services.tools.schema import Applied, Code, Pending, Profile, failure
+from services.tools.schema import WRITES, Applied, Code, Pending, Profile, failure
+from services.world.policy import policy_values
 
 
 @pytest.fixture
@@ -100,9 +101,128 @@ def test_actions_and_reseed(database: DB) -> None:
     assert isinstance(
         action(Identity("unit", "executor", "credit"), "issue_provisional_credit", params), Applied
     )
-    assert action(Identity("unit", "executor", "over"), tool, params) == failure(Code.LIMIT)
+    assert action(Identity("unit", "executor", "over"), tool, params | {"amount": "60"}) == failure(
+        Code.LIMIT
+    )
+    assert attempt("close_case", DECLINE) == failure(Code.LIMIT)
     seed(database)
-    assert database.execute("SELECT paid FROM cases WHERE case_id='unit'").fetchone() == {"paid": Decimal(82)}
+    assert database.execute(
+        "SELECT paid,provisional,credit_issued FROM cases WHERE case_id='unit'"
+    ).fetchone() == {
+        "credit_issued": 41,
+        "paid": 41,
+        "provisional": 41,
+    }
+    assert approved(database, REFUND, money(20)).credit_reversed == "21.00"
+
+
+CREDIT = "issue_provisional_credit"
+REFUND = "issue_final_refund"
+DECLINE = {"outcome": "decline", "rationale": "test", "cited_clauses": ["DHP-9.4"]}
+ESCALATE = {"reason": "review", "context_package": {"summary": "test"}}
+QUESTION = {"question_template_id": "receipt", "params": {}}
+
+
+def money(amount: int | Decimal) -> dict[str, str]:
+    return {"amount": str(amount), "currency": "EGP"}
+
+
+def attempt(tool: str, params: bank.Row, approval: str = "") -> bank.Action:
+    return action(Identity("unit", "single", str(uuid4()), approval), tool, params)
+
+
+def approved(db: DB, tool: str, params: bank.Row) -> Applied:
+    pending = attempt(tool, params)
+    assert isinstance(pending, Pending)
+    token = issue_approval(db, "unit", pending.proposal_id, "Analyst")
+    result = attempt(tool, params, token)
+    assert isinstance(result, Applied)
+    return result
+
+
+@pytest.mark.parametrize(
+    ("tool", "params", "credit", "final"),
+    [
+        (REFUND, money(100), 100, 100),
+        ("file_chargeback", {"reason_code": "NRC", "amount": "100"}, 100, 100),
+        (REFUND, money(35), 100, 35),
+        (REFUND, money(100), 35, 100),
+        ("close_case", DECLINE, 100, 0),
+    ],
+)
+def test_settlement(database: DB, tool: str, params: bank.Row, credit: int, final: int) -> None:
+    assert isinstance(attempt(CREDIT, money(credit)), Applied)
+    assert attempt("close_case", DECLINE | {"outcome": "refund"}) == failure(Code.LIMIT)
+    result = approved(database, tool, params)
+    assert Decimal(result.credit_absorbed) == min(credit, final)
+    assert Decimal(result.credit_reversed) == max(credit - final, 0)
+    assert database.execute("""SELECT paid,provisional,credit_issued,allocated FROM cases
+        JOIN transactions ON id=ANY(disputed_txn_ids) WHERE case_id='unit'""").fetchone() == {
+        "paid": final,
+        "provisional": 0,
+        "credit_issued": credit,
+        "allocated": final,
+    }
+    audit = database.execute("""SELECT params FROM case_events WHERE case_id='unit'
+        ORDER BY event_id DESC LIMIT 1""").fetchone()
+    assert audit and audit["params"]["credit_absorbed"] == result.credit_absorbed
+    assert audit["params"]["credit_reversed"] == result.credit_reversed
+
+
+def test_lifetime_credit(database: DB) -> None:
+    limit = policy_values()["provisional_credit_auto_max_egp"]
+    database.execute("UPDATE cases SET disputed_amount=%s WHERE case_id='unit'", (limit + 1,))
+    database.execute(
+        """UPDATE transactions SET data=data||jsonb_build_object('amount',%s::text)
+        WHERE id='T-880500'""",
+        (str(limit + 1),),
+    )
+    assert isinstance(attempt(CREDIT, money(limit)), Applied)
+    assert isinstance(attempt(CREDIT, money(1)), Pending)
+    approved(database, REFUND, money(1))
+    # A partial reversal must not restore automatic credit capacity.
+    pending = attempt(CREDIT, money(1))
+    assert isinstance(pending, Pending)
+    token = issue_approval(database, "unit", pending.proposal_id, "Analyst")
+    assert isinstance(attempt("escalate_to_analyst", ESCALATE), Applied)
+    assert attempt(CREDIT, money(1)) == failure(Code.DENIED)
+    assert attempt(CREDIT, money(1), token) == failure(Code.DENIED)
+
+
+def test_escalated_then_closed(database: DB) -> None:
+    assert isinstance(attempt("escalate_to_analyst", ESCALATE), Applied)
+    bank.record_customer_reply(database, "unit")
+    assert attempt(CREDIT, money(1)) == failure(Code.DENIED)
+    approved(database, REFUND, money(100))
+    approved(database, "close_case", DECLINE | {"outcome": "refund"})
+    bank.record_customer_reply(database, "unit")
+    actions: dict[str, bank.Row] = {
+        REFUND: money(1),
+        CREDIT: money(1),
+        "file_chargeback": {"reason_code": "NRC", "amount": "1"},
+        "freeze_card": {"card_id": "K-70028", "reason": "test"},
+        "close_case": DECLINE,
+        "request_customer_info": QUESTION,
+        "escalate_to_analyst": ESCALATE,
+    }
+    assert actions.keys() == WRITES.keys()
+    for tool, params in actions.items():
+        assert attempt(tool, params) == failure(Code.DENIED)
+
+
+def test_customer_reply(database: DB) -> None:
+    assert isinstance(attempt("request_customer_info", QUESTION), Applied)
+    with bank.connect("actor") as db:
+        scope(db, "unit")
+        bank.record_customer_reply(db, "unit")
+    assert attempt("close_case", DECLINE) == failure(Code.DENIED)
+    assert attempt(CREDIT, money(1)) == failure(Code.DENIED)
+    bank.record_customer_reply(database, "unit")
+    bank.record_customer_reply(database, "unit")
+    assert database.execute("SELECT status FROM cases WHERE case_id='unit'").fetchone() == {"status": "open"}
+    assert database.execute("""SELECT human,params FROM case_events
+        WHERE case_id='unit' AND who='customer'""").fetchall() == [{"human": True, "params": {}}]
+    assert isinstance(attempt(CREDIT, money(1)), Applied)
 
 
 @pytest.mark.parametrize(

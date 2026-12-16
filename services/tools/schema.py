@@ -199,6 +199,8 @@ class Applied(Strict):
     status: Literal["ok"] = "ok"
     approval_id: Identifier | None = None
     question: str | None = None
+    credit_absorbed: Amount = "0.00"
+    credit_reversed: Amount = "0.00"
 
 
 class Code(StrEnum):

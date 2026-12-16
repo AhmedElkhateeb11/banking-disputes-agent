@@ -12,7 +12,12 @@ CREATE TABLE IF NOT EXISTS cases (
  disputed_txn_ids text[] NOT NULL CHECK(cardinality(disputed_txn_ids)>0),
  disputed_amount numeric(14,2) NOT NULL CHECK(disputed_amount>0),
  filed_on date NOT NULL, status text NOT NULL DEFAULT 'open',
- paid numeric NOT NULL DEFAULT 0 CHECK(paid BETWEEN 0 AND disputed_amount)
+ paid numeric NOT NULL DEFAULT 0 CHECK(paid>=0),
+ -- Credit ever issued, the part still outstanding, and which purchase holds it.
+ credit_issued numeric NOT NULL DEFAULT 0,
+ provisional numeric NOT NULL DEFAULT 0 CHECK(provisional BETWEEN 0 AND credit_issued),
+ credit_parts jsonb NOT NULL DEFAULT '{}',
+ CHECK(paid+provisional<=disputed_amount)
 );
 CREATE TABLE IF NOT EXISTS findings (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, case_id text REFERENCES cases NOT NULL,
@@ -76,7 +81,7 @@ GRANT SELECT ON cases,customers,accounts,cards,transactions,merchants,advisories
  fraud_scores,past_disputes,documents,findings,proposed_actions,case_events TO bank_reader;
 GRANT SELECT ON cases,cards,transactions,proposed_actions,idempotency_keys,approvals,case_events TO bank_actor;
 GRANT INSERT ON proposed_actions,idempotency_keys,case_events TO bank_actor;
-GRANT UPDATE(status,paid) ON cases TO bank_actor;
+GRANT UPDATE(status,paid,provisional,credit_issued,credit_parts) ON cases TO bank_actor;
 GRANT UPDATE(frozen) ON cards TO bank_actor;
 GRANT UPDATE(allocated) ON transactions TO bank_actor;
 GRANT UPDATE(executed) ON proposed_actions TO bank_actor;
