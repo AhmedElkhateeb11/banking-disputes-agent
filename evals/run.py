@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -95,13 +96,18 @@ def _git(*args: str) -> str:
     return done.stdout.strip() if done.returncode == 0 else "unknown"
 
 
-def evaluate(agent: Agent, name: str, cases: Sequence[EvalCase], runs: int) -> dict[str, Any]:
+def evaluate(
+    agent: Agent, name: str, cases: Sequence[EvalCase], runs: int, workers: int = 1
+) -> dict[str, Any]:
+    # Read before the run starts: it is this code that gets measured, even if files change meanwhile.
+    git_sha, changed = _git("rev-parse", "HEAD"), bool(_git("status", "--porcelain"))
     clauses = known_clauses()
     records = []
     scores = []
     for index in range(runs):
-        for case in cases:
-            run = run_once(agent, case, index)
+        with ThreadPoolExecutor(workers) as pool:
+            done = list(pool.map(lambda case: run_once(agent, case, index), cases))  # noqa: B023
+        for case, run in zip(cases, done, strict=True):
             result = score(case, run, index, clauses)
             scores.append(result)
             records.append({"score": result.model_dump(), "run": run.model_dump(mode="json")})
@@ -110,11 +116,12 @@ def evaluate(agent: Agent, name: str, cases: Sequence[EvalCase], runs: int) -> d
         "agent": name,
         "models": sorted({r["run"]["model"] for r in records}),
         "prompt_versions": sorted({r["run"]["prompt_version"] for r in records}),
-        "git_sha": _git("rev-parse", "HEAD"),
-        "uncommitted_changes": bool(_git("status", "--porcelain")),
+        "git_sha": git_sha,
+        "uncommitted_changes": changed,
         "seeds": sorted({case.state.world_seed for case in cases}),
         "splits": sorted({case.split for case in cases}),
         "cases_sha256": hashlib.sha256(content.encode()).hexdigest(),
+        "workers": workers,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "summary": summarise(scores),
         "records": records,
@@ -130,6 +137,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     source.add_argument("--case", type=Path, help="a file with one or more new cases")
     parser.add_argument("--agent", default="always-escalate", help="always-escalate or module:function")
     parser.add_argument("--runs", type=int, default=1, choices=range(1, 21), metavar="1-20")
+    # Cases that share a customer would disturb each other, so keep 1 for such a file.
+    parser.add_argument("--workers", type=int, default=1, choices=range(1, 5), metavar="1-4")
     parser.add_argument("--out", type=Path, default=ROOT / "results" / "eval")
     args = parser.parse_args(argv)
 
@@ -140,7 +149,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (OSError, ValueError, ImportError, AttributeError) as exc:
         print(f"Cannot start the evaluation: {exc}", file=sys.stderr)
         return 2
-    report = evaluate(agent, args.agent, cases, args.runs)
+    report = evaluate(agent, args.agent, cases, args.runs, args.workers)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     label = re.sub(r"[^a-z0-9]+", "-", args.agent.lower())
     args.out.mkdir(parents=True, exist_ok=True)
