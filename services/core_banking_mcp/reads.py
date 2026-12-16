@@ -105,7 +105,7 @@ def read(ctx: Identity, tool: str, raw: Row) -> Result:
                 findings = db.execute("SELECT finding FROM findings ORDER BY id").fetchall()
                 proposals = db.execute("""SELECT proposal_id,tool,params,executed FROM proposed_actions
                     ORDER BY created_at""").fetchall()
-                case.pop("paid")
+                case = {key: case[key] for key in State.model_fields if key in case}
                 return State(
                     **case,
                     findings=[r["finding"] for r in findings],

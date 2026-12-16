@@ -136,6 +136,29 @@ async def run() -> None:
         "concurrent refunds",
     )
     permissions(case)
+    scenarios: list[tuple[str, dict[str, Any], str, dict[str, Any]]] = [
+        (
+            "issue_provisional_credit",
+            money("100"),
+            "file_chargeback",
+            {"reason_code": "NRC", "amount": "100"},
+        ),
+        (
+            "escalate_to_analyst",
+            {"reason": "review", "context_package": {"summary": "test"}},
+            refund,
+            money("100"),
+        ),
+    ]
+    for first_tool, initial, last_tool, final in scenarios:
+        case = fixture()
+        client = Client(case, "single", retries=0)
+        check(isinstance(await call(first_tool, initial), Applied), first_tool)
+        approval = approve(case, await call(last_tool, final))
+        applied = await call(last_tool, final, approval=approval)
+        check(isinstance(applied, Applied) and applied.approval_id is not None, last_tool)
+        if last_tool == "file_chargeback":
+            check(isinstance(applied, Applied) and applied.credit_absorbed == "100.00", "credit absorption")
     for service, tool, params in [
         ("banking", "get_case_state", {}),
         ("fraud", "get_fraud_score", {"txn_id": "T-880500"}),
