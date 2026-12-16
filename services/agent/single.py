@@ -3,13 +3,14 @@
 import json
 import time
 from contextlib import suppress
+from decimal import Decimal
 from functools import cache
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from services.agent.checks import PAYS, WorkOut, mismatch, work_out
+from services.agent.checks import PAYS, WorkOut, mismatch, missing_lookups, over_limit, work_out
 from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
 from services.agent.model import Model, ModelError, Reply, ToolRequest
 from services.common.telemetry import case_request, escalation, graph_node
@@ -17,7 +18,7 @@ from services.tools.client import Client
 from services.tools.schema import DESCRIPTIONS, INPUTS, ROLES, WRITES, Failure, Pending, Result
 from services.world.models import DisputeType
 
-VERSION = "v3"
+VERSION = "v4"
 PROMPT = f"single-{VERSION}"
 MAX_TOOL_CALLS = 12
 MAX_MODEL_CALLS = 14
@@ -115,8 +116,8 @@ class Investigation:
         self.replies: list[Reply] = []
         self.likely_type: DisputeType = "DUP"
         self.previous = ""
-        self.worked_out = False
-        self.over_limit = False
+        self.sums: dict[str, Any] | None = None
+        self.currency = "EGP"
 
     async def ask(self, **options: Any) -> Reply:
         if len(self.replies) >= MAX_MODEL_CALLS:
@@ -143,9 +144,9 @@ class Investigation:
         """Run one tool. Mistakes go back to the model as text, so it can correct them."""
         if request.name not in TOOLS or request.arguments is None:
             return refusal("Unknown tool or unreadable arguments")
-        if request.name in WRITES and not self.worked_out:
+        if request.name in WRITES and not self.sums:
             return refusal(f"Call {WORK_OUT} before any action")
-        if request.name in PAYS.values() and self.over_limit:
+        if request.name in PAYS.values() and self.too_high(request.arguments):
             return refusal("The disputed amount is over the escalation limit (DHP-11.2). Escalate instead.")
         signature = request.name + json.dumps(request.arguments, sort_keys=True)
         if signature == self.previous:
@@ -157,15 +158,25 @@ class Investigation:
         self.calls.append(record)
         return shown(result)
 
+    def too_high(self, payment: dict[str, Any]) -> bool:
+        """Check the payment as well as the sums: the model may have left the amount out of the sums."""
+        with suppress(ArithmeticError):
+            amount = Decimal(str(payment.get("amount")))
+            if amount.is_finite() and over_limit(amount, payment.get("currency", self.currency)):
+                return True
+        return bool(self.sums and self.sums["over_escalation_limit"])
+
     def calculate(self, request: ToolRequest) -> str:
+        if missing := missing_lookups(self.case, self.calls):
+            return refusal(f"Look these up first: {', '.join(missing)}")
         try:
-            answer = work_out(WorkOut.model_validate(request.arguments), self.case.filed_on)
+            sums = WorkOut.model_validate(request.arguments)
+            answer = work_out(sums, self.case.filed_on)
         except ValidationError as error:
             return problems(error)
         except ValueError:
             return refusal("Dates must exist")
-        self.worked_out = True
-        self.over_limit = answer["over_escalation_limit"]
+        self.sums, self.currency = answer, sums.currency
         return json.dumps(answer)
 
     def decide(self, request: ToolRequest) -> tuple[Proposal | None, str]:
@@ -174,7 +185,7 @@ class Investigation:
             proposal = Proposal.model_validate(request.arguments)
         except ValidationError as error:
             return None, problems(error)
-        if not self.worked_out:
+        if not self.sums:
             return None, refusal(f"Call {WORK_OUT} before deciding")
         problem = mismatch(proposal, self.calls)
         return (None, refusal(problem)) if problem else (proposal, "{}")
@@ -185,7 +196,9 @@ class Investigation:
             while True:
                 reply = await self.ask(tools=tool_schemas())
                 if not reply.tool_requests:
-                    nudge = f"Use the tools. When you are done, call {DECIDE}."
+                    acted = any(call.tool in WRITES and call.status != "error" for call in self.calls)
+                    nudge = f"Not finished: call {DECIDE} now." if acted else "Continue with the tools."
+                    nudge += f" The case only ends with {DECIDE}."
                     self.messages.append({"role": "user", "content": nudge})
                 decision = None
                 for request in reply.tool_requests:

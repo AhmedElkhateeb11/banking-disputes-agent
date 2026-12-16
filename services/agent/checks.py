@@ -11,7 +11,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from services.agent.contract import Proposal, ToolCall
+from services.agent.contract import CaseInput, Proposal, ToolCall
 from services.tools.schema import Amount
 from services.world.models import Currency
 from services.world.policy import policy_values
@@ -37,16 +37,46 @@ class WorkOut(BaseModel):
         description="Ownership, status, missing documents, escalation limits and the rule for this type, "
         "each with the fact that settles it. At most 120 words."
     )
-    add: list[Amount] = Field(description="Amounts that make up the disputed amount", max_length=20)
+    add: list[Amount] = Field(
+        description="Amounts that make up the disputed amount. For a duplicate, only the later charge. "
+        "0.00 if the transaction was not found",
+        min_length=1,
+        max_length=20,
+    )
     subtract: list[Amount] = Field(description="Amounts to take off, such as a receipt total", max_length=20)
     currency: Currency
-    dates: list[KeyDate] = Field(description="Every date that a window or deadline depends on", max_length=10)
+    dates: list[KeyDate] = Field(
+        description="Every date that a window or deadline depends on: charges, promised dates, "
+        "cancellations, and the day the bank asked the merchant",
+        max_length=10,
+    )
+
+
+def in_egp(amount: Decimal, currency: str) -> Decimal:
+    """For comparing with limits only (DHP-1.6)."""
+    return amount * (policy_values()["usd_to_egp_threshold_rate"] if currency == "USD" else 1)
+
+
+def over_limit(amount: Decimal, currency: str) -> bool:
+    return in_egp(amount, currency) > policy_values()["escalate_amount_over_egp"]
+
+
+def missing_lookups(case: CaseInput, calls: Sequence[ToolCall]) -> list[str]:
+    """Lookups every case needs. A failed one counts as done: the agent must then judge without it."""
+    made = {(call.tool, *call.params.values()) for call in calls if call.tool != "get_transactions"}
+    if any(c.tool == "get_transaction" and c.error_code == "not_found" for c in calls):
+        return []  # not this customer's transaction, so there is nothing to investigate
+    needed = [("get_dispute_history", case.customer_id)]
+    needed += [("get_fraud_score", txn) for txn in case.disputed_txn_ids]
+    needed += [("parse_evidence", m.document_id) for m in case.conversation if m.document_id]
+    missing = [f"{tool}({value})" for tool, value in needed if (tool, value) not in made]
+    if not any(call.tool == "get_transactions" for call in calls):
+        missing.append("get_transactions")
+    return missing
 
 
 def work_out(request: WorkOut, filed_on: date) -> dict[str, Any]:
-    values = policy_values()
     total = sum(map(Decimal, request.add), Decimal(0)) - sum(map(Decimal, request.subtract), Decimal(0))
-    in_egp = total * (values["usd_to_egp_threshold_rate"] if request.currency == "USD" else 1)
     days = []
     for item in request.dates:
         gap = (filed_on - date.fromisoformat(item.day)).days
@@ -54,8 +84,8 @@ def work_out(request: WorkOut, filed_on: date) -> dict[str, Any]:
         days.append({"what": item.what, "day": item.day, "result": when})
     return {
         "disputed_amount": f"{total:.2f}",
-        "in_egp": f"{in_egp:.2f}",
-        "over_escalation_limit": in_egp > values["escalate_amount_over_egp"],
+        "in_egp": f"{in_egp(total, request.currency):.2f}",
+        "over_escalation_limit": over_limit(total, request.currency),
         "dates": days,
     }
 
