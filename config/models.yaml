@@ -38,3 +38,14 @@ models:
     quantization: MXFP4
     context: 32768
     parallel: 4
+
+# Run n uses seed + n, so repeated runs are independent samples.
+sampling:
+  temperature: 0.2
+  seed: 42
+  max_tokens: 1500
+
+# Measured on 2026-12-16 with `colab usage`. Costs are reported in Colab compute units.
+gpu:
+  name: L4
+  units_per_hour: 2.73
