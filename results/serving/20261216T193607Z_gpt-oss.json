@@ -1,0 +1,80 @@
+{
+  "measured_at": "2026-12-16T19:35:31+00:00",
+  "git_sha": "a41f59bfa7f6206a0d69bfa689da4792e772f26d",
+  "uncommitted_changes": false,
+  "seed": 42,
+  "prompt_version": "serving-probe-1",
+  "model": "gpt-oss",
+  "model_file": "gpt-oss-20b-MXFP4.gguf",
+  "model_sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901",
+  "engine": "llama.cpp b13382",
+  "server": {
+    "model": "gpt-oss",
+    "engine": "b13382",
+    "weights_from": "hugging face",
+    "fetch_seconds": 100.7,
+    "load_seconds": 5.5,
+    "save_to_drive_seconds": null,
+    "gpu_before": {
+      "name": "NVIDIA L4",
+      "memory.total": "23034 MiB",
+      "memory.used": "0 MiB",
+      "driver_version": "580.82.07"
+    },
+    "gpu_loaded": {
+      "name": "NVIDIA L4",
+      "memory.total": "23034 MiB",
+      "memory.used": "12118 MiB",
+      "driver_version": "580.82.07"
+    }
+  },
+  "tools": {
+    "correct_tool_calls": 16,
+    "requests": 16,
+    "prompt_tokens": 2586,
+    "median_seconds_alone": 1.89,
+    "seconds_per_request_four_at_once": 1.37,
+    "sample": {
+      "role": "assistant",
+      "content": "",
+      "reasoning_content": "Need to call get_transactions.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_transactions",
+            "arguments": "{\"account_id\":\"A-55000\",\"date_from\":\"2026-09-01\",\"date_to\":\"2026-11-30\",\"merchant_id\":\"M-104\"}"
+          },
+          "id": "2L3ta0HeAwImz2F6oSa8NUpuzWVPlr0E"
+        }
+      ]
+    }
+  },
+  "text": {
+    "output_tokens": 625,
+    "output_tokens_per_second": 81.2,
+    "prompt_tokens_per_second": 657.9
+  },
+  "judge": {
+    "right": 2,
+    "asked": 2,
+    "answers": [
+      {
+        "claim": "The two charges have the same amount.",
+        "right": true,
+        "verdict": {
+          "supported": true,
+          "reason": "Both transactions T-1 and T-2 are recorded as 250 EGP each, confirming that the two charges have the same amount."
+        }
+      },
+      {
+        "claim": "The merchant already refunded T-2.",
+        "right": true,
+        "verdict": {
+          "supported": false,
+          "reason": "The facts state that no refund was recorded for either transaction, so there is no evidence that the merchant refunded T-2."
+        }
+      }
+    ]
+  }
+}
