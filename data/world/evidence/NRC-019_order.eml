@@ -1,0 +1,13 @@
+From: support@nilemart.example
+To: tarek.badawi.10067@example.com
+Subject: Order confirmation
+Date: Tue, 27 Oct 2026 10:30:00 +0300
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Order REF-30055
+Item 1, desk lamp: 950.33 EGP
+Item 2, bookshelf: 633.56 EGP
+Total 1583.89 EGP
+Delivery by 1 November 2026

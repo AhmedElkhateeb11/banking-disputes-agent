@@ -1,0 +1,44 @@
+"""Read the frozen policy numbers and the merchant advisories. Never copy these values into code."""
+
+from datetime import date
+from decimal import Decimal
+from functools import cache
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel
+
+POLICY_DIR = Path(__file__).resolve().parents[2] / "data" / "policy"
+
+
+class Advisory(BaseModel):
+    id: str
+    merchant_id: str
+    kind: Literal["fraud", "delivery_delay"]
+    valid_from: date
+    valid_to: date
+    summary: str
+
+    def active_on(self, day: date) -> bool:
+        return self.valid_from <= day <= self.valid_to
+
+
+@cache
+def policy_values() -> dict[str, Decimal]:
+    raw = yaml.safe_load((POLICY_DIR / "policy_values.yaml").read_text(encoding="utf-8"))
+    return {name: Decimal(str(entry["value"])) for name, entry in raw["values"].items()}
+
+
+def days(name: str) -> int:
+    return int(policy_values()[name])
+
+
+@cache
+def advisories() -> tuple[Advisory, ...]:
+    raw = yaml.safe_load((POLICY_DIR / "advisories.yaml").read_text(encoding="utf-8"))
+    return tuple(Advisory.model_validate(row) for row in raw["advisories"])
+
+
+def has_active_fraud_advisory(merchant_id: str, day: date) -> bool:
+    return any(a.merchant_id == merchant_id and a.kind == "fraud" and a.active_on(day) for a in advisories())
