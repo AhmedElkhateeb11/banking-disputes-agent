@@ -1,12 +1,23 @@
 """Agent service. For now it only reports whether its dependencies are reachable."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Literal
 
 import psycopg
 from fastapi import FastAPI, Response, status
 from pydantic import BaseModel
 
-app = FastAPI(title="NileTrust dispute agent")
+from services.common.telemetry import setup_telemetry
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    setup_telemetry("agent")
+    yield
+
+
+app = FastAPI(lifespan=lifespan, title="NileTrust dispute agent")
 
 
 class Health(BaseModel):

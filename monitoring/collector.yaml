@@ -1,0 +1,55 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 190
+    spike_limit_mib: 40
+  # Conservative backstop. Only the application knows the private name list.
+  # The file provider expands the shared OTTL regex before parsing each statement.
+  transform/privacy:
+    error_mode: propagate
+    trace_statements:
+      - context: span
+        statements:
+          - 'replace_pattern(span.name, "${file:/etc/privacy.regex}", "[redacted]")'
+          - 'replace_all_patterns(span.attributes, "value", "${file:/etc/privacy.regex}", "[redacted]")'
+          - 'replace_pattern(span.status.message, "${file:/etc/privacy.regex}", "[redacted]")'
+      - context: spanevent
+        statements:
+          - 'replace_pattern(spanevent.name, "${file:/etc/privacy.regex}", "[redacted]")'
+          - 'replace_all_patterns(spanevent.attributes, "value", "${file:/etc/privacy.regex}", "[redacted]")'
+    log_statements:
+      - context: log
+        statements:
+          - 'replace_pattern(log.body, "${file:/etc/privacy.regex}", "[redacted]")'
+          - 'replace_all_patterns(log.attributes, "value", "${file:/etc/privacy.regex}", "[redacted]")'
+  batch:
+    timeout: 1s
+
+exporters:
+  otlp_http/tempo:
+    endpoint: http://tempo:4318
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+  otlp_http/prometheus:
+    endpoint: http://prometheus:9090/api/v1/otlp
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/privacy, batch]
+      exporters: [otlp_http/tempo]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/privacy, batch]
+      exporters: [otlp_http/loki]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/prometheus]

@@ -35,6 +35,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker compose up --build --wait --wait-timeout 180
       - run: curl --fail --silent --show-error http://127.0.0.1:8080/healthz
+      - name: Traces, logs and metrics arrive with personal data removed
+        run: docker compose --profile smoke run --build --rm telemetry-smoke
       - name: The service reports a lost database
         run: |
           docker compose stop postgres
