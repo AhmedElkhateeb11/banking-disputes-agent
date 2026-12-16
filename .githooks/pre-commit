@@ -1,0 +1,12 @@
+#!/bin/sh
+# Blocks any commit whose staged changes contain a secret.
+# Enable once per clone: git config core.hooksPath .githooks
+PATH="$PATH:$(cygpath -u "$LOCALAPPDATA" 2>/dev/null)/Microsoft/WinGet/Links"
+for d in "$(cygpath -u "$LOCALAPPDATA" 2>/dev/null)"/Microsoft/WinGet/Packages/Gitleaks.Gitleaks_*; do
+  [ -d "$d" ] && PATH="$PATH:$d"
+done
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks is not installed: commit blocked. Install: winget install Gitleaks.Gitleaks" >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner .
