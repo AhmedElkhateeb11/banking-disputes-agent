@@ -123,6 +123,16 @@ def test_limits_end_in_an_escalation(script: list[Reply], reason: str) -> None:
     assert result.tool_calls[-1].tool == "escalate_to_analyst"
 
 
+def test_a_payment_over_the_limit_is_refused() -> None:
+    model = ScriptedModel(
+        reply((WORK_OUT, SUMS | {"add": ["19064.27"], "subtract": []})),
+        reply(("issue_final_refund", {"amount": "19064.27", "currency": "EGP"})),
+        reply(("escalate_to_analyst", {"reason": "high value"})),
+        reply((DECIDE, DECISION | {"decision": "escalate"})),
+    )
+    assert [call.tool for call in run(model).tool_calls] == ["escalate_to_analyst"]
+
+
 def test_a_missing_model_is_an_error_and_still_escalates() -> None:
     result = run(ScriptedModel(ModelError("down")))
     assert result.error and result.tool_calls[-1].tool == "escalate_to_analyst"

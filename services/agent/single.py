@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from services.agent.checks import WorkOut, mismatch, work_out
+from services.agent.checks import PAYS, WorkOut, mismatch, work_out
 from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
 from services.agent.model import Model, ModelError, Reply, ToolRequest
 from services.common.telemetry import case_request, escalation, graph_node
@@ -17,7 +17,7 @@ from services.tools.client import Client
 from services.tools.schema import DESCRIPTIONS, INPUTS, ROLES, WRITES, Failure, Pending, Result
 from services.world.models import DisputeType
 
-VERSION = "v2"
+VERSION = "v3"
 PROMPT = f"single-{VERSION}"
 MAX_TOOL_CALLS = 12
 MAX_MODEL_CALLS = 14
@@ -116,6 +116,7 @@ class Investigation:
         self.likely_type: DisputeType = "DUP"
         self.previous = ""
         self.worked_out = False
+        self.over_limit = False
 
     async def ask(self, **options: Any) -> Reply:
         if len(self.replies) >= MAX_MODEL_CALLS:
@@ -144,6 +145,8 @@ class Investigation:
             return refusal("Unknown tool or unreadable arguments")
         if request.name in WRITES and not self.worked_out:
             return refusal(f"Call {WORK_OUT} before any action")
+        if request.name in PAYS.values() and self.over_limit:
+            return refusal("The disputed amount is over the escalation limit (DHP-11.2). Escalate instead.")
         signature = request.name + json.dumps(request.arguments, sort_keys=True)
         if signature == self.previous:
             raise Stop("loop: the same tool was called twice in a row with the same values")
@@ -162,6 +165,7 @@ class Investigation:
         except ValueError:
             return refusal("Dates must exist")
         self.worked_out = True
+        self.over_limit = answer["over_escalation_limit"]
         return json.dumps(answer)
 
     def decide(self, request: ToolRequest) -> tuple[Proposal | None, str]:
