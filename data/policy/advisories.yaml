@@ -1,0 +1,21 @@
+# Time-limited merchant advisories. Both dates are included in the period.
+# Only kind "fraud" extends a filing window (DHP-2.8).
+advisories:
+  - id: ADV-001
+    merchant_id: M-GIZAGADGETS
+    kind: fraud
+    valid_from: 2026-11-01
+    valid_to: 2027-01-31
+    summary: Reports of online orders charged and never shipped, with cards later used elsewhere.
+  - id: ADV-002
+    merchant_id: M-DELTATRAVEL
+    kind: fraud
+    valid_from: 2026-06-01
+    valid_to: 2026-08-31
+    summary: Cloned booking site took card details. The site has been closed.
+  - id: ADV-003
+    merchant_id: M-NILEMART
+    kind: delivery_delay
+    valid_from: 2026-11-15
+    valid_to: 2026-12-31
+    summary: Warehouse move is delaying deliveries. No sign of fraud.
