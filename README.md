@@ -2,7 +2,7 @@
 
 An agentic workbench that helps a fictional bank's analysts investigate disputed card transactions. All data is synthetic.
 
-**Status:** early build. The stack starts and reports its health; the agent itself is not built yet.
+**Status:** early build. One agent with every tool investigates cases against the mock bank. Three agents, the approval screen and the traffic simulator come next.
 
 ## Run it
 Needs Docker.
@@ -36,6 +36,21 @@ uv run python -m evals.run --split dev --agent always-escalate
 uv run python -m evals.run --case path/to/new_case.json --agent package.module:function
 ```
 `make eval CASE=...` does the same. Each run writes a file to `results/eval/` with the git SHA, model, prompt version, seed and every tool call. Use `--split heldout` only for numbers that will be reported. `evals/score.py` defines each metric.
+
+### Evaluate the single agent
+
+The evaluation runs on your PC, the bank in Docker and the model on Colab ([how to start it](docs/runbooks/colab.md)).
+Every model answer is saved in `.cache/model/`, so repeating the same run needs no GPU: leave `MODEL_URL` unset.
+These are the bank's local development defaults, not real secrets.
+
+```powershell
+docker compose -f docker-compose.yml -f compose.eval.yml up --build --wait banking
+$env:BANK_ENV = 'development'; $env:BANK_HMAC_KEY = 'local-signing-only'
+$env:BANK_OWNER_PASSWORD = 'local-owner-only'
+$env:PGHOST = '127.0.0.1'; $env:PGPORT = '8011'; $env:PGDATABASE = 'niletrust'
+$env:MODEL_URL = 'http://127.0.0.1:8000'
+uv run python -m evals.run --split dev --agent evals.live:single
+```
 
 Project rules are in `AGENTS.md` and the full specification is in `CLAUDE.md`.
 

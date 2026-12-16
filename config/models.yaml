@@ -18,7 +18,7 @@ models:
     bytes: 5680522464
     sha256: 03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8
     quantization: Q4_K_M
-    context: 65536
+    context: 131072
     parallel: 4
   gemma:
     role: comparison
@@ -38,3 +38,14 @@ models:
     quantization: MXFP4
     context: 32768
     parallel: 4
+
+# Run n uses seed + n, so repeated runs are independent samples.
+sampling:
+  temperature: 0.2
+  seed: 42
+  max_tokens: 1500
+
+# Measured on 2026-12-16 with `colab usage`. Costs are reported in Colab compute units.
+gpu:
+  name: L4
+  units_per_hour: 2.73

@@ -1,0 +1,9 @@
+# Lets the eval runner on this PC reach the bank. Local use only:
+#   docker compose -f docker-compose.yml -f compose.eval.yml up --build --wait banking
+services:
+  banking:
+    networks: [backend, edge]
+    ports: ["127.0.0.1:8010:8000"]
+  postgres:
+    networks: [backend, edge]
+    ports: ["127.0.0.1:8011:5432"]

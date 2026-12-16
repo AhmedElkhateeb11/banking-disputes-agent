@@ -1,0 +1,198 @@
+"""Ask the served model, and remember every answer so that a rerun needs no GPU (ADR 0002).
+
+MODEL_URL is the model server. Without it, only remembered answers are available and a new question fails.
+MODEL_CACHE_DIR is the folder of append-only answer files, `.cache/model` by default.
+"""
+
+import asyncio
+import hashlib
+import json
+import os
+import threading
+import time
+from datetime import UTC, datetime
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import httpx
+import yaml
+from pydantic import BaseModel, ConfigDict
+
+from services.common.telemetry import model_call
+
+CONFIG = Path("config/models.yaml")
+ATTEMPTS = 3
+_write = threading.Lock()
+
+
+class ModelError(Exception):
+    """The model gave no usable answer. Never cached."""
+
+
+class CacheMiss(ModelError):
+    """This exact question has no remembered answer and no model server is configured."""
+
+
+class ToolRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    name: str
+    arguments: dict[str, Any] | None  # None when the model wrote arguments that are not a JSON object
+
+
+class Reply(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    content: str
+    tool_requests: list[ToolRequest]
+    finish_reason: str
+    input_tokens: int
+    output_tokens: int
+    latency_seconds: float  # of the original call, also when replayed
+    cost: float  # compute units
+    replayed: bool = False
+
+
+@cache
+def config() -> dict[str, Any]:
+    loaded: dict[str, Any] = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    return loaded
+
+
+def parse(answer: dict[str, Any], latency: float, cost: float) -> Reply:
+    try:
+        choice = answer["choices"][0]
+        requests = []
+        for call in choice["message"].get("tool_calls") or []:
+            try:
+                arguments = json.loads(call["function"]["arguments"])
+            except ValueError:
+                arguments = None
+            if not isinstance(arguments, dict):
+                arguments = None
+            requests.append(ToolRequest(id=call["id"], name=call["function"]["name"], arguments=arguments))
+        return Reply(
+            content=choice["message"].get("content") or "",
+            tool_requests=requests,
+            finish_reason=choice["finish_reason"],
+            input_tokens=answer["usage"]["prompt_tokens"],
+            output_tokens=answer["usage"]["completion_tokens"],
+            latency_seconds=latency,
+            cost=cost,
+        )
+    except (KeyError, IndexError, TypeError, AttributeError, ValueError) as error:
+        raise ModelError("The model server sent an answer in an unknown shape") from error
+
+
+class Model:
+    def __init__(
+        self,
+        name: str = "qwen",
+        *,
+        url: str | None = None,
+        cache_dir: Path | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        self.name = name
+        self.pin: dict[str, Any] = config()["models"][name]
+        self.engine = f"{config()['engine']['name']} {config()['engine']['version']}"
+        self.url = url if url is not None else os.getenv("MODEL_URL", "")
+        folder = cache_dir or Path(os.getenv("MODEL_CACHE_DIR", ".cache/model"))
+        self.file = folder / f"{name}.jsonl"
+        self.transport = transport
+        self.answers: dict[str, Reply] = {}
+        if self.file.exists():
+            for line in self.file.read_text(encoding="utf-8").splitlines():
+                entry = json.loads(line)
+                self.answers.setdefault(entry["key"], Reply.model_validate(entry["reply"]))
+
+    def body(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None,
+        schema: dict[str, Any] | None,
+        run: int,
+    ) -> dict[str, Any]:
+        sampling = config()["sampling"]
+        body: dict[str, Any] = {"model": self.name, "messages": messages} | sampling
+        body["seed"] = sampling["seed"] + run
+        if tools:
+            body["tools"] = tools
+        if schema:
+            answer = {"name": "answer", "strict": True, "schema": schema}
+            body["response_format"] = {"type": "json_schema", "json_schema": answer}
+        # Each model family has its own switch for keeping the hidden reasoning short.
+        reasoning = {"reasoning_effort": "low"} if self.name == "gpt-oss" else {"enable_thinking": False}
+        body["chat_template_kwargs"] = reasoning
+        return body
+
+    def key(self, body: dict[str, Any], prompt_version: str, run: int) -> str:
+        identity = [self.pin["sha256"], self.pin["quantization"], self.engine, prompt_version, run, body]
+        return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+
+    async def ask(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        prompt_version: str,
+        run: int = 0,
+        tools: list[dict[str, Any]] | None = None,
+        schema: dict[str, Any] | None = None,
+        timeout: float = 60,
+    ) -> Reply:
+        body = self.body(messages, tools, schema, run)
+        key = self.key(body, prompt_version, run)
+        known = self.answers.get(key)
+        with model_call(
+            self.name,
+            version=f"{self.pin['file']} on {self.engine}",
+            prompt_version=prompt_version,
+            context_used=known.input_tokens if known else 0,
+            original_latency_seconds=known.latency_seconds if known else None,
+        ) as usage:
+            reply = known.model_copy(update={"replayed": True}) if known else await self.live(body, timeout)
+            usage.input_tokens, usage.output_tokens = reply.input_tokens, reply.output_tokens
+            usage.cost = reply.cost
+            usage.span.set_attribute("context.used_tokens", reply.input_tokens)
+        if not known:
+            self.remember(key, prompt_version, run, reply)
+        return reply
+
+    async def live(self, body: dict[str, Any], timeout: float) -> Reply:
+        if not self.url:
+            raise CacheMiss("No remembered answer for this question, and MODEL_URL is not set")
+        started = time.perf_counter()  # failed attempts count too: the case waited for them
+        for attempt in range(1, ATTEMPTS + 1):
+            try:
+                async with httpx.AsyncClient(
+                    base_url=self.url, timeout=timeout, trust_env=False, transport=self.transport
+                ) as client:
+                    response = await client.post("/v1/chat/completions", json=body)
+                if response.status_code < 500:
+                    response.raise_for_status()
+                    latency = time.perf_counter() - started
+                    return parse(response.json(), latency, latency / 3600 * config()["gpu"]["units_per_hour"])
+            except httpx.TransportError:
+                pass
+            except (httpx.HTTPStatusError, ValueError) as error:
+                raise ModelError("The model server refused the request") from error
+            if attempt < ATTEMPTS:
+                await asyncio.sleep(0.5 * 2 ** (attempt - 1))
+        raise ModelError("The model server is unreachable")
+
+    def remember(self, key: str, prompt_version: str, run: int, reply: Reply) -> None:
+        entry = {
+            "key": key,
+            "model": self.pin["file"],
+            "engine": self.engine,
+            "prompt_version": prompt_version,
+            "run": run,
+            "gpu": config()["gpu"]["name"],
+            "asked_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "reply": reply.model_dump(mode="json"),
+        }
+        with _write:
+            self.answers.setdefault(key, reply)
+            self.file.parent.mkdir(parents=True, exist_ok=True)
+            with self.file.open("a", encoding="utf-8", newline="\n") as file:
+                file.write(json.dumps(entry) + "\n")

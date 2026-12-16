@@ -1,0 +1,35 @@
+"""Connect an agent to the running bank, so the eval runner can score it.
+
+python -m evals.run --split dev --agent evals.live:single
+
+Each run gets a new bank case. Anything earlier runs left on this customer is undone first.
+"""
+
+import asyncio
+import os
+
+from services.agent.contract import AgentRun, CaseInput
+from services.agent.intake import open_case
+from services.agent.model import Model
+from services.agent.single import PROMPT, investigate
+from services.core_banking_mcp.bank import DB, connect
+from services.tools.client import Client
+
+URL = os.getenv("BANKING_URL", "http://127.0.0.1:8010/mcp/")
+_models: dict[str, Model] = {}
+
+
+def restore(db: DB, customer_id: str) -> None:
+    """Reports need every run to start from the same bank."""
+    db.execute("UPDATE transactions SET allocated=0 WHERE customer_id=%s", (customer_id,))
+    db.execute("UPDATE cards SET frozen=false WHERE customer_id=%s", (customer_id,))
+
+
+def single(case: CaseInput, run: int) -> AgentRun:
+    name = os.getenv("MODEL_NAME", "qwen")
+    model = _models.setdefault(name, Model(name))
+    with connect("owner") as db:
+        restore(db, case.customer_id)
+        case_id = open_case(db, case)
+    client = Client(case_id, "single", url=URL, model=name, prompt_version=PROMPT)
+    return asyncio.run(investigate(case, client, model, run))

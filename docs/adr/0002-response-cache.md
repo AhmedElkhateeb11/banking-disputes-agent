@@ -1,6 +1,6 @@
 # ADR 0002: Cache model responses, and label replays
 
-Status: accepted, 2026-12-16. Not built yet; it arrives with the model client.
+Status: accepted, 2026-12-16. Built in `services/agent/model.py`.
 
 ## Context
 Models run on one Colab GPU with a limited number of compute units. The same eval cases run many times. Reported numbers need five independent runs per case, and the professor may ask us to reproduce any of them.
@@ -15,7 +15,7 @@ Option 3. The key is a hash of model, quantization, serving engine version, prom
 
 - Each entry stores the response, original latency, token counts, GPU type and time.
 - A replayed result is marked `replayed` and reports the original latency.
-- Entries live in append-only files on Google Drive. A changed input makes a new key.
+- Entries live in append-only files, one per model, in `MODEL_CACHE_DIR`. Point it at a Google Drive folder to keep them there. A changed input makes a new key.
 - Errors and timeouts are not cached. In CI a missing entry fails and never calls a model.
 
 ## Consequences
