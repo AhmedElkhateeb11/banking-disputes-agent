@@ -16,7 +16,7 @@ from services.core_banking_mcp.bank import action, record_fault
 from services.core_banking_mcp.reads import read
 from services.tools.auth import Identity
 from services.tools.faults import Faults, reject
-from services.tools.schema import INPUTS, READS, ROLES, WRITES, Code, Failure, Result, failure
+from services.tools.schema import DESCRIPTIONS, INPUTS, READS, ROLES, WRITES, Code, Failure, Result, failure
 
 server = Server("niletrust")
 manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True)
@@ -79,7 +79,7 @@ def current() -> Identity:
 
 async def discover() -> list[types.Tool]:
     return [
-        types.Tool(name=name, inputSchema=INPUTS[name].model_json_schema())
+        types.Tool(name=name, description=DESCRIPTIONS[name], inputSchema=INPUTS[name].model_json_schema())
         for name in sorted(ROLES[current().role])
     ]
 

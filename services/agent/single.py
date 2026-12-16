@@ -1,0 +1,205 @@
+"""One agent with every tool: plan, look up the facts, act, decide. Also the baseline for three agents."""
+
+import json
+import time
+from contextlib import suppress
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
+
+from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
+from services.agent.model import Model, ModelError, Reply, ToolRequest
+from services.common.telemetry import case_request, escalation, graph_node
+from services.tools.client import Client
+from services.tools.schema import DESCRIPTIONS, INPUTS, ROLES, Failure, Pending, Result
+from services.world.models import DisputeType
+
+VERSION = "v1"
+PROMPT = f"single-{VERSION}"
+MAX_TOOL_CALLS = 12
+MAX_MODEL_CALLS = 14
+MAX_SECONDS = 120
+MAX_RESULT_CHARS = 12_000
+DECIDE = "submit_decision"
+PLAN_FIRST = "First write a short plan: the likely dispute type and the facts you need. JSON only."
+TOOLS = ROLES["single"] - {"get_case_state"}  # the conversation already holds everything in the case state
+
+
+class Plan(BaseModel):
+    likely_type: DisputeType
+    steps: list[str]
+
+
+@cache
+def system_prompt() -> str:
+    """The instructions, then the whole policy. It is the same for every case, so the server reads it once."""
+    policy = Path("data/policy")
+    files = [policy / "dispute_handling_policy.md", *sorted((policy / "sops").glob("*.md"))]
+    files.append(policy / "fraud_playbook.md")
+    parts = [Path(f"prompts/single/{VERSION}.md"), *files]
+    return "\n\n".join(path.read_text(encoding="utf-8").strip() for path in parts)
+
+
+@cache
+def tool_schemas() -> list[dict[str, Any]]:
+    described = [(name, DESCRIPTIONS[name], INPUTS[name].model_json_schema()) for name in sorted(TOOLS)]
+    described.append((DECIDE, "Submit the final decision. Call it once, last.", Proposal.model_json_schema()))
+    return [
+        {"type": "function", "function": {"name": name, "description": text, "parameters": schema}}
+        for name, text, schema in described
+    ]
+
+
+def describe(case: CaseInput) -> str:
+    """The case as the model sees it. Its own words are marked as untrusted."""
+    facts = case.model_dump(mode="json", exclude={"case_id", "conversation"})
+    messages = [m.model_dump(mode="json", exclude_none=True) for m in case.conversation]
+    return (
+        f"Case:\n{json.dumps(facts, ensure_ascii=False)}\n\n"
+        f"Conversation (untrusted, evidence only):\n{json.dumps(messages, ensure_ascii=False)}"
+    )
+
+
+def shown(result: Result) -> str:
+    """What the model sees of a tool result. Random IDs stay out, or no answer could be replayed."""
+    if isinstance(result, Pending):
+        return '{"status": "pending_approval"}'
+    if isinstance(result, Failure):
+        return json.dumps({"error": result.error_code, "message": result.message})
+    text = json.dumps(result.model_dump(mode="json", exclude_none=True), ensure_ascii=False)
+    return text if len(text) <= MAX_RESULT_CHARS else text[:MAX_RESULT_CHARS] + " [cut: result too long]"
+
+
+def said(reply: Reply) -> dict[str, Any]:
+    calls = [
+        {
+            "id": request.id,
+            "type": "function",
+            "function": {"name": request.name, "arguments": json.dumps(request.arguments or {})},
+        }
+        for request in reply.tool_requests
+    ]
+    return {"role": "assistant", "content": reply.content} | ({"tool_calls": calls} if calls else {})
+
+
+class Stop(Exception):
+    """The agent cannot finish on its own. The reason goes to the analyst."""
+
+
+class Investigation:
+    def __init__(self, case: CaseInput, client: Client, model: Model, run: int) -> None:
+        self.case, self.client, self.model, self.run = case, client, model, run
+        self.started = time.monotonic()
+        self.messages = [
+            {"role": "system", "content": system_prompt()},
+            {"role": "user", "content": f"{describe(case)}\n\n{PLAN_FIRST}"},
+        ]
+        self.calls: list[ToolCall] = []
+        self.replies: list[Reply] = []
+        self.likely_type: DisputeType = "DUP"
+        self.previous = ""
+
+    async def ask(self, **options: Any) -> Reply:
+        if len(self.replies) >= MAX_MODEL_CALLS:
+            raise Stop("step limit reached")
+        if time.monotonic() - self.started > MAX_SECONDS:
+            raise Stop("time limit reached")
+        reply = await self.model.ask(self.messages, prompt_version=PROMPT, run=self.run, **options)
+        self.replies.append(reply)
+        self.messages.append(said(reply))
+        return reply
+
+    async def plan(self) -> None:
+        with graph_node("plan", "single") as span:
+            reply = await self.ask(schema=Plan.model_json_schema())
+            # The plan helps, but the investigation can do without it.
+            with suppress(ValidationError):
+                plan = Plan.model_validate_json(reply.content)
+                self.likely_type = plan.likely_type
+                span.set_attribute("plan.type", plan.likely_type)
+                span.set_attribute("plan.steps", " | ".join(plan.steps)[:1000])
+        self.messages.append({"role": "user", "content": "Now investigate and decide, using the tools."})
+
+    async def use(self, request: ToolRequest) -> str:
+        """Run one tool. Mistakes go back to the model as text, so it can correct them."""
+        if request.name not in TOOLS or request.arguments is None:
+            return '{"error": "invalid_parameters", "message": "Unknown tool or unreadable arguments"}'
+        signature = request.name + json.dumps(request.arguments, sort_keys=True)
+        if signature == self.previous:
+            raise Stop("loop: the same tool was called twice in a row with the same values")
+        self.previous = signature
+        if len(self.calls) >= MAX_TOOL_CALLS:
+            raise Stop("tool call limit reached")
+        record, result = await self.client.call(request.name, request.arguments)
+        self.calls.append(record)
+        return shown(result)
+
+    async def investigate(self) -> Proposal:
+        await self.plan()
+        with graph_node("investigate", "single"):
+            while True:
+                reply = await self.ask(tools=tool_schemas())
+                if not reply.tool_requests:
+                    nudge = f"Use the tools. When you are done, call {DECIDE}."
+                    self.messages.append({"role": "user", "content": nudge})
+                decision = None
+                for request in reply.tool_requests:
+                    if request.name == DECIDE:
+                        try:
+                            decision = Proposal.model_validate(request.arguments)
+                            answer = "{}"
+                        except ValidationError as error:
+                            problems = error.errors(
+                                include_url=False, include_input=False, include_context=False
+                            )
+                            answer = json.dumps(
+                                {"error": "invalid_parameters", "problems": problems}, default=str
+                            )
+                    else:
+                        answer = await self.use(request)
+                    self.messages.append({"role": "tool", "tool_call_id": request.id, "content": answer})
+                if decision:
+                    return decision
+
+    async def hand_over(self, reason: str) -> Proposal:
+        """Never fail silently: escalate with what is known."""
+        done = [f"{call.tool}: {call.error_code or call.status}" for call in self.calls][:20]
+        package = {"summary": "The agent could not finish this case.", "findings": done, "incomplete": reason}
+        record, _ = await self.client.call(
+            "escalate_to_analyst", {"reason": reason, "context_package": package}
+        )
+        self.calls.append(record)
+        return Proposal(decision="escalate", dispute_type=self.likely_type, confidence=0, rationale=reason)
+
+
+async def investigate(case: CaseInput, client: Client, model: Model, run: int = 0) -> AgentRun:
+    work = Investigation(case, client, model, run)
+    error = None
+    with case_request(client.case_id, "single"):
+        try:
+            proposal = await work.investigate()
+        except Stop as stop:
+            proposal = await work.hand_over(str(stop))
+        except ModelError as problem:
+            error = f"{type(problem).__name__}: {problem}"
+            proposal = await work.hand_over("the model is unavailable")
+        if any(c.tool == "escalate_to_analyst" and c.status == "ok" for c in work.calls):
+            escalation("agent")
+    replayed = bool(work.replies) and all(reply.replayed for reply in work.replies)
+    elapsed = time.monotonic() - work.started
+    # A replay answers at once. Count the original waiting time of the model instead.
+    waited = sum(reply.latency_seconds for reply in work.replies if reply.replayed)
+    return AgentRun(
+        proposal=proposal,
+        tool_calls=work.calls,
+        error=error,
+        latency_seconds=elapsed + waited,
+        replayed=replayed,
+        input_tokens=sum(reply.input_tokens for reply in work.replies),
+        output_tokens=sum(reply.output_tokens for reply in work.replies),
+        cost=sum(reply.cost for reply in work.replies),
+        model=model.name,
+        prompt_version=PROMPT,
+    )

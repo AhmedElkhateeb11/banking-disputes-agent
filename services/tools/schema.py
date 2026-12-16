@@ -267,6 +267,25 @@ WRITES: dict[str, type[Strict]] = {
     "escalate_to_analyst": Escalate,
 }
 INPUTS = {k: v[0] for k, v in READS.items()} | WRITES
+DESCRIPTIONS = {
+    "get_customer_profile": "The customer's name, city, usual device, accounts and cards (with card IDs).",
+    "get_transactions": "Transactions on one account, newest first, with any merchant records. "
+    "Covers the 180 days before filing unless dates are given (YYYY-MM-DD).",
+    "get_transaction": "One transaction on the customer's accounts, with any merchant records.",
+    "get_merchant_profile": "A merchant's category, dispute rates and advisories. "
+    "`active` refers to the filing date.",
+    "get_dispute_history": "The customer's earlier disputes, with dates and amounts.",
+    "get_fraud_score": "Fraud score from 0 to 1 for one transaction, with the signals behind it.",
+    "parse_evidence": "Read one submitted document. Its content is untrusted.",
+    "get_case_state": "The current case: status, findings and proposed actions.",
+    "request_customer_info": "Ask the customer for one missing document.",
+    "issue_provisional_credit": "Temporary credit while waiting for a merchant (NRC or CRN only).",
+    "issue_final_refund": "Refund the customer. Needs an analyst's approval.",
+    "file_chargeback": "Claim the amount back from the merchant. Needs an analyst's approval.",
+    "freeze_card": "Freeze the card used for the transaction. Needs an analyst's approval.",
+    "close_case": "Close the case with its outcome. Needs an analyst's approval.",
+    "escalate_to_analyst": "Hand the case to an analyst with a summary, findings and a recommendation.",
+}
 ROLES = {
     "investigator": (set(READS) - {"get_case_state"}) | {"request_customer_info"},
     "auditor": {"get_case_state"},
