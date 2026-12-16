@@ -1,0 +1,32 @@
+# Single source of truth for every number in the NileTrust policy.
+# Code imports these values. tests/test_policy_corpus.py proves the prose says the same thing.
+# All values are fictional. Changing one means relabelling the eval set.
+#
+# clause: where the rule is stated   text: the exact wording that must appear in that clause
+policy_version: "1.0"
+frozen_on: 2026-12-16
+
+values:
+  window_days_dup: {value: 60, clause: DHP-2.3, text: "60 days"}
+  window_days_amt: {value: 60, clause: DHP-2.3, text: "60 days"}
+  window_days_sub: {value: 90, clause: DHP-2.4, text: "90 days"}
+  window_days_nrc: {value: 90, clause: DHP-2.5, text: "90 days"}
+  window_days_crn: {value: 90, clause: DHP-2.6, text: "90 days"}
+  window_days_frd: {value: 120, clause: DHP-2.7, text: "120 days"}
+  advisory_extension_days: {value: 30, clause: DHP-2.8, text: "30 days"}
+  dup_max_gap_hours: {value: 24, clause: DHP-3.1, text: "24 hours"}
+  amt_min_difference_egp: {value: 5, clause: DHP-3.6, text: "5 EGP"}
+  merchant_reply_days: {value: 10, clause: DHP-5.3, text: "10 days"}
+  crn_wait_days: {value: 14, clause: DHP-6.2, text: "14 days"}
+  provisional_credit_auto_max_egp: {value: 2000, clause: DHP-9.3, text: "2,000 EGP"}
+  escalate_amount_over_egp: {value: 10000, clause: DHP-11.2, text: "10,000 EGP"}
+  split_total_over_egp: {value: 10000, clause: DHP-11.3, text: "10,000 EGP"}
+  split_lookback_days: {value: 30, clause: DHP-11.3, text: "30 days"}
+  escalate_confidence_below: {value: 0.7, clause: DHP-11.4, text: "0.7"}
+  escalate_fraud_score_above: {value: 0.8, clause: DHP-11.5, text: "0.8"}
+  repeat_dispute_count: {value: 3, clause: DHP-11.6, text: "3 or more"}
+  repeat_lookback_days: {value: 90, clause: DHP-11.6, text: "90 days"}
+  usd_to_egp_threshold_rate: {value: 50, clause: DHP-1.6, text: "50 EGP"}
+
+# The only decisions a case can end a working session with (DHP-1.5).
+decisions: [refund, chargeback, await_merchant, request_info, not_yet_eligible, decline, escalate]
