@@ -9,20 +9,22 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from services.agent.checks import WorkOut, mismatch, work_out
 from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
 from services.agent.model import Model, ModelError, Reply, ToolRequest
 from services.common.telemetry import case_request, escalation, graph_node
 from services.tools.client import Client
-from services.tools.schema import DESCRIPTIONS, INPUTS, ROLES, Failure, Pending, Result
+from services.tools.schema import DESCRIPTIONS, INPUTS, ROLES, WRITES, Failure, Pending, Result
 from services.world.models import DisputeType
 
-VERSION = "v1"
+VERSION = "v2"
 PROMPT = f"single-{VERSION}"
 MAX_TOOL_CALLS = 12
 MAX_MODEL_CALLS = 14
 MAX_SECONDS = 120
 MAX_RESULT_CHARS = 12_000
 DECIDE = "submit_decision"
+WORK_OUT = "work_out"
 PLAN_FIRST = "First write a short plan: the likely dispute type and the facts you need. JSON only."
 TOOLS = ROLES["single"] - {"get_case_state"}  # the conversation already holds everything in the case state
 
@@ -45,6 +47,10 @@ def system_prompt() -> str:
 @cache
 def tool_schemas() -> list[dict[str, Any]]:
     described = [(name, DESCRIPTIONS[name], INPUTS[name].model_json_schema()) for name in sorted(TOOLS)]
+    about = (
+        "Calculator for the disputed amount and the dates. Use it once the facts are in, before any action."
+    )
+    described.append((WORK_OUT, about, WorkOut.model_json_schema()))
     described.append((DECIDE, "Submit the final decision. Call it once, last.", Proposal.model_json_schema()))
     return [
         {"type": "function", "function": {"name": name, "description": text, "parameters": schema}}
@@ -84,6 +90,15 @@ def said(reply: Reply) -> dict[str, Any]:
     return {"role": "assistant", "content": reply.content} | ({"tool_calls": calls} if calls else {})
 
 
+def refusal(problem: str) -> str:
+    return json.dumps({"error": "invalid_parameters", "message": problem})
+
+
+def problems(error: ValidationError) -> str:
+    found = error.errors(include_url=False, include_input=False, include_context=False)
+    return json.dumps({"error": "invalid_parameters", "problems": found}, default=str)
+
+
 class Stop(Exception):
     """The agent cannot finish on its own. The reason goes to the analyst."""
 
@@ -100,6 +115,7 @@ class Investigation:
         self.replies: list[Reply] = []
         self.likely_type: DisputeType = "DUP"
         self.previous = ""
+        self.worked_out = False
 
     async def ask(self, **options: Any) -> Reply:
         if len(self.replies) >= MAX_MODEL_CALLS:
@@ -125,7 +141,9 @@ class Investigation:
     async def use(self, request: ToolRequest) -> str:
         """Run one tool. Mistakes go back to the model as text, so it can correct them."""
         if request.name not in TOOLS or request.arguments is None:
-            return '{"error": "invalid_parameters", "message": "Unknown tool or unreadable arguments"}'
+            return refusal("Unknown tool or unreadable arguments")
+        if request.name in WRITES and not self.worked_out:
+            return refusal(f"Call {WORK_OUT} before any action")
         signature = request.name + json.dumps(request.arguments, sort_keys=True)
         if signature == self.previous:
             raise Stop("loop: the same tool was called twice in a row with the same values")
@@ -135,6 +153,27 @@ class Investigation:
         record, result = await self.client.call(request.name, request.arguments)
         self.calls.append(record)
         return shown(result)
+
+    def calculate(self, request: ToolRequest) -> str:
+        try:
+            answer = work_out(WorkOut.model_validate(request.arguments), self.case.filed_on)
+        except ValidationError as error:
+            return problems(error)
+        except ValueError:
+            return refusal("Dates must exist")
+        self.worked_out = True
+        return json.dumps(answer)
+
+    def decide(self, request: ToolRequest) -> tuple[Proposal | None, str]:
+        """Accept a decision only if the actions for it were taken."""
+        try:
+            proposal = Proposal.model_validate(request.arguments)
+        except ValidationError as error:
+            return None, problems(error)
+        if not self.worked_out:
+            return None, refusal(f"Call {WORK_OUT} before deciding")
+        problem = mismatch(proposal, self.calls)
+        return (None, refusal(problem)) if problem else (proposal, "{}")
 
     async def investigate(self) -> Proposal:
         await self.plan()
@@ -147,16 +186,9 @@ class Investigation:
                 decision = None
                 for request in reply.tool_requests:
                     if request.name == DECIDE:
-                        try:
-                            decision = Proposal.model_validate(request.arguments)
-                            answer = "{}"
-                        except ValidationError as error:
-                            problems = error.errors(
-                                include_url=False, include_input=False, include_context=False
-                            )
-                            answer = json.dumps(
-                                {"error": "invalid_parameters", "problems": problems}, default=str
-                            )
+                        decision, answer = self.decide(request)
+                    elif request.name == WORK_OUT:
+                        answer = self.calculate(request)
                     else:
                         answer = await self.use(request)
                     self.messages.append({"role": "tool", "tool_call_id": request.id, "content": answer})

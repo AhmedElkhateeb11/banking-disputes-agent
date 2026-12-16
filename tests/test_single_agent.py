@@ -9,7 +9,7 @@ import pytest
 
 from services.agent.contract import AgentRun, CaseInput, Message, ToolCall
 from services.agent.model import Model, ModelError, Reply, ToolRequest
-from services.agent.single import DECIDE, TOOLS, describe, investigate, system_prompt, tool_schemas
+from services.agent.single import DECIDE, TOOLS, WORK_OUT, describe, investigate, system_prompt, tool_schemas
 from services.tools.client import Client
 from services.tools.schema import ALWAYS_GATED, DESCRIPTIONS, INPUTS, Applied, Code, Pending, Result, failure
 
@@ -22,6 +22,7 @@ CASE = CaseInput(
     conversation=[Message(role="customer", content="Charged twice.")],
 )
 DECISION = {"decision": "decline", "dispute_type": "DUP", "confidence": 0.9, "cited_clauses": ["DHP-3.1"]}
+SUMS = {"facts": "One charge.", "add": ["1563.31"], "subtract": ["963.61"], "currency": "EGP", "dates": []}
 PLAN = '{"likely_type": "SUB", "steps": ["list the charges"]}'
 
 
@@ -74,7 +75,7 @@ def run(model: ScriptedModel) -> AgentRun:
 def test_a_case_from_plan_to_decision() -> None:
     model = ScriptedModel(
         reply(("get_transactions", {"account_id": "A-1"}), ("get_fraud_score", {"txn_id": "T-1"})),
-        reply(("close_case", {"outcome": "decline"})),
+        reply((WORK_OUT, SUMS), ("close_case", {"outcome": "decline"})),
         reply((DECIDE, DECISION)),
     )
     result = run(model)
@@ -93,11 +94,17 @@ def test_mistakes_go_back_to_the_model() -> None:
         reply(("get_transaction", None)),
         reply(content="I think we should decline."),
         reply((DECIDE, {"decision": "maybe"})),
+        reply(("close_case", {"outcome": "decline"})),  # before the sums: refused
+        reply((WORK_OUT, SUMS | {"dates": [{"what": "charge", "day": "2026-02-30"}]})),
+        reply((WORK_OUT, SUMS)),
+        reply((DECIDE, DECISION)),  # before the action: refused
+        reply(("close_case", {"outcome": "decline"})),
         reply((DECIDE, DECISION)),
     )
     result = run(model)
     assert result.proposal and result.proposal.decision == "decline"
-    assert result.tool_calls == []
+    assert [call.tool for call in result.tool_calls] == ["close_case"]
+    assert "needs close_case first" in json.dumps(model.seen[-1])
 
 
 @pytest.mark.parametrize(
@@ -124,5 +131,5 @@ def test_a_missing_model_is_an_error_and_still_escalates() -> None:
 def test_what_the_model_is_told() -> None:
     assert "CASE-1" not in describe(CASE)
     assert "**DHP-13.4" in system_prompt() and "SOP-SUB-5" in system_prompt() and "FPB-10" in system_prompt()
-    assert {s["function"]["name"] for s in tool_schemas()} == TOOLS | {DECIDE}
+    assert {s["function"]["name"] for s in tool_schemas()} == TOOLS | {WORK_OUT, DECIDE}
     assert DESCRIPTIONS.keys() == INPUTS.keys()
