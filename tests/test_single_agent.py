@@ -131,6 +131,12 @@ def test_limits_end_in_an_escalation(script: list[Reply], reason: str) -> None:
     assert result.tool_calls[-1].tool == "escalate_to_analyst"
 
 
+def test_a_replay_reaches_the_same_time_limit() -> None:
+    slow = reply(content="Hmm.").model_copy(update={"latency_seconds": 50})
+    result = run(ScriptedModel(slow))
+    assert result.proposal and result.proposal.rationale == "time limit reached"
+
+
 def test_a_payment_over_the_limit_is_refused() -> None:
     model = ScriptedModel(
         reply(*LOOKUPS, (WORK_OUT, SUMS | {"add": ["0.00"], "subtract": []})),

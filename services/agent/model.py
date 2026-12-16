@@ -161,8 +161,8 @@ class Model:
     async def live(self, body: dict[str, Any], timeout: float) -> Reply:
         if not self.url:
             raise CacheMiss("No remembered answer for this question, and MODEL_URL is not set")
+        started = time.perf_counter()  # failed attempts count too: the case waited for them
         for attempt in range(1, ATTEMPTS + 1):
-            started = time.perf_counter()
             try:
                 async with httpx.AsyncClient(
                     base_url=self.url, timeout=timeout, trust_env=False, transport=self.transport

@@ -119,10 +119,15 @@ class Investigation:
         self.sums: dict[str, Any] | None = None
         self.currency = "EGP"
 
+    def seconds(self) -> float:
+        """Time spent. A replayed answer comes at once, so count the model's original waiting time instead."""
+        waited = sum(reply.latency_seconds for reply in self.replies if reply.replayed)
+        return time.monotonic() - self.started + waited
+
     async def ask(self, **options: Any) -> Reply:
         if len(self.replies) >= MAX_MODEL_CALLS:
             raise Stop("step limit reached")
-        if time.monotonic() - self.started > MAX_SECONDS:
+        if self.seconds() > MAX_SECONDS:
             raise Stop("time limit reached")
         reply = await self.model.ask(self.messages, prompt_version=PROMPT, run=self.run, **options)
         self.replies.append(reply)
@@ -240,14 +245,11 @@ async def investigate(case: CaseInput, client: Client, model: Model, run: int = 
         if any(c.tool == "escalate_to_analyst" and c.status == "ok" for c in work.calls):
             escalation("agent")
     replayed = bool(work.replies) and all(reply.replayed for reply in work.replies)
-    elapsed = time.monotonic() - work.started
-    # A replay answers at once. Count the original waiting time of the model instead.
-    waited = sum(reply.latency_seconds for reply in work.replies if reply.replayed)
     return AgentRun(
         proposal=proposal,
         tool_calls=work.calls,
         error=error,
-        latency_seconds=elapsed + waited,
+        latency_seconds=work.seconds(),
         replayed=replayed,
         input_tokens=sum(reply.input_tokens for reply in work.replies),
         output_tokens=sum(reply.output_tokens for reply in work.replies),
