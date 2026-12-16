@@ -146,3 +146,9 @@ def test_collector_patterns() -> None:
     rng = random.Random(100)  # noqa: S311
     for line in HARMLESS + [" ".join(ledger(rng)) for _ in range(5000)]:
         assert regex.search(line) is None, line
+
+
+def test_collector_pattern_has_no_trailing_newline() -> None:
+    """The collector pastes the file in unchanged, so a final newline would stop every match."""
+    raw = Path("monitoring/privacy.regex").read_bytes()
+    assert raw == raw.strip()
