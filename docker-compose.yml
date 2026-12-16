@@ -11,11 +11,93 @@ x-telemetry: &telemetry
   OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
   TELEMETRY_HASH_KEY: ${TELEMETRY_HASH_KEY:-local-development-only}
 
+x-bank: &bank
+  <<: *restricted
+  build:
+    context: .
+    dockerfile: services/agent/Dockerfile
+
+x-db: &db
+  PGHOST: postgres
+  PGDATABASE: niletrust
+  BANK_ENV: ${BANK_ENV:-development}
+  BANK_HMAC_KEY: ${BANK_HMAC_KEY:-local-signing-only}
+
+x-faults: &faults
+  FAULTS_ENABLED: ${FAULTS_ENABLED:-0}
+  FAULT_ADMIN_KEY: ${FAULT_ADMIN_KEY:-}
+
+x-runtime: &runtime
+  <<: [*db, *faults]
+  BANK_READER_PASSWORD: ${BANK_READER_PASSWORD:-local-reader-only}
+  BANK_ACTOR_PASSWORD: ${BANK_ACTOR_PASSWORD:-local-actor-only}
+
 services:
+  seed:
+    <<: *bank
+    command: ["python", "-m", "scripts.seed_bank"]
+    environment:
+      <<: *db
+      BANK_OWNER_PASSWORD: ${BANK_OWNER_PASSWORD:-local-owner-only}
+    volumes:
+      - ./scripts/seed_bank.py:/app/scripts/seed_bank.py:ro
+      - ./db/bank.sql:/app/db/bank.sql:ro
+      - ./data/world:/app/data/world:ro
+      - ./data/policy:/app/data/policy:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  fraud:
+    <<: *bank
+    command: ["uvicorn", "services.fraud_service.main:app", "--host", "0.0.0.0"]
+    environment: *faults
+
+  evidence:
+    <<: *bank
+    command: ["uvicorn", "services.evidence_service.main:app", "--host", "0.0.0.0"]
+    environment: *faults
+    volumes:
+      - ./data/world/evidence:/app/data/world/evidence:ro
+
+  banking:
+    <<: *bank
+    command: ["uvicorn", "services.core_banking_mcp.main:app", "--host", "0.0.0.0"]
+    environment: *runtime
+    volumes:
+      - ./data/policy:/app/data/policy:ro
+      - ./scripts/inject_fault.py:/app/scripts/inject_fault.py:ro
+    depends_on:
+      seed: {condition: service_completed_successfully}
+      fraud: {condition: service_started}
+      evidence: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://127.0.0.1:8000/openapi.json').raise_for_status()"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+
+  tools-smoke:
+    <<: *bank
+    profiles: [smoke]
+    command: ["python", "-m", "scripts.tools_smoke"]
+    environment:
+      <<: *runtime
+      BANK_OWNER_PASSWORD: ${BANK_OWNER_PASSWORD:-local-owner-only}
+    volumes:
+      - ./scripts/tools_smoke.py:/app/scripts/tools_smoke.py:ro
+      - ./scripts/inject_fault.py:/app/scripts/inject_fault.py:ro
+      - ./data/policy:/app/data/policy:ro
+    depends_on:
+      banking: {condition: service_healthy}
+
   postgres:
     image: pgvector/pgvector:0.8.7-pg16
     environment:
       POSTGRES_DB: niletrust
+      BANK_ENV: ${BANK_ENV:-development}
+      BANK_OWNER_PASSWORD: ${BANK_OWNER_PASSWORD:-local-owner-only}
+      BANK_ACTOR_PASSWORD: ${BANK_ACTOR_PASSWORD:-local-actor-only}
+      BANK_READER_PASSWORD: ${BANK_READER_PASSWORD:-local-reader-only}
       POSTGRES_USER: niletrust
       # Synthetic data only, and the port is never published. Override in .env.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
@@ -38,8 +120,10 @@ services:
       <<: *telemetry
       PGHOST: postgres
       PGDATABASE: niletrust
-      PGUSER: niletrust
-      PGPASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+      PGUSER: bank_reader
+      PGPASSWORD: ${BANK_READER_PASSWORD:-local-reader-only}
+      BANK_ENV: ${BANK_ENV:-development}
+      BANK_HMAC_KEY: ${BANK_HMAC_KEY:-local-signing-only}
     depends_on:
       postgres: {condition: service_healthy}
     read_only: true
