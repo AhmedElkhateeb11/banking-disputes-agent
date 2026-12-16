@@ -1,0 +1,51 @@
+name: niletrust
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16
+    environment:
+      POSTGRES_DB: niletrust
+      POSTGRES_USER: niletrust
+      # Synthetic data only, and the port is never published. Override in .env.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h forces TCP, so the temporary init server does not count as ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "niletrust", "-d", "niletrust"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  agent:
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
+    environment:
+      PGHOST: postgres
+      PGDATABASE: niletrust
+      PGUSER: niletrust
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    depends_on:
+      postgres: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    ports: ["127.0.0.1:8080:8000"]
+    networks: [backend, edge]
+
+networks:
+  backend:
+    internal: true
+  edge:
+
+volumes:
+  pgdata:

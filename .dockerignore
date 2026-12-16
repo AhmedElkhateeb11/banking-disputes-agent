@@ -1,0 +1,6 @@
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!services/
+**/__pycache__
