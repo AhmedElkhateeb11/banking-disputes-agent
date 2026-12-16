@@ -1,0 +1,9 @@
+{"dispute_id":"D-4001","customer_id":"C-10142","dispute_type":"DUP","amount":"7720.88","currency":"EGP","filed_on":"2026-11-30","outcome":"refund"}
+{"dispute_id":"D-4002","customer_id":"C-10143","dispute_type":"DUP","amount":"7348.59","currency":"EGP","filed_on":"2026-11-17","outcome":"refund"}
+{"dispute_id":"D-4003","customer_id":"C-10144","dispute_type":"DUP","amount":"6173.87","currency":"EGP","filed_on":"2026-11-25","outcome":"refund"}
+{"dispute_id":"D-4004","customer_id":"C-10145","dispute_type":"AMT","amount":"235.55","currency":"EGP","filed_on":"2026-09-11","outcome":"refund"}
+{"dispute_id":"D-4005","customer_id":"C-10145","dispute_type":"NRC","amount":"271.00","currency":"EGP","filed_on":"2026-11-03","outcome":"refund"}
+{"dispute_id":"D-4006","customer_id":"C-10146","dispute_type":"AMT","amount":"239.29","currency":"EGP","filed_on":"2026-09-11","outcome":"refund"}
+{"dispute_id":"D-4007","customer_id":"C-10146","dispute_type":"NRC","amount":"57.15","currency":"EGP","filed_on":"2026-09-30","outcome":"refund"}
+{"dispute_id":"D-4008","customer_id":"C-10147","dispute_type":"AMT","amount":"187.59","currency":"EGP","filed_on":"2026-09-11","outcome":"refund"}
+{"dispute_id":"D-4009","customer_id":"C-10147","dispute_type":"NRC","amount":"391.21","currency":"EGP","filed_on":"2026-11-05","outcome":"refund"}

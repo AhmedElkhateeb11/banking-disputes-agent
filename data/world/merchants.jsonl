@@ -1,0 +1,17 @@
+{"merchant_id":"M-KOSHARYCORNER","name":"Koshary Corner","category":"restaurant","country":"EG","dispute_rate":0.002,"usual_dispute_rate":0.002}
+{"merchant_id":"M-METROFRESH","name":"Metro Fresh","category":"groceries","country":"EG","dispute_rate":0.001,"usual_dispute_rate":0.001}
+{"merchant_id":"M-CAIROPHARMA","name":"Cairo Pharma","category":"pharmacy","country":"EG","dispute_rate":0.001,"usual_dispute_rate":0.001}
+{"merchant_id":"M-DELTAFUEL","name":"Delta Fuel","category":"fuel","country":"EG","dispute_rate":0.002,"usual_dispute_rate":0.002}
+{"merchant_id":"M-RIDEWAVE","name":"RideWave","category":"transport","country":"EG","dispute_rate":0.004,"usual_dispute_rate":0.004}
+{"merchant_id":"M-BOOKNOOK","name":"Book Nook","category":"books","country":"EG","dispute_rate":0.002,"usual_dispute_rate":0.002}
+{"merchant_id":"M-LOTUSHOME","name":"Lotus Home","category":"home","country":"EG","dispute_rate":0.004,"usual_dispute_rate":0.004}
+{"merchant_id":"M-PYRAMIDELEC","name":"Pyramid Electronics","category":"electronics","country":"EG","dispute_rate":0.006,"usual_dispute_rate":0.005}
+{"merchant_id":"M-SAHARAWEAR","name":"Sahara Wear","category":"clothing","country":"EG","dispute_rate":0.005,"usual_dispute_rate":0.005}
+{"merchant_id":"M-BLUENILECAFE","name":"Blue Nile Cafe","category":"restaurant","country":"EG","dispute_rate":0.003,"usual_dispute_rate":0.003}
+{"merchant_id":"M-STREAMMAX","name":"StreamMax","category":"subscription","country":"EG","dispute_rate":0.012,"usual_dispute_rate":0.011}
+{"merchant_id":"M-FITCLUB","name":"FitClub Online","category":"subscription","country":"EG","dispute_rate":0.01,"usual_dispute_rate":0.01}
+{"merchant_id":"M-GIZAGADGETS","name":"Giza Gadgets","category":"electronics","country":"EG","dispute_rate":0.094,"usual_dispute_rate":0.006}
+{"merchant_id":"M-DELTATRAVEL","name":"Delta Travel","category":"travel","country":"EG","dispute_rate":0.015,"usual_dispute_rate":0.007}
+{"merchant_id":"M-NILEMART","name":"NileMart","category":"marketplace","country":"EG","dispute_rate":0.016,"usual_dispute_rate":0.006}
+{"merchant_id":"M-ATLASGEAR","name":"Atlas Gear","category":"outdoor","country":"US","dispute_rate":0.004,"usual_dispute_rate":0.004}
+{"merchant_id":"M-QUICKTOPUP","name":"QuickTopUp Global","category":"digital_goods","country":"US","dispute_rate":0.071,"usual_dispute_rate":0.03}

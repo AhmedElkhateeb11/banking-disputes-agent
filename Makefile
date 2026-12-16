@@ -1,4 +1,4 @@
-.PHONY: up down lint test leaks check
+.PHONY: up down lint test leaks check data
 
 up:
 	docker compose up --build --wait
@@ -18,3 +18,7 @@ leaks:
 	uv run python -m scripts.check_leaks
 
 check: lint test leaks
+
+data:
+	uv run python -m scripts.generate_world
+	uv run python -m scripts.generate_disputes
