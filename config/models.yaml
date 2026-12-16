@@ -1,0 +1,40 @@
+# The exact model files and server build we use. Change a pin here, and every cached answer gets a new key.
+engine:
+  name: llama.cpp
+  version: b13382
+  base_url: https://github.com/ggml-org/llama.cpp/releases/download/b13382
+  archives:
+    - file: llama-b13382-bin-ubuntu-cuda-12.8-x64.tar.gz
+      sha256: 671d9bf12bdc35b73f7585f2636f0075251e43af790f8e78897aabdd42dd3b0e
+    - file: cudart-llama-b13382-bin-ubuntu-cuda-12.8-x64.tar.gz
+      sha256: 348302f558ca27bf394aeb533e43a313b2584c4cf4f4d35b4045bdcadcc2debf
+
+# context is the total, shared equally by the parallel slots.
+models:
+  qwen:
+    role: main
+    repo: unsloth/Qwen3.5-9B-GGUF
+    file: Qwen3.5-9B-Q4_K_M.gguf
+    bytes: 5680522464
+    sha256: 03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8
+    quantization: Q4_K_M
+    context: 65536
+    parallel: 4
+  gemma:
+    role: comparison
+    repo: google/gemma-4-12B-it-qat-q4_0-gguf
+    file: gemma-4-12b-it-qat-q4_0.gguf
+    bytes: 6975879296
+    sha256: 93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b
+    quantization: QAT-Q4_0
+    context: 65536
+    parallel: 4
+  gpt-oss:
+    role: judge
+    repo: ggml-org/gpt-oss-20b-GGUF
+    file: gpt-oss-20b-MXFP4.gguf
+    bytes: 12109566624
+    sha256: 27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901
+    quantization: MXFP4
+    context: 32768
+    parallel: 4
