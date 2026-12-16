@@ -12,10 +12,9 @@ from decimal import Decimal
 from typing import Any, Literal
 
 from evals.oracle import Facts
-from evals.schema import Decision
 from scripts.worldgen import evidence
 from scripts.worldgen.base import Builder, Person, day, moment, money
-from services.world.models import Currency, DisputeType, Transaction
+from services.world.models import Currency, Decision, DisputeType, Transaction
 
 Split = Literal["train", "dev", "heldout"]
 
@@ -100,7 +99,8 @@ class Ctx:
         self._attach(kind, "txt", "text/plain", evidence.chat(lines))
 
     def _attach(self, kind: str, suffix: str, media_type: str, content: bytes) -> None:
-        filename = f"{self.case_id}_{kind}.{suffix}"
+        # Never use the case ID here: its prefix would hint at the answer.
+        filename = f"{self.b.next_id('E', 60000)}_{kind}.{suffix}"
         self.b.document(self.person, filename, media_type, content)
         self.attachments.append(filename)
 

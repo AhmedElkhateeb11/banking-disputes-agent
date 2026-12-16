@@ -9,8 +9,15 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
 
-from evals.schema import Decision
-from services.world.models import Currency, DisputeType, MerchantRecord, PastDispute, Transaction, World
+from services.world.models import (
+    Currency,
+    Decision,
+    DisputeType,
+    MerchantRecord,
+    PastDispute,
+    Transaction,
+    World,
+)
 from services.world.policy import days, has_active_fraud_advisory, policy_values
 
 ZERO = Decimal("0.00")
