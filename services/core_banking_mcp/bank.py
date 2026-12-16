@@ -13,7 +13,17 @@ from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
 from services.tools.auth import Identity, secret, sign, valid_id
-from services.tools.schema import QUESTIONS, ROLES, WRITES, Applied, Code, Failure, Pending, failure
+from services.tools.schema import (
+    ALWAYS_GATED,
+    QUESTIONS,
+    ROLES,
+    WRITES,
+    Applied,
+    Code,
+    Failure,
+    Pending,
+    failure,
+)
 from services.world.policy import policy_values
 
 type Row = dict[str, Any]
@@ -73,19 +83,48 @@ def issue_approval(db: DB, case_id: str, proposal_id: str, analyst: str) -> str:
     return token
 
 
+def record_customer_reply(db: DB, case_id: str) -> None:
+    """Trusted intake records receipt only. The customer message stays outside the audit log."""
+    if db.execute(
+        """UPDATE cases SET status='open' WHERE case_id=%s AND status='request_info'
+        AND current_user='bank_owner' RETURNING case_id""",
+        (case_id,),
+    ).fetchone():
+        event(db, Identity(case_id, "customer"), "customer_reply", {}, "reopened", human=True)
+
+
 def requires_approval(tool: str, total: Decimal, currency: str) -> bool:
     if tool == "issue_provisional_credit":
         values = policy_values()
         rate = values["usd_to_egp_threshold_rate"] if currency == "USD" else Decimal(1)
         return total * rate > values["provisional_credit_auto_max_egp"]
-    return tool not in {"request_customer_info", "escalate_to_analyst"}
+    return tool in ALWAYS_GATED
 
 
 def apply_action(db: DB, ctx: Identity, case: Row, tool: str, p: Row, fp: str) -> Action:
+    status = case["status"]
+    if status == "closed" or (status == "escalated" and tool not in ALWAYS_GATED):
+        return failure(Code.DENIED)
+    if status == "request_info" and tool in {"issue_provisional_credit", "close_case"}:
+        return failure(Code.DENIED)
+
+    credit = tool == "issue_provisional_credit"
+    decline = p.get("outcome") == "decline"
     amount = Decimal(p.get("amount", "0"))
     currency = p.get("currency", "")
+    outstanding = case["provisional"]
+    # A decline contradicts a final payment, and any other closure needs the credit settled first.
+    if tool == "close_case" and (case["paid"] if decline else outstanding):
+        return failure(Code.LIMIT)
+    settling = decline or tool in {"issue_final_refund", "file_chargeback"}
+    absorbed = min(amount, outstanding) if settling else Decimal(0)
+    reversed_credit = outstanding - absorbed if settling else Decimal(0)
+    remaining = amount - absorbed - reversed_credit
+    if case["paid"] + outstanding + remaining > case["disputed_amount"]:
+        return failure(Code.LIMIT)
+    parts = case["credit_parts"]
     allocation = []
-    if amount:
+    if amount or reversed_credit:
         # Also lock transactions in stable order across separate cases on the same purchase.
         rows = db.execute(
             """SELECT id,data,allocated FROM transactions
@@ -94,7 +133,6 @@ def apply_action(db: DB, ctx: Identity, case: Row, tool: str, p: Row, fp: str) -
         ).fetchall()
         if len(rows) != len(case["disputed_txn_ids"]):
             return failure(Code.MISSING)
-        remaining = amount
         for row in rows:
             tx = row["data"]
             currency = currency or tx["currency"]
@@ -103,23 +141,22 @@ def apply_action(db: DB, ctx: Identity, case: Row, tool: str, p: Row, fp: str) -
             if tx["status"] != "settled" or tx["kind"] != "purchase":
                 return failure(Code.LIMIT)
             available = Decimal(tx["amount"]) - Decimal(tx["refunded_amount"]) - row["allocated"]
-            part = min(remaining, available)
+            held = Decimal(parts.get(row["id"], "0"))
+            part = max(remaining, -held) if remaining < 0 else min(remaining, available)
+            if credit and part:
+                parts[row["id"]] = str(held + part)
             if part:
                 allocation.append((part, row["id"]))
                 remaining -= part
-        if remaining or amount + case["paid"] > case["disputed_amount"]:
+        if remaining:
             return failure(Code.LIMIT)
     if (
         tool == "freeze_card"
         and not db.execute("SELECT id FROM cards WHERE id=%s", (p["card_id"],)).fetchone()
     ):
         return failure(Code.MISSING)
-    if case["status"] == "closed" or (case["status"] == "escalated" and tool != "freeze_card"):
-        return failure(Code.DENIED)
-    if case["status"] == "request_info" and tool in {"issue_provisional_credit", "close_case"}:
-        return failure(Code.DENIED)
     approval = None
-    if requires_approval(tool, amount + case["paid"], currency):
+    if requires_approval(tool, amount + case["credit_issued"], currency):
         if not ctx.approval:
             db.execute(
                 """INSERT INTO proposed_actions(proposal_id,case_id,tool,params,fingerprint)
@@ -146,11 +183,21 @@ def apply_action(db: DB, ctx: Identity, case: Row, tool: str, p: Row, fp: str) -
         db.execute("UPDATE proposed_actions SET executed=true WHERE proposal_id=%s", (used["proposal_id"],))
     elif ctx.approval:
         return failure(Code.APPROVAL)
-    if amount:
-        db.execute("UPDATE cases SET paid=paid+%s WHERE case_id=%s", (amount, ctx.case))
+    if credit or settling:
+        db.execute(
+            """UPDATE cases SET paid=paid+%s, provisional=%s, credit_issued=credit_issued+%s,
+            credit_parts=%s WHERE case_id=%s""",
+            (
+                0 if credit else amount,
+                outstanding + amount if credit else 0,
+                amount if credit else 0,
+                Jsonb(parts if credit else {}),
+                ctx.case,
+            ),
+        )
         for part, txn in allocation:
             db.execute("UPDATE transactions SET allocated=allocated+%s WHERE id=%s", (part, txn))
-    elif tool == "freeze_card":
+    if tool == "freeze_card":
         db.execute("UPDATE cards SET frozen=true WHERE id=%s", (p["card_id"],))
     elif tool in {"close_case", "escalate_to_analyst", "request_customer_info"}:
         status = {
@@ -160,7 +207,12 @@ def apply_action(db: DB, ctx: Identity, case: Row, tool: str, p: Row, fp: str) -
         }
         db.execute("UPDATE cases SET status=%s WHERE case_id=%s", (status[tool], ctx.case))
     question = QUESTIONS[p["question_template_id"]] if tool == "request_customer_info" else None
-    return Applied(approval_id=approval, question=question)
+    return Applied(
+        approval_id=approval,
+        question=question,
+        credit_absorbed=f"{absorbed:.2f}",
+        credit_reversed=f"{reversed_credit:.2f}",
+    )
 
 
 def record_fault(ctx: Identity, tool: str) -> None:
@@ -191,6 +243,8 @@ def action(ctx: Identity, tool: str, raw: Row) -> Action:
             else:
                 result = deduplicate(db, ctx, case, tool, p)
         why = result.error_code.value if isinstance(result, Failure) else result.status
+        if isinstance(result, Applied):
+            p.update(credit_absorbed=result.credit_absorbed, credit_reversed=result.credit_reversed)
         event(db, ctx, tool, p, why, result.approval_id if isinstance(result, Applied) else None)
         return result
 
