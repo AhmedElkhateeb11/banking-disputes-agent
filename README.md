@@ -23,3 +23,17 @@ uv run python -m scripts.check_leaks
 ```
 
 Project rules are in `AGENTS.md` and the full specification is in `CLAUDE.md`.
+
+## Monitoring
+
+After `docker compose up --build --wait`, run `docker compose run --rm telemetry-smoke`.
+It checks a synthetic case in Tempo, Loki and Prometheus. A separate synthetic span
+and log bypass app redaction to check the Collector's masking.
+Open [Grafana](http://127.0.0.1:3000) as a viewer. In Explore, select Tempo, paste the
+printed trace ID and follow a span's logs link. The **Cases** and **Agent internals**
+dashboards show selected-range counts and rolling rates. These queries need multiple
+samples, so a single case can leave panels empty.
+
+Set `TELEMETRY_HASH_KEY` and `GRAFANA_ADMIN_PASSWORD` before first startup to replace
+the local development defaults. Outside Compose, leave `OTEL_EXPORTER_OTLP_ENDPOINT`
+unset to disable export. See [ADR 0003](docs/adr/0003-monitoring-stack.md) for the API.

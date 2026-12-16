@@ -4,3 +4,4 @@
 !.python-version
 !services/
 **/__pycache__
+!scripts/telemetry_smoke.py

@@ -1,5 +1,16 @@
 name: niletrust
 
+x-restricted: &restricted
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+  networks: [backend]
+
+x-telemetry: &telemetry
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+  TELEMETRY_HASH_KEY: ${TELEMETRY_HASH_KEY:-local-development-only}
+
 services:
   postgres:
     image: pgvector/pgvector:0.8.7-pg16
@@ -24,6 +35,7 @@ services:
       context: .
       dockerfile: services/agent/Dockerfile
     environment:
+      <<: *telemetry
       PGHOST: postgres
       PGDATABASE: niletrust
       PGUSER: niletrust
@@ -42,6 +54,90 @@ services:
     ports: ["127.0.0.1:8080:8000"]
     networks: [backend, edge]
 
+  collector:
+    <<: *restricted
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    user: "10001:10001"
+    command: ["--config=/etc/collector.yaml"]
+    volumes:
+      - ./monitoring/collector.yaml:/etc/collector.yaml:ro
+      - ./monitoring/privacy.regex:/etc/privacy.regex:ro
+    mem_limit: 256m
+
+  tempo:
+    <<: *restricted
+    image: grafana/tempo:3.1.2
+    user: "10001:10001"
+    command: ["-config.file=/etc/tempo.yaml", "-target=all"]
+    volumes:
+      - ./monitoring/tempo.yaml:/etc/tempo.yaml:ro
+      - traces:/var/tempo
+    mem_limit: 512m
+
+  loki:
+    <<: *restricted
+    image: grafana/loki:3.7.11
+    user: "10001:10001"
+    command: ["-config.file=/etc/loki.yaml"]
+    volumes:
+      - ./monitoring/loki.yaml:/etc/loki.yaml:ro
+      - logs:/loki
+    mem_limit: 512m
+
+  prometheus:
+    <<: *restricted
+    image: prom/prometheus:v3.17.0
+    user: "65534:65534"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=24h
+      - --web.enable-otlp-receiver
+    volumes:
+      - ./monitoring/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - metrics:/prometheus
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  grafana:
+    <<: *restricted
+    image: grafana/grafana:13.4.0
+    user: "472:0"
+    networks: [backend, edge]
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-local-development-only}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/dashboards:ro
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  telemetry-smoke:
+    <<: *restricted
+    profiles: [smoke]
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
+    command: ["python", "-m", "scripts.telemetry_smoke"]
+    environment: *telemetry
+    depends_on: [collector, tempo, loki, prometheus]
+    mem_limit: 192m
+
 networks:
   backend:
     internal: true
@@ -49,3 +145,7 @@ networks:
 
 volumes:
   pgdata:
+  traces:
+  logs:
+  metrics:
+  grafana-data:
