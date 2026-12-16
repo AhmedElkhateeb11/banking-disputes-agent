@@ -9,10 +9,12 @@ dependencies = [
     "opentelemetry-exporter-otlp-proto-http>=1.46.1",
     "opentelemetry-sdk>=1.46.1",
     "psycopg[binary]>=3.3.10",
+    "pypdf>=7.4.0",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
     "tzdata>=2026.6",
     "uvicorn>=0.58.0",
+    "mcp<2",
 ]
 
 [tool.uv]
@@ -41,7 +43,6 @@ dev = [
     "fpdf2>=2.9.0",
     "httpx2>=2.18.1",
     "mypy>=2.5.0",
-    "pypdf>=7.4.0",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
     "types-pyyaml>=6.0.12.20261216",
