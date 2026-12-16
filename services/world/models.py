@@ -8,6 +8,9 @@ from pydantic import BaseModel, ConfigDict
 
 Currency = Literal["EGP", "USD"]
 DisputeType = Literal["DUP", "AMT", "NRC", "SUB", "FRD", "CRN"]
+Decision = Literal[
+    "refund", "chargeback", "await_merchant", "request_info", "not_yet_eligible", "decline", "escalate"
+]
 
 
 class Record(BaseModel):

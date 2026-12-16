@@ -30,4 +30,11 @@ uv run python -m scripts.generate_disputes --seed 42
 ```
 To add a situation, add a function to `scripts/worldgen/scenarios.py` and regenerate.
 
+## Evaluate an agent
+```
+uv run python -m evals.run --split dev --agent always-escalate
+uv run python -m evals.run --case path/to/new_case.json --agent package.module:function
+```
+`make eval CASE=...` does the same. Each run writes a file to `results/eval/` with the git SHA, model, prompt version, seed and every tool call. Use `--split heldout` only for numbers that will be reported. `evals/score.py` defines each metric.
+
 Project rules are in `AGENTS.md` and the full specification is in `CLAUDE.md`.

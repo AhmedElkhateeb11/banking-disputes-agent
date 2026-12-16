@@ -6,11 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from services.world.models import Currency, DisputeType
-
-Decision = Literal[
-    "refund", "chargeback", "await_merchant", "request_info", "not_yet_eligible", "decline", "escalate"
-]
+from services.world.models import Currency, Decision, DisputeType
 
 
 class Strict(BaseModel):
