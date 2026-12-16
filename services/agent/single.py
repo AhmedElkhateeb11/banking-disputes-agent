@@ -146,6 +146,9 @@ class Investigation:
             return refusal("Unknown tool or unreadable arguments")
         if request.name in WRITES and not self.sums:
             return refusal(f"Call {WORK_OUT} before any action")
+        escalated = any(c.tool == "escalate_to_analyst" and c.status == "ok" for c in self.calls)
+        if escalated and request.name in WRITES:
+            return refusal(f"The case is with an analyst now (DHP-11.1). Call {DECIDE}.")
         if request.name in PAYS.values() and self.too_high(request.arguments):
             return refusal("The disputed amount is over the escalation limit (DHP-11.2). Escalate instead.")
         signature = request.name + json.dumps(request.arguments, sort_keys=True)

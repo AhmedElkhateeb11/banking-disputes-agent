@@ -135,7 +135,7 @@ def test_a_payment_over_the_limit_is_refused() -> None:
     model = ScriptedModel(
         reply(*LOOKUPS, (WORK_OUT, SUMS | {"add": ["0.00"], "subtract": []})),
         reply(("issue_final_refund", {"amount": "19064.27", "currency": "EGP"})),
-        reply(("escalate_to_analyst", {"reason": "high value"})),
+        reply(("escalate_to_analyst", {"reason": "high value"}), ("close_case", {"outcome": "decline"})),
         reply((DECIDE, DECISION | {"decision": "escalate"})),
     )
     tools = [call.tool for call in run(model).tool_calls]
