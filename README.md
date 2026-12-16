@@ -52,3 +52,43 @@ samples, so a single case can leave panels empty.
 Set `TELEMETRY_HASH_KEY` and `GRAFANA_ADMIN_PASSWORD` before first startup to replace
 the local development defaults. Outside Compose, leave `OTEL_EXPORTER_OTLP_ENDPOINT`
 unset to disable export. See [ADR 0003](docs/adr/0003-monitoring-stack.md) for the API.
+
+## Banking tools
+
+The local Compose stack exposes banking only at `http://banking:8000/mcp/` on its internal
+network. Before starting outside local development, set `BANK_ENV=production` and supply
+independent random values for `BANK_HMAC_KEY`, `BANK_OWNER_PASSWORD`, `BANK_READER_PASSWORD`
+and `BANK_ACTOR_PASSWORD`. Replace the existing Postgres and monitoring defaults too.
+Postgres creates roles on first startup. For an older volume, recreate the postgres container
+with the new environment, then run this once before starting the remaining services.
+
+```powershell
+docker compose up -d --wait postgres
+docker compose exec postgres psql -v ON_ERROR_STOP=1 -U niletrust -d niletrust -f /docker-entrypoint-initdb.d/002_roles.sql
+```
+
+For a local smoke run, enable faults and provide a temporary admin key in the same PowerShell
+session. The smoke runner creates a synthetic case and a copy of a purchase per run.
+
+```powershell
+$env:FAULTS_ENABLED = '1'
+$env:FAULT_ADMIN_KEY = .venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex())"
+docker compose up --build --wait banking
+docker compose --profile smoke run --build --rm tools-smoke
+docker compose exec banking python -m scripts.inject_fault fraud slow --count 1
+docker compose exec banking python -m scripts.inject_fault fraud clear
+$env:FAULTS_ENABLED = '0'
+Remove-Item Env:FAULT_ADMIN_KEY
+docker compose up -d banking
+```
+
+Modes are `timeout`, `slow`, `error_500`, `empty`, `wrong_schema`, `malformed_json` and
+`clear`. Optional flags are `--tool NAME`, `--count N` and `--duration SECONDS`.
+The admin endpoint is disabled by default. Run database tests only with a disposable
+`TEST_DATABASE_URL` whose user can create extensions and roles and switch into them.
+
+Use `await Client(case_id, role).call(tool, params)` from `services.tools.client`.
+Amounts are decimal strings. For a pending action the analyst UI calls
+`issue_approval(db, case_id, proposal_id, analyst)` in an owner transaction.
+After commit, call the same tool and arguments with `approval` and a fresh idempotency key.
+See [ADR 0004](docs/adr/0004-tool-layer.md) for trust boundaries and case intake.

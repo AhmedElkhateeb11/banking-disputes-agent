@@ -13,6 +13,15 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust # throwaway database that lives for one job
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -31,12 +40,17 @@ jobs:
   compose:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      FAULTS_ENABLED: "1" # the banking check breaks tools on purpose
+      FAULT_ADMIN_KEY: ci-only-${{ github.run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker compose up --build --wait --wait-timeout 180
       - run: curl --fail --silent --show-error http://127.0.0.1:8080/healthz
       - name: Traces, logs and metrics arrive with personal data removed
         run: docker compose --profile smoke run --build --rm telemetry-smoke
+      - name: Banking tools enforce isolation, approvals and limits
+        run: docker compose --profile smoke run --build --rm tools-smoke
       - name: The service reports a lost database
         run: |
           docker compose stop postgres
