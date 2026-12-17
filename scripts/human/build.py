@@ -1,0 +1,264 @@
+"""Build the three pages people use in the human tests. Usage: python -m scripts.human.build
+
+Each page is one HTML file that works offline. It holds the case files but never the correct answers; those
+stay in `evals/cases/` and only `scripts/human/score.py` reads them.
+"""
+
+import json
+import random
+import re
+from datetime import timedelta
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from evals.run import load_cases, to_input
+from evals.schema import EvalCase
+from services.evidence_service.main import extract
+from services.world.models import World
+from services.world.policy import POLICY_DIR, advisories
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "docs" / "human_tests"
+SEED = 42
+PEOPLE = ("P1", "P2", "P3", "P4", "P5")
+
+# Held-out cases, picked by scenario name only. The same cases are later scored for the rules and the agent.
+MANUAL = (
+    "dup_clear",
+    "dup_two_real_orders",
+    "dup_late_but_advisory",  # tricky: the filing window is longer than it looks
+    "amt_clear",
+    "amt_usd",
+    "amt_wrong_receipt",
+    "nrc_ask_merchant",
+    "nrc_merchant_silent",
+    "nrc_was_delivered",
+    "nrc_really_fraud",  # tricky: the customer names the wrong problem
+    "sub_clear",
+    "sub_no_proof",
+    "sub_dates_conflict",
+    "frd_clear",
+    "frd_high_score",
+    "crn_clear",
+    "crn_part_credited",
+    "crn_still_waiting",
+    "high_value",
+    "split_into_small_claims",  # tricky: harmless alone, over the limit together
+)
+# Dev cases for the workbench. Each scenario is also in MANUAL, so the two handling times can be compared.
+WORKBENCH = ("dup_clear", "crn_part_credited", "frd_clear", "high_value", "nrc_merchant_silent")
+RATED_RUNS = (
+    "results/eval/20261216T224559266984Z_dev_evals-live-single.json",
+    "results/eval/20261216T233556792399Z_dev_evals-live-single.json",
+)
+RATED = 40
+
+
+@cache
+def world() -> World:
+    tables = {}
+    for path in (ROOT / "data/world").glob("*.jsonl"):
+        tables[path.stem] = [json.loads(line) for line in path.read_text("utf-8").splitlines()]
+    return World.model_validate(tables)
+
+
+def cases(split: str) -> list[EvalCase]:
+    return load_cases(ROOT / "evals" / "cases" / f"{split}.jsonl")
+
+
+def by_scenario(split: str, names: tuple[str, ...]) -> list[EvalCase]:
+    found = {name: case for case in cases(split) for name in case.tags}
+    return [found[name] for name in names]
+
+
+def case_file(case: EvalCase) -> dict[str, Any]:
+    """Everything the bank's tools could show about a case, and nothing from the answer key."""
+    bank, given = world(), to_input(case)
+    customer = next(c for c in bank.customers if c.customer_id == given.customer_id)
+    cards = [f"{c.card_id} ending {c.pan[-4:]}" for c in bank.cards if c.account_id == given.account_id]
+    merchants = {m.merchant_id: m for m in bank.merchants}
+    first_day = given.filed_on - timedelta(days=180)
+    rows = [
+        t
+        for t in bank.transactions
+        if t.account_id == given.account_id and first_day <= t.at.date() <= given.filed_on
+    ]
+    rows.sort(key=lambda t: t.at, reverse=True)
+    disputed = [t for t in rows if t.txn_id in given.disputed_txn_ids]
+    involved = sorted({t.merchant_id for t in disputed})
+    documents = {d.document_id: d for d in bank.documents}
+    attached = [documents[m.document_id] for m in given.conversation if m.document_id]
+    past = [d for d in bank.past_disputes if d.customer_id == given.customer_id]
+    return {
+        "id": given.case_id,
+        "filed_on": given.filed_on.isoformat(),
+        "customer": f"{customer.name} ({customer.customer_id}), {customer.city}. Account {given.account_id}, "
+        f"card {', '.join(cards)}. Usual device: {customer.usual_device_id}",
+        "messages": [m.content for m in given.conversation if m.content],
+        "documents": [{"name": d.filename, "text": extract(d).untrusted_content} for d in attached],
+        "transactions": [
+            {
+                "id": t.txn_id,
+                "disputed": t.txn_id in given.disputed_txn_ids,
+                "when": t.at.strftime("%Y-%m-%d %H:%M"),
+                "merchant": merchants[t.merchant_id].name,
+                "kind": t.kind,
+                "amount": f"{t.amount} {t.currency}",
+                "status": t.status,
+                "returned": str(t.refunded_amount) if t.refunded_amount else "",
+                "where": ", ".join(filter(None, (t.channel.replace("_", " "), t.city, t.device_id))),
+                "records": [
+                    f"{r.record_id}, {r.on}, {r.kind.replace('_', ' ')}, {r.reference}"
+                    + (f", {r.amount} {t.currency}" if r.amount else "")
+                    + f": {r.note}"
+                    for r in bank.merchant_records
+                    if r.txn_id == t.txn_id
+                ],
+            }
+            for t in rows
+        ],
+        "merchants": [
+            f"{merchants[m].name} ({m}): {merchants[m].category}, {merchants[m].country}. "
+            f"Dispute rate {merchants[m].dispute_rate:.1%}, usually {merchants[m].usual_dispute_rate:.1%}."
+            for m in involved
+        ],
+        "advisories": [
+            f"{a.id}, {a.kind.replace('_', ' ')} advisory, valid {a.valid_from} to {a.valid_to}: {a.summary}"
+            for a in advisories()
+            if a.merchant_id in involved
+        ],
+        "past_disputes": [
+            f"{d.dispute_id}, {d.filed_on}: {d.dispute_type}, {d.amount} {d.currency}, outcome {d.outcome}"
+            for d in past
+        ],
+        "fraud_scores": [
+            f"{s.txn_id}: {s.score}" + (f" ({', '.join(s.signals)})" if s.signals else "")
+            for s in bank.fraud_scores
+            if s.txn_id in given.disputed_txn_ids
+        ],
+    }
+
+
+def library() -> list[dict[str, str]]:
+    files = [POLICY_DIR / "dispute_handling_policy.md", POLICY_DIR / "fraud_playbook.md"]
+    return [
+        {"title": text.partition("\n")[0].lstrip("# "), "text": text.partition("\n")[2].strip()}
+        for text in (p.read_text("utf-8") for p in [*files, *sorted((POLICY_DIR / "sops").glob("*.md"))])
+    ]
+
+
+def manual() -> dict[str, Any]:
+    files = [case_file(case) for case in by_scenario("heldout", MANUAL)]
+    orders = {}
+    for person in PEOPLE:  # everyone gets another order, so nobody's first cases are always the slow ones
+        order = list(range(len(files)))
+        random.Random(f"{SEED}-{person}").shuffle(order)  # noqa: S311
+        orders[person] = order
+    practice = next(case for case in cases("train") if "amt_clear" in case.tags)
+    amount = practice.expected_outcome.amount
+    answer = (
+        f"Expected answer: amount mismatch (AMT), refund {amount} EGP, no card freeze, clause DHP-3.5. "
+        "The receipt matches the merchant, date and currency, so it is valid, and the difference is refunded."
+    )
+    return {
+        "kind": "manual",
+        "title": "Resolve disputes by hand",
+        "practice": case_file(practice),
+        "practice_answer": answer,
+        "cases": files,
+        "orders": orders,
+        "library": library(),
+    }
+
+
+def rated_records() -> list[tuple[EvalCase, dict[str, Any]]]:
+    """Forty explanations from different cases: half from failed runs, half from solved ones.
+
+    If almost all were good, two people could agree by luck and kappa would mean little.
+    """
+    skipped = {case.id for case in by_scenario("dev", (*WORKBENCH, "someone_elses_charge"))}
+    known = {case.id: case for case in cases("dev") if case.id not in skipped}
+    solved: dict[str, dict[str, Any]] = {}
+    failed: dict[str, dict[str, Any]] = {}
+    for path in RATED_RUNS:
+        for record in json.loads((ROOT / path).read_text("utf-8"))["records"]:
+            proposal, score = record["run"]["proposal"], record["score"]
+            if score["case_id"] in known and proposal and proposal["rationale"].strip():
+                (solved if score["success"] else failed)[score["case_id"]] = record
+    rng = random.Random(SEED)  # noqa: S311
+    ids = sorted(failed)
+    rng.shuffle(ids)
+    bad = sorted(ids, key=lambda i: i in solved)[: RATED // 2]  # first those that were never solved
+    good = rng.sample(sorted(solved.keys() - set(bad)), RATED - len(bad))
+    picked = [(known[i], failed[i]) for i in bad] + [(known[i], solved[i]) for i in good]
+    rng.shuffle(picked)
+    return picked
+
+
+def clauses() -> dict[str, str]:
+    text = (POLICY_DIR / "dispute_handling_policy.md").read_text("utf-8")
+    return dict(re.findall(r"^\*\*(DHP-\d+\.\d+) (.+)$", text, re.MULTILINE))
+
+
+def ratings() -> dict[str, Any]:
+    policy, items = clauses(), []
+    for case, record in rated_records():
+        p = record["run"]["proposal"]
+        money = f" {p['amount']} {p['currency']}" if p["amount"] else ""
+        items.append(
+            case_file(case)
+            | {
+                "decision": f"{p['decision'].replace('_', ' ')}{money}",
+                "dispute_type": p["dispute_type"],
+                "explanation": p["rationale"],
+                "cited": [
+                    f"{c} {policy.get(c, '(this clause does not exist)')}".replace("**", "")
+                    for c in p["cited_clauses"]
+                ],
+            }
+        )
+    everyone = {person: list(range(len(items))) for person in PEOPLE}
+    return {
+        "kind": "ratings",
+        "title": "Rate the agent's explanations",
+        "cases": items,
+        "orders": everyone,
+        "library": library(),
+    }
+
+
+def workbench() -> dict[str, Any]:
+    tasks = (
+        "Set the agent to L1 (Assist). Open this case, check the agent's proposal and finish the case.",
+        "Open this case and check the agent's proposal against the account. Finish the case the way you "
+        "think is right, even if you disagree with the agent.",
+        "Open this case. Decide about every action that waits for your approval.",
+        "The agent handed this case to you. Find out why, then decide what should happen.",
+        "Open this case. One of the bank's systems is down. Find out what is finished, what is missing and "
+        "what you would do next.",
+    )
+    names = [to_input(case).case_id for case in by_scenario("dev", WORKBENCH)]
+    return {
+        "kind": "workbench",
+        "title": "Try the analyst workbench",
+        "cases": [{"id": name, "task": task} for name, task in zip(names, tasks, strict=True)],
+        "orders": {person: list(range(len(tasks))) for person in PEOPLE},
+        "library": [],
+    }
+
+
+def page(data: dict[str, Any]) -> str:
+    template = (Path(__file__).parent / "page.html").read_text("utf-8")
+    safe = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")  # evidence must not end the script
+    return template.replace("__TITLE__", data["title"]).replace("__DATA__", safe)
+
+
+PAGES = {"1_manual_disputes.html": manual, "2_workbench.html": workbench, "3_rate_explanations.html": ratings}
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, build in PAGES.items():
+        (OUT / name).write_text(page(build()), encoding="utf-8", newline="\n")
+        print(f"{OUT / name}")
