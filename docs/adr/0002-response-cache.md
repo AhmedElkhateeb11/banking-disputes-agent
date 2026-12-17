@@ -15,7 +15,7 @@ Option 3. The key is a hash of model, quantization, serving engine version, prom
 
 - Each entry stores the response, original latency, token counts, GPU type and time.
 - A replayed result is marked `replayed` and reports the original latency.
-- Entries live in append-only files, one per model, in `MODEL_CACHE_DIR`. Point it at a Google Drive folder to keep them there. A changed input makes a new key.
+- Entries live in append-only files, one per model, in `results/model_answers/`. They are committed, so a fresh clone can replay them, and copied to Google Drive as a backup. `MODEL_CACHE_DIR` changes the folder. A changed input makes a new key.
 - Errors and timeouts are not cached. In CI a missing entry fails and never calls a model.
 
 ## Consequences

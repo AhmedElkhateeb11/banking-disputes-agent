@@ -100,7 +100,9 @@ def evaluate(
     agent: Agent, name: str, cases: Sequence[EvalCase], runs: int, workers: int = 1
 ) -> dict[str, Any]:
     # Read before the run starts: it is this code that gets measured, even if files change meanwhile.
-    git_sha, changed = _git("rev-parse", "HEAD"), bool(_git("status", "--porcelain"))
+    # New files under results/ are output, so they do not count as changes to the code.
+    git_sha = _git("rev-parse", "HEAD")
+    changed = bool(_git("status", "--porcelain", "--", ".", ":(exclude)results"))
     clauses = known_clauses()
     records = []
     scores = []

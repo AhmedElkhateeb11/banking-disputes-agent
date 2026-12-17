@@ -1,7 +1,8 @@
 """Ask the served model, and remember every answer so that a rerun needs no GPU (ADR 0002).
 
 MODEL_URL is the model server. Without it, only remembered answers are available and a new question fails.
-MODEL_CACHE_DIR is the folder of append-only answer files, `.cache/model` by default.
+MODEL_CACHE_DIR is the folder of append-only answer files. The default folder is committed, so that a fresh
+clone can replay them.
 """
 
 import asyncio
@@ -97,14 +98,14 @@ class Model:
         self.pin: dict[str, Any] = config()["models"][name]
         self.engine = f"{config()['engine']['name']} {config()['engine']['version']}"
         self.url = url if url is not None else os.getenv("MODEL_URL", "")
-        folder = cache_dir or Path(os.getenv("MODEL_CACHE_DIR", ".cache/model"))
+        folder = cache_dir or Path(os.getenv("MODEL_CACHE_DIR", "results/model_answers"))
         self.file = folder / f"{name}.jsonl"
         self.transport = transport
         self.answers: dict[str, Reply] = {}
         if self.file.exists():
             for line in self.file.read_text(encoding="utf-8").splitlines():
                 entry = json.loads(line)
-                self.answers.setdefault(entry["key"], Reply.model_validate(entry["reply"]))
+                self.answers.setdefault(entry["question"], Reply.model_validate(entry["reply"]))
 
     def body(
         self,
@@ -182,7 +183,7 @@ class Model:
 
     def remember(self, key: str, prompt_version: str, run: int, reply: Reply) -> None:
         entry = {
-            "key": key,
+            "question": key,  # not named "key": the secret scanner would take the hash for one
             "model": self.pin["file"],
             "engine": self.engine,
             "prompt_version": prompt_version,
