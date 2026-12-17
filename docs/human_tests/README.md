@@ -1,0 +1,69 @@
+# Human tests: organiser's guide
+
+Do not send this file to participants. It gives away what some tasks test.
+
+| Page | Question it answers | Who | Ready |
+|---|---|---|---|
+| `1_manual_disputes.html` | How fast and how accurate are people without the agent? (C1) | 3 people, 20 disputes each | yes |
+| `3_rate_explanations.html` | Do two people agree on what a good explanation is? The AI judge is then checked against them. (C9) | 2 people, the same 40 explanations | yes |
+| `2_workbench.html` | Can people use the workbench, and what confuses them? (C3) | all 5 people, 5 tasks and a questionnaire | needs the workbench |
+
+## Who does what
+
+| Code | First, at home | Then, with you |
+|---|---|---|
+| P1, P2, P3 | page 1 | page 2 |
+| P4, P5 | page 3 | page 2 |
+
+Nobody does both long jobs. Pages 1 and 3 must be finished before the same person sees the workbench, because it would teach them the policy. Write down who has which code on paper, not in the repo.
+
+Participants need a computer with Chrome or Edge and good enough English to read a bank policy. No banking knowledge is needed. You should not be a participant, because you know the project.
+
+## Pages 1 and 3: people work alone
+
+1. Send one page and the person's code. They must **download** the file and double-click it. A preview in Google Drive or a chat app does not work.
+2. They press Start. Page 1 begins with a practice case that shows its answer.
+3. They can press Pause, close the browser and continue later on the same computer and in the same browser. A private window loses the progress.
+4. At the end they press **Download my answers** and send you the JSON file. Nothing is sent automatically.
+5. If they ask how a page works, help. If they ask what the right answer is, say: "Decide from the file and the policy."
+
+## Page 2: you sit next to them
+
+One person at a time, in person or with a shared screen. Prepare the workbench with fresh cases before each person.
+
+1. Read this aloud: "We test the tool, not you. Please say what you are thinking. I will stay quiet, and you can stop at any time."
+2. Show them where the case list is and nothing else.
+3. They open page 2 next to the workbench, and do the five tasks.
+4. Stay quiet. After about two minutes of being stuck, give one hint and mark "needed help".
+5. They fill in the questionnaire alone. Then ask: "What would you change first?" and write down the answer in their words.
+
+| Task | What it tests | Prepare |
+|---|---|---|
+| 1 Clear duplicate | changing autonomy, approving | nothing |
+| 2 Partly paid refund | does a person notice a wrong proposal? | show a saved proposal that forgets the part already paid |
+| 3 Fraud | card freeze and chargeback are two separate approvals | nothing |
+| 4 High value | is the escalation understandable? | nothing |
+| 5 Silent merchant | does a failure stay understandable? | switch on a fault in the fraud service |
+
+Every scenario is also in page 1 with other customers and amounts, so handling time by hand and with the workbench can be compared.
+
+## Scoring
+
+Put the JSON files in `results/human/` and run:
+
+```
+uv run python -m scripts.human.score
+```
+
+It writes `results/human/summary.json`: accuracy and minutes by person and dispute type, kappa for the two raters, and the questionnaire score (SUS, 0 to 100). Unfinished files are listed and not counted. A person checks the workbench results in words against the answer key.
+
+`uv run python -m scripts.human.build` rebuilds the pages. Do not rebuild after the first answers are in: a test fails if a page changes by accident.
+
+## Choices and limits
+
+- **The 20 manual disputes are held-out cases**, picked by scenario name without reading them. The rules and the agent are scored on the same 20, so the comparison is fair. Three are tricky on purpose. Do not tell the developer or the AI assistant what is in them.
+- **Every participant gets another order**, so learning does not favour some cases.
+- **The 40 explanations** come from 40 different development cases: 20 from failed runs and 20 from solved ones. With almost only good ones, two people could agree by luck. They come from the single agent, so they show that the judge can rate explanations, not how good the final system is.
+- **Kappa is reported whatever it is.** If people disagree below 0.6, the questions are unclear: rewrite them and rate a new set. Raters never discuss an item before both have finished.
+- Participants are not bank staff, and five is a small group. We report this as a limit.
+- Files contain a code, answers and times. They contain no names, and all customers are invented.

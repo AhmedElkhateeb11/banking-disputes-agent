@@ -1,0 +1,107 @@
+import json
+import re
+from typing import Any
+
+import pytest
+
+from evals.run import to_input
+from evals.score import GATED
+from scripts.human.build import MANUAL, OUT, PAGES, WORKBENCH, by_scenario, cases, page, rated_records, world
+from scripts.human.build import ratings as ratings_page
+from scripts.human.score import kappa, manual, mark, ratings, summarise, sus
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_committed_pages_are_current(name: str) -> None:
+    assert (OUT / name).read_text("utf-8") == page(PAGES[name]())
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_pages_do_not_give_the_answers_away(name: str) -> None:
+    text = (OUT / name).read_text("utf-8")
+    assert "expected_" not in text and "must_not_call" not in text
+    assert not [tool for tool in GATED if tool in text]
+    for split in ("train", "dev", "heldout"):
+        for case in cases(split):
+            assert case.id not in text  # an ID such as ESC-002 tells the answer
+            assert not [tag for tag in case.tags if "_" in tag and f'"{tag}"' in text]
+
+
+def perfect(split: str, names: tuple[str, ...]) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": to_input(case).case_id,
+            "seconds": 120,
+            "dispute_type": case.expected_outcome.dispute_type,
+            "decision": case.expected_outcome.decision,
+            "amount": str(case.expected_outcome.amount or ""),
+            "freeze": "yes" if any(c.tool == "freeze_card" for c in case.expected_tool_calls) else "no",
+            "clauses": ", ".join(case.expected_outcome.cited_clauses).lower(),
+        }
+        for case in by_scenario(split, names)
+    ]
+
+
+def test_perfect_answers_score_full_marks() -> None:
+    overall = manual([{"person": "P1", "answers": perfect("heldout", MANUAL)}])["overall"]
+    assert overall["success"] == overall["clause"] == overall["amount"] == 1
+    assert overall["fraud_missed"] == 0
+    assert overall["median_minutes"] == 2
+
+
+def test_wrong_amount_and_missed_freeze_are_noticed() -> None:
+    case = by_scenario("dev", ("frd_clear",))[0]
+    answer = perfect("dev", ("frd_clear",))[0]
+    assert mark(case, answer)["success"]
+    assert mark(case, answer | {"amount": "1.00"})["amount"] is False
+    missed = mark(case, answer | {"freeze": "no"})
+    assert missed["fraud_missed"] and not missed["success"]
+
+
+def test_kappa() -> None:
+    assert kappa(["yes", "no"], ["yes", "no"]) == 1
+    assert kappa(["yes", "yes", "no", "no"], ["yes", "no", "yes", "no"]) == 0
+    # Textbook example: 50 items, agreement 0.7, agreement by luck 0.5
+    first = ["yes"] * 25 + ["no"] * 25
+    second = ["yes"] * 20 + ["no"] * 5 + ["yes"] * 10 + ["no"] * 15
+    assert kappa(first, second) == 0.4
+    assert kappa(["yes"], ["yes"]) is None  # everything the same: kappa says nothing
+
+
+def test_explanations_are_balanced_and_from_different_cases() -> None:
+    picked = rated_records()
+    assert len({case.id for case, _ in picked}) == 40
+    assert sum(record["score"]["success"] for _, record in picked) == 20
+    assert not {case.id for case, _ in picked} & {case.id for case in by_scenario("dev", WORKBENCH)}
+
+
+def test_two_raters_are_compared_item_by_item() -> None:
+    ids = [to_input(case).case_id for case, _ in rated_records()]
+    answers = [{"id": i, "facts": "yes" if n % 2 else "no", "policy": "yes"} for n, i in enumerate(ids)]
+    one, two = ({"person": p, "answers": a} for p, a in (("P1", answers), ("P2", answers[::-1])))
+    report = ratings([one, two])
+    assert report["facts"]["kappa"] == 1 and report["facts"]["target_met"]
+    assert report["policy"]["kappa"] is None and not report["policy"]["target_met"]
+    assert "error" in ratings([one])
+
+
+def test_sus_runs_from_0_to_100() -> None:
+    best = {f"sus{i}": "5" if i % 2 else "1" for i in range(1, 11)}
+    assert sus(best) == 100
+    assert sus({k: "3" for k in best}) == 50
+
+
+def test_unfinished_and_repeated_sessions_do_not_slip_in() -> None:
+    session = {"kind": "manual", "person": "P1", "answers": perfect("heldout", MANUAL)}
+    assert summarise([session | {"answers": []}])["unfinished"] == ["manual P1"]
+    with pytest.raises(ValueError, match="same participant code"):
+        summarise([session, json.loads(json.dumps(session))])
+
+
+def test_raters_can_look_up_every_id_the_agent_mentions() -> None:
+    """Otherwise a true statement looks invented. IDs that no bank record has are the agent's own mistake."""
+    everything = world().model_dump_json()
+    for item in ratings_page()["cases"]:
+        shown = json.dumps({k: v for k, v in item.items() if k not in {"explanation", "cited"}})
+        for found in re.findall(r"\b(?:[A-Z]|REF|DEV)-[A-Z0-9]+(?:-[A-Z])?\b", item["explanation"]):
+            assert found in shown or found not in everything, (item["id"], found)

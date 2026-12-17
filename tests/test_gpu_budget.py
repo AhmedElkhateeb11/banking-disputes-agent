@@ -1,0 +1,32 @@
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from scripts.gpu_budget import LEDGER, load, setting, spent, start, stop
+
+NOW = datetime(2026, 12, 18, 12, tzinfo=UTC)
+
+
+@pytest.fixture
+def ledger(tmp_path: Path) -> Path:
+    path = tmp_path / "usage.csv"
+    path.write_text("started,ended,gpu,units,note\nx,y,L4,70.00,earlier\n", encoding="utf-8")
+    return path
+
+
+def test_a_session_that_would_pass_the_limit_is_refused(ledger: Path) -> None:
+    assert not start(ledger, "L4", 240, NOW)
+    assert spent(load(ledger)) == 70
+
+
+def test_a_closed_session_costs_the_time_it_ran(ledger: Path) -> None:
+    assert start(ledger, "L4", 180, NOW)
+    assert spent(load(ledger)) == pytest.approx(78.19)  # booked in full until it is closed
+    assert not start(ledger, "L4", 10, NOW)  # one at a time
+    stop(ledger, NOW + timedelta(hours=1))
+    assert spent(load(ledger)) == pytest.approx(72.73)
+
+
+def test_the_project_is_within_its_limit() -> None:
+    assert spent(load(LEDGER)) <= setting("project_limit_units") == 80

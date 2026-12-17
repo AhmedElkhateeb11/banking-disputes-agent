@@ -49,3 +49,5 @@ sampling:
 gpu:
   name: L4
   units_per_hour: 2.73
+  # Hard limit for the whole project, set by the owner. scripts/gpu_budget.py refuses to go past it.
+  project_limit_units: 80

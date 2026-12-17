@@ -40,7 +40,7 @@ uv run python -m evals.run --case path/to/new_case.json --agent package.module:f
 ### Evaluate the single agent
 
 The evaluation runs on your PC, the bank in Docker and the model on Colab ([how to start it](docs/runbooks/colab.md)).
-Every model answer is saved in `.cache/model/`, so repeating the same run needs no GPU: leave `MODEL_URL` unset.
+Every model answer is saved in `results/model_answers/` and committed, so repeating the same run needs no GPU: leave `MODEL_URL` unset.
 These are the bank's local development defaults, not real secrets.
 
 ```powershell
