@@ -19,8 +19,11 @@ FREEZE = {"card_id": "K-70028", "reason": "test"}
 
 @pytest.fixture
 def case(database: DB, monkeypatch: pytest.MonkeyPatch) -> str:
-    def act(case_id: str, tool: str, params: dict[str, Any], approval: str = "") -> Result:
-        return bank.action(Identity(case_id, "analyst", uuid4().hex, approval=approval), tool, params)
+    def act(
+        case_id: str, tool: str, params: dict[str, Any], approval: str = "", key: str | None = None
+    ) -> Result:
+        ctx = Identity(case_id, "analyst", key or uuid4().hex, approval=approval)
+        return bank.action(ctx, tool, params)
 
     monkeypatch.setattr(desk, "act", act)
     database.execute("UPDATE cases SET queued=true WHERE case_id='unit'")
@@ -83,13 +86,52 @@ def test_a_rejected_action_stays_rejected(case: str) -> None:
 
 
 def test_own_decision_is_approved_by_the_analyst(case: str) -> None:
-    assert isinstance(desk.decide(case, "issue_final_refund", REFUND, "Sara"), Applied)
-    too_much = desk.decide(case, "issue_final_refund", REFUND | {"amount": "999999"}, "Sara")
+    assert isinstance(desk.decide(case, "issue_final_refund", REFUND, "Sara", "a1"), Applied)
+    too_much = desk.decide(case, "issue_final_refund", REFUND | {"amount": "999999"}, "Sara", "a2")
     assert desk.explain(too_much) == desk.MESSAGES[Code.LIMIT]
     view = desk.open_view(case)
     assert view and [(line.who, line.human) for line in view.log if line.what == "approve"] == [
         ("Sara", True)
     ]
+
+
+def test_a_direct_action_is_logged_with_the_name(case: str) -> None:
+    question = {"question_template_id": "receipt", "params": {}}
+    assert isinstance(desk.decide(case, "request_customer_info", question, "Sara", "a1"), Applied)
+    view = desk.open_view(case)
+    assert view and [(e.who, e.human, e.what) for e in view.log] == [
+        ("Sara", True, "own_decision"),
+        ("analyst", True, "request_customer_info"),
+    ]
+
+
+def test_a_lost_answer_never_pays_twice(case: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    works = desk.act
+
+    def lost(*given: Any, **named: Any) -> Result:
+        works(*given, **named)
+        return failure(Code.TIMEOUT)
+
+    credit = {"amount": "10.00", "currency": "EGP"}
+    monkeypatch.setattr(desk, "act", lost)
+    result = desk.decide(case, "issue_provisional_credit", credit, "Sara", "same")
+    assert desk.unclear(result) and "not clear" in (desk.explain(result) or "")
+    monkeypatch.setattr(desk, "act", works)
+    assert isinstance(desk.decide(case, "issue_provisional_credit", credit, "Sara", "same"), Applied)
+    view = desk.open_view(case)
+    assert view and view.credit == 10
+
+
+def test_nobody_else_can_start_the_agent_meanwhile(case: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    def post(*_: Any, **__: Any) -> httpx.Response:
+        with pytest.raises(desk.NotAllowed):
+            desk.investigate(case, "L1", "Omar")
+        raise httpx.ConnectError("down")
+
+    monkeypatch.setattr(httpx, "post", post)
+    desk.investigate(case, "L0", "Sara")
+    view = desk.open_view(case)
+    assert view and view.autonomy == "L0"
 
 
 def test_approving_together_needs_l2(case: str, database: DB) -> None:
@@ -129,7 +171,7 @@ def test_a_dead_agent_leaves_a_usable_case(
     desk.investigate(case, "L1", "Sara")
     view = desk.open_view(case)
     assert view and view.row.state == "failed" and view.run and "did not answer" in (view.run.error or "")
-    assert isinstance(desk.decide(case, "issue_final_refund", REFUND, "Sara"), Applied)
+    assert isinstance(desk.decide(case, "issue_final_refund", REFUND, "Sara", "a1"), Applied)
 
 
 def test_sign_in(monkeypatch: pytest.MonkeyPatch) -> None:

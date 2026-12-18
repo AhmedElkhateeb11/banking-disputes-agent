@@ -93,6 +93,8 @@ ALTER TABLE cases ADD COLUMN IF NOT EXISTS autonomy text NOT NULL DEFAULT 'L1'
 ALTER TABLE cases ADD COLUMN IF NOT EXISTS conversation jsonb NOT NULL DEFAULT '[]';
 -- Cases opened for the analysts' screen. Evaluation runs open cases too, and those stay out of the queue.
 ALTER TABLE cases ADD COLUMN IF NOT EXISTS queued boolean NOT NULL DEFAULT false;
+-- Set when an analyst starts the agent, so that nobody else can start it or change the level meanwhile.
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS started_at timestamptz;
 -- What the agent handed in. Only trusted owner code touches it, so the agent cannot rewrite its own record.
 CREATE TABLE IF NOT EXISTS agent_runs (
  run_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, case_id text REFERENCES cases NOT NULL,

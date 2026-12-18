@@ -214,12 +214,17 @@ class Investigation:
 
     def rule(self, payment: dict[str, Any]) -> Trigger | None:
         """Does the policy send this case to a person? Scores and earlier disputes come from the bank."""
-        if not_theirs(self.case, self.calls) or not self.sums:
+        if not_theirs(self.case, self.calls):
             return None
-        # The bank's records correct two mistakes of the model: dollars written as pounds, and a sum of zero.
+        # The bank's records correct the model: dollars written as pounds, a sum of zero, or a sum that is too
+        # low for a type that always disputes the whole purchase. Other types may dispute a part (DHP-1.3).
         currency = next((p.currency for p in self.disputed.values()), self.currency)
-        stated = Decimal(self.sums["disputed_amount"])
-        amount = in_egp(stated or sum((p.amount for p in self.disputed.values()), Decimal(0)), currency)
+        whole = sum((p.amount - p.refunded_amount for p in self.disputed.values()), Decimal(0))
+        stated = Decimal(self.sums["disputed_amount"]) if self.sums else None
+        kind = payment.get("dispute_type") or payment.get("reason_code") or self.likely_type
+        if kind in {"DUP", "FRD"} or stated == 0:
+            stated = max(stated or whole, whole)
+        amount = in_egp(stated or Decimal(0), currency)
         with suppress(ArithmeticError):  # an unreadable amount is refused by the bank
             paid = Decimal(str(payment.get("amount") or 0))
             if paid.is_finite():

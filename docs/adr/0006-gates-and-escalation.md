@@ -13,7 +13,7 @@ The policy lists when a case must go to an analyst (DHP-11). The single agent wa
 ## Decision
 Option 3, in `services/agent/escalation.py`.
 
-- The rules use the past disputes and fraud scores the bank returned. The disputed amount is the larger of the model's own sum and the payment it asks for, so one part still depends on the model. The bank's record corrects two mistakes we saw: a purchase in dollars treated as pounds, and a sum of zero.
+- The rules use the past disputes and fraud scores the bank returned. The disputed amount is the larger of the model's own sum and the payment it asks for, so one part still depends on the model. The bank's record corrects two mistakes we saw: a purchase in dollars treated as pounds, and a sum of zero. For duplicates and unauthorised purchases the whole purchase counts, whatever the model writes. For the other types a too low sum can still hide a high amount, because a customer may dispute a part.
 - The limits are in `config/escalation.yaml`. They may be stricter than the policy. The agent refuses to start if one is looser.
 - When a system the decision needs does not answer after its retries, the case goes to a person too.
 - The handover holds what DHP-11.8 asks for: summary, findings, evidence, clauses, confidence, what is incomplete, and what the agent was about to do.

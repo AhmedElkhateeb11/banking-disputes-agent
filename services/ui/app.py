@@ -4,8 +4,9 @@ Text from customers, documents and the agent is never rendered as Markdown: it c
 """
 
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Any
+from uuid import uuid4
 
 import streamlit as st
 
@@ -66,6 +67,7 @@ TOOLS = {
     "approve": "Approval",
     "reject": "Rejection",
     "customer_reply": "Customer replied",
+    "own_decision": "Own decision",
 }
 DOCUMENTS = {
     "receipt": "Receipt",
@@ -92,6 +94,13 @@ def readable(text: str) -> str:
 
 def money(amount: object, currency: str) -> str:
     return f"{Decimal(str(amount)):,.2f} {currency}"
+
+
+def typed_amount(text: str) -> Decimal | None:
+    """Commas only between thousands. "12,50" is refused, because it must never become 1250."""
+    if not re.fullmatch(r"(\d{1,9}|\d{1,3}(,\d{3}){1,2})(\.\d{1,2})?", text.strip()):
+        return None
+    return Decimal(text.replace(",", "").strip()) or None
 
 
 def badge(state: str) -> str:
@@ -320,13 +329,10 @@ def own_action(view: desk.CaseView, facts: desk.Facts) -> None:
     with st.form(f"own-form-{view.row.case_id}-{tool}"):
         if tool in {"issue_final_refund", "file_chargeback", "issue_provisional_credit"}:
             typed = st.text_input(f"Amount in {view.row.currency}", placeholder="125.50")
-            try:
-                amount = Decimal(typed.replace(",", "").strip() or "0")
-            except InvalidOperation:
-                amount = Decimal(0)
-            if not amount.is_finite() or amount <= 0 or amount != round(amount, 2):
-                problem = "Enter an amount such as 125.50."
-            params = {"amount": f"{amount:.2f}" if not problem else "0"}
+            amount = typed_amount(typed)
+            if amount is None:
+                problem = "Enter an amount such as 125.50 or 1,250.00, with a point before the decimals."
+            params = {"amount": f"{amount or 0:.2f}"}
             if tool == "file_chargeback":
                 kinds = list(TYPES)
                 known = kinds.index(proposal.dispute_type) if proposal else 0
@@ -362,7 +368,10 @@ def own_action(view: desk.CaseView, facts: desk.Facts) -> None:
             if problem:
                 st.error(problem)
                 return
-            result = desk.decide(view.row.case_id, tool, params, st.session_state.analyst)
+            attempt = st.session_state.setdefault("attempt", uuid4().hex)
+            result = desk.decide(view.row.case_id, tool, params, st.session_state.analyst, attempt)
+            if not desk.unclear(result):
+                del st.session_state.attempt
             after(result, f"Done: {sentence(tool, params, view.row.currency)}.")
 
 

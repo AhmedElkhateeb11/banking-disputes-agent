@@ -5,7 +5,9 @@ action, so a mistake on the screen cannot pay out money.
 """
 
 import asyncio
+import hashlib
 import hmac
+import json
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -276,12 +278,14 @@ def investigate(case_id: str, autonomy: Autonomy, analyst: str) -> AgentRun:
     """Let the agent work on a new case. Whatever goes wrong, the analyst gets a record of it."""
     with connect("owner") as db:
         changed = db.execute(
-            """UPDATE cases SET autonomy=%s WHERE case_id=%s AND queued AND status='open'
+            """UPDATE cases SET autonomy=%s, started_at=clock_timestamp()
+            WHERE case_id=%s AND queued AND status='open'
+            AND (started_at IS NULL OR started_at < clock_timestamp()-make_interval(secs=>%s))
             AND NOT EXISTS (SELECT 1 FROM agent_runs r WHERE r.case_id=cases.case_id) RETURNING case_id""",
-            (autonomy, case_id),
+            (autonomy, case_id, AGENT_SECONDS + 60),  # a start whose screen crashed can be repeated later
         ).fetchone()
         if not changed:
-            raise NotAllowed("The agent has already worked on this case.")
+            raise NotAllowed("The agent is already working on this case or has finished it.")
         event(db, Identity(case_id, analyst), "start_agent", {"autonomy": autonomy}, "requested", human=True)
     try:
         response = httpx.post(
@@ -301,8 +305,10 @@ def investigate(case_id: str, autonomy: Autonomy, analyst: str) -> AgentRun:
     return run
 
 
-def act(case_id: str, tool: str, params: dict[str, Any], approval: str = "") -> Result:
-    _, result = asyncio.run(client(case_id).call(tool, params, approval=approval))
+def act(
+    case_id: str, tool: str, params: dict[str, Any], approval: str = "", key: str | None = None
+) -> Result:
+    _, result = asyncio.run(client(case_id).call(tool, params, idempotency_key=key, approval=approval))
     return result
 
 
@@ -354,9 +360,17 @@ def reject(case_id: str, proposal_id: str, analyst: str, reason: str) -> None:
             raise NotAllowed("Give a reason. An action that already ran cannot be rejected.") from error
 
 
-def decide(case_id: str, tool: str, params: dict[str, Any], analyst: str) -> Result:
-    """The analyst's own action. It takes the same two steps as the agent's: propose, then approve."""
-    result = act(case_id, tool, params)
+def decide(case_id: str, tool: str, params: dict[str, Any], analyst: str, attempt: str) -> Result:
+    """The analyst's own action. It takes the same two steps as the agent's: propose, then approve.
+
+    Keep the same `attempt` while the outcome is unclear: the bank then never runs the action twice.
+    """
+    with connect("owner") as db:  # some actions need no approval, so the name must be in the log first
+        event(
+            db, Identity(case_id, analyst), "own_decision", {"tool": tool} | params, "requested", human=True
+        )
+    key = hashlib.sha256(json.dumps([attempt, tool, params], sort_keys=True).encode()).hexdigest()
+    result = act(case_id, tool, params, key=key)
     return approve(case_id, result.proposal_id, analyst) if isinstance(result, Pending) else result
 
 
@@ -370,10 +384,18 @@ MESSAGES = {
 }
 
 
+def unclear(result: Result) -> bool:
+    """No usable answer came back, so the action may or may not have run."""
+    return isinstance(result, Failure) and result.error_code not in MESSAGES
+
+
 def explain(result: Result) -> str | None:
     """Why an action did not run, in words for the analyst. None if it did."""
     if isinstance(result, Failure):
-        down = "The bank system did not answer. Nothing was changed. Try again in a moment."
+        down = (
+            "The bank did not answer, so it is not clear whether this action ran. Look under "
+            "'Already decided' and in the log before you try again."
+        )
         return MESSAGES.get(result.error_code, down)
     return None if isinstance(result, Applied) else "This action is still waiting for an approval."
 
