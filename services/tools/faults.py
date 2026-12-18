@@ -4,6 +4,7 @@ import asyncio
 import hmac
 import os
 import time
+from collections.abc import Collection
 from typing import Literal
 
 from fastapi import FastAPI, Request, Response
@@ -16,6 +17,7 @@ from services.tools.schema import Code, Identifier, Strict, failure
 class Fault(Strict):
     tool: Identifier = "all"
     mode: Literal["clear", "timeout", "slow", "error_500", "malformed_json", "wrong_schema", "empty"]
+    only: str | None = Field(default=None, max_length=80)  # break calls about this one ID; banking only
     count: int | None = Field(default=None, gt=0)
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
 
@@ -49,13 +51,15 @@ class Faults:
             self.active[fault.tool] = (fault, time.monotonic() + (fault.duration or float("inf")))
         return Response(status_code=204)
 
-    async def intercept(self, tool: str) -> Response | None:
+    async def intercept(self, tool: str, about: Collection[object] = ()) -> Response | None:
         for target in (tool, "all"):
             if target not in self.active:
                 continue
             fault, end = self.active[target]
             if time.monotonic() >= end:
                 del self.active[target]
+                continue
+            if fault.only and fault.only not in about:
                 continue
             if fault.count is not None:
                 fault.count -= 1

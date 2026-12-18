@@ -49,7 +49,8 @@ async def authenticate(request: Request, call_next: Callable[[Request], Awaitabl
                     tool = body["params"]["name"]
                     if not isinstance(tool, str) or tool not in INPUTS:
                         return reject(Code.INVALID, 400)
-                    if fault := await faults.intercept(tool):
+                    about = list((body["params"].get("arguments") or {}).values())
+                    if fault := await faults.intercept(tool, about):
                         if tool in WRITES:
                             try:
                                 await asyncio.to_thread(record_fault, identity, tool)

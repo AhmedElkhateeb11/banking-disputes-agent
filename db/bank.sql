@@ -91,6 +91,13 @@ GRANT UPDATE(used_at) ON approvals TO bank_actor;
 ALTER TABLE cases ADD COLUMN IF NOT EXISTS autonomy text NOT NULL DEFAULT 'L1'
  CHECK(autonomy IN ('L0','L1','L2'));
 ALTER TABLE cases ADD COLUMN IF NOT EXISTS conversation jsonb NOT NULL DEFAULT '[]';
+-- Cases opened for the analysts' screen. Evaluation runs open cases too, and those stay out of the queue.
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS queued boolean NOT NULL DEFAULT false;
+-- What the agent handed in. Only trusted owner code touches it, so the agent cannot rewrite its own record.
+CREATE TABLE IF NOT EXISTS agent_runs (
+ run_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, case_id text REFERENCES cases NOT NULL,
+ run jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+);
 ALTER TABLE proposed_actions ADD COLUMN IF NOT EXISTS rejected boolean NOT NULL DEFAULT false;
 
 -- Nobody edits the audit log, not even the owner role that the analyst's screen uses.

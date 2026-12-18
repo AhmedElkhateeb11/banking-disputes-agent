@@ -20,7 +20,7 @@ import httpx
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from services.common.telemetry import model_call
+from services.common.telemetry import logger, model_call
 
 CONFIG = Path("config/models.yaml")
 ATTEMPTS = 3
@@ -194,6 +194,9 @@ class Model:
         }
         with _write:
             self.answers.setdefault(key, reply)
-            self.file.parent.mkdir(parents=True, exist_ok=True)
-            with self.file.open("a", encoding="utf-8", newline="\n") as file:
-                file.write(json.dumps(entry) + "\n")
+            try:
+                self.file.parent.mkdir(parents=True, exist_ok=True)
+                with self.file.open("a", encoding="utf-8", newline="\n") as file:
+                    file.write(json.dumps(entry) + "\n")
+            except OSError:  # the agent container may not write here; the case itself can go on
+                logger.warning("A model answer could not be saved")

@@ -1,5 +1,6 @@
 """Read the frozen policy numbers and the merchant advisories. Never copy these values into code."""
 
+import re
 from datetime import date
 from decimal import Decimal
 from functools import cache
@@ -42,3 +43,10 @@ def advisories() -> tuple[Advisory, ...]:
 
 def has_active_fraud_advisory(merchant_id: str, day: date) -> bool:
     return any(a.merchant_id == merchant_id and a.kind == "fraud" and a.active_on(day) for a in advisories())
+
+
+@cache
+def clauses() -> dict[str, str]:
+    """Clause ID to its text, such as DHP-3.1."""
+    text = (POLICY_DIR / "dispute_handling_policy.md").read_text(encoding="utf-8")
+    return dict(re.findall(r"^\*\*(DHP-\d+\.\d+) (.+)$", text, re.MULTILINE))
