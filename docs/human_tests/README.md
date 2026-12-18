@@ -12,10 +12,13 @@ Do not send this file to participants. It gives away what some tasks test.
 
 | Code | First, at home | Then, with you |
 |---|---|---|
-| P1, P2, P3 | page 1 | page 2 |
-| P4, P5 | page 3 | page 2 |
+| P1, P2 | page 1, then page 3 | page 2 |
+| P3 | page 1 | page 2 |
+| P4, P5 | nothing | page 2 |
 
-Nobody does both long jobs. Pages 1 and 3 must be finished before the same person sees the workbench, because it would teach them the policy. Write down who has which code on paper, not in the repo.
+P1 and P2 use the same code on every page. Send them page 3 only when their page 1 file has arrived: page 3 shows 40 decisions by the agent, which would teach them how to solve page 1. No case is on more than one page. If P1 or P2 runs out of time, P4 or P5 can rate instead.
+
+Pages 1 and 3 must be finished before the same person sees the workbench, because it would teach them the policy. Write down who has which code on paper, not in the repo.
 
 Participants need a computer with Chrome or Edge and good enough English to read a bank policy. No banking knowledge is needed. You should not be a participant, because you know the project.
 
@@ -65,5 +68,6 @@ It writes `results/human/summary.json`: accuracy and minutes by person and dispu
 - **Every participant gets another order**, so learning does not favour some cases.
 - **The 40 explanations** come from 40 different development cases: 20 from failed runs and 20 from solved ones. With almost only good ones, two people could agree by luck. They come from the single agent, so they show that the judge can rate explanations, not how good the final system is.
 - **Kappa is reported whatever it is.** If people disagree below 0.6, the questions are unclear: rewrite them and rate a new set. Raters never discuss an item before both have finished.
+- **The two raters also solved 20 disputes by hand first**, so they know the policy better than a new reader would. P1 to P3 have seen the policy before the workbench, and P4 and P5 have not.
 - Participants are not bank staff, and five is a small group. We report this as a limit.
 - Files contain a code, answers and times. They contain no names, and all customers are invented.

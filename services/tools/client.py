@@ -16,7 +16,6 @@ from services.tools.schema import (
     ALWAYS_GATED,
     INPUTS,
     READS,
-    ROLES,
     WRITES,
     Applied,
     Code,
@@ -44,7 +43,7 @@ def decode(tool: str, payload: dict[str, Any]) -> Result:
         return failure(error.error_code)
     if tool in READS:
         return cast(Result, READS[tool][1].model_validate_json(raw, strict=True))
-    if data.get("status") == "pending_approval" and tool in ROLES["executor"]:
+    if data.get("status") == "pending_approval" and tool in WRITES.keys() - {"escalate_to_analyst"}:
         return Pending.model_validate(data)
     if data.get("status") == "ok":
         applied = Applied.model_validate(data)

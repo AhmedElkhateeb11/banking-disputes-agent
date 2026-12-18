@@ -18,7 +18,7 @@ from services.world.models import (
 )
 from services.world.policy import Advisory
 
-type Role = Literal["investigator", "auditor", "executor", "router", "single"]
+type Role = Literal["investigator", "auditor", "executor", "router", "single", "analyst"]
 type Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")]
 type Text = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
 type Amount = Annotated[str, Field(pattern=r"^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$")]
@@ -292,4 +292,5 @@ ROLES = {
     "executor": ALWAYS_GATED | {"issue_provisional_credit"},
     "router": {"escalate_to_analyst"},
     "single": set(INPUTS),
+    "analyst": set(WRITES) - {"escalate_to_analyst"},  # a signed-in person, through the workbench only
 }

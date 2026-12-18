@@ -91,6 +91,19 @@ def test_sus_runs_from_0_to_100() -> None:
     assert sus({k: "3" for k in best}) == 50
 
 
+def test_one_person_can_do_two_pages() -> None:
+    by_hand = {"kind": "manual", "person": "P1", "answers": perfect("heldout", MANUAL)}
+    rated = [
+        {"id": to_input(case).case_id, "facts": "yes" if n % 2 else "no", "policy": "yes" if n % 3 else "no"}
+        for n, (case, _) in enumerate(rated_records())
+    ]
+    raters = [{"kind": "ratings", "person": person, "answers": rated} for person in ("P1", "P2")]
+    report = summarise([by_hand, *raters])
+    assert report["unfinished"] == []
+    assert report["manual"]["by_person"].keys() == {"P1"}
+    assert report["ratings"]["raters"] == ["P1", "P2"] and report["ratings"]["facts"]["kappa"] == 1
+
+
 def test_unfinished_and_repeated_sessions_do_not_slip_in() -> None:
     session = {"kind": "manual", "person": "P1", "answers": perfect("heldout", MANUAL)}
     assert summarise([session | {"answers": []}])["unfinished"] == ["manual P1"]

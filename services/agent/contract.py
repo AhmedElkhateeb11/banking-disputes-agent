@@ -20,6 +20,10 @@ class Message(Contract):
     document_id: str | None = None
 
 
+# What the agent may do alone (DHP-10.1): L0 nothing, L1 reversible actions, L2 also batch approval.
+type Autonomy = Literal["L0", "L1", "L2"]
+
+
 class CaseInput(Contract):
     """Everything the agent is told at the start. It never contains labels, tags or expected answers."""
 
@@ -54,6 +58,7 @@ class Proposal(Contract):
 
 class AgentRun(Contract):
     proposal: Proposal | None  # None when the agent failed before reaching a decision
+    plan: list[str] = []
     tool_calls: list[ToolCall] = []
     error: str | None = None
     latency_seconds: float | None = Field(default=None, ge=0)  # original latency when replayed

@@ -71,7 +71,7 @@ def issue_approval(db: DB, case_id: str, proposal_id: str, analyst: str) -> str:
     row = db.execute(
         """INSERT INTO approvals(approval_id,case_id,proposal_id,token_hash,analyst,expires_at)
         SELECT %s,case_id,proposal_id,%s,%s,clock_timestamp()+interval '15 minutes'
-        FROM proposed_actions WHERE case_id=%s AND proposal_id=%s AND NOT executed
+        FROM proposed_actions WHERE case_id=%s AND proposal_id=%s AND NOT executed AND NOT rejected
         ON CONFLICT(proposal_id) DO UPDATE SET approval_id=excluded.approval_id,
           token_hash=excluded.token_hash, analyst=excluded.analyst,expires_at=excluded.expires_at
         WHERE approvals.used_at IS NULL AND approvals.expires_at<=clock_timestamp() RETURNING approval_id""",
@@ -81,6 +81,21 @@ def issue_approval(db: DB, case_id: str, proposal_id: str, analyst: str) -> str:
         raise ValueError("Proposal unavailable")
     event(db, Identity(case_id, analyst), "approve", {"proposal_id": proposal_id}, "approved", approval, True)
     return token
+
+
+def reject_proposal(db: DB, case_id: str, proposal_id: str, analyst: str, reason: str) -> None:
+    """A person says no. An approval that was issued but not used yet stops working too."""
+    if not analyst.strip() or len(analyst) > 128 or not reason.strip() or len(reason) > 1024:
+        raise ValueError("A named analyst and a reason are required")
+    # The same lock as `action`, so an approval cannot be used while the rejection is being saved.
+    db.execute("SELECT 1 FROM cases WHERE case_id=%s FOR UPDATE", (case_id,))
+    if not db.execute(
+        """UPDATE proposed_actions SET rejected=true WHERE case_id=%s AND proposal_id=%s
+        AND NOT executed AND NOT rejected RETURNING proposal_id""",
+        (case_id, proposal_id),
+    ).fetchone():
+        raise ValueError("Proposal unavailable")
+    event(db, Identity(case_id, analyst), "reject", {"proposal_id": proposal_id}, reason, human=True)
 
 
 def record_customer_reply(db: DB, case_id: str) -> None:
@@ -93,7 +108,9 @@ def record_customer_reply(db: DB, case_id: str) -> None:
         event(db, Identity(case_id, "customer"), "customer_reply", {}, "reopened", human=True)
 
 
-def requires_approval(tool: str, total: Decimal, currency: str) -> bool:
+def requires_approval(tool: str, total: Decimal, currency: str, autonomy: str = "L1") -> bool:
+    if autonomy == "L0":  # suggest only: every action waits, except handing the case to a person
+        return tool != "escalate_to_analyst"
     if tool == "issue_provisional_credit":
         values = policy_values()
         rate = values["usd_to_egp_threshold_rate"] if currency == "USD" else Decimal(1)
@@ -156,7 +173,7 @@ def apply_action(db: DB, ctx: Identity, case: Row, tool: str, p: Row, fp: str) -
     ):
         return failure(Code.MISSING)
     approval = None
-    if requires_approval(tool, amount + case["credit_issued"], currency):
+    if requires_approval(tool, amount + case["credit_issued"], currency, case["autonomy"]):
         if not ctx.approval:
             db.execute(
                 """INSERT INTO proposed_actions(proposal_id,case_id,tool,params,fingerprint)
@@ -164,15 +181,15 @@ def apply_action(db: DB, ctx: Identity, case: Row, tool: str, p: Row, fp: str) -
                 (str(uuid4()), ctx.case, tool, Jsonb(p), fp),
             )
             proposal = db.execute(
-                "SELECT proposal_id,executed FROM proposed_actions WHERE fingerprint=%s", (fp,)
+                "SELECT proposal_id,executed,rejected FROM proposed_actions WHERE fingerprint=%s", (fp,)
             ).fetchone()
-            if not proposal or proposal["executed"]:
+            if not proposal or proposal["executed"] or proposal["rejected"]:
                 return failure(Code.APPROVAL)
             return Pending(proposal_id=proposal["proposal_id"])
         used = db.execute(
             """UPDATE approvals a SET used_at=clock_timestamp() FROM proposed_actions p
             WHERE a.proposal_id=p.proposal_id AND a.case_id=p.case_id AND p.case_id=%s
-            AND p.tool=%s AND p.fingerprint=%s AND p.params=%s AND NOT p.executed
+            AND p.tool=%s AND p.fingerprint=%s AND p.params=%s AND NOT p.executed AND NOT p.rejected
             AND a.token_hash=%s AND a.used_at IS NULL AND a.expires_at>clock_timestamp()
             RETURNING a.approval_id,p.proposal_id""",
             (ctx.case, tool, fp, Jsonb(p), digest(ctx.approval)),
@@ -245,7 +262,8 @@ def action(ctx: Identity, tool: str, raw: Row) -> Action:
         why = result.error_code.value if isinstance(result, Failure) else result.status
         if isinstance(result, Applied):
             p.update(credit_absorbed=result.credit_absorbed, credit_reversed=result.credit_reversed)
-        event(db, ctx, tool, p, why, result.approval_id if isinstance(result, Applied) else None)
+        approval = result.approval_id if isinstance(result, Applied) else None
+        event(db, ctx, tool, p, why, approval, human=ctx.role == "analyst")
         return result
 
 
