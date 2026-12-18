@@ -13,6 +13,7 @@ from services.agent.contract import Autonomy
 from services.tools.schema import QUESTIONS
 from services.ui import desk
 from services.world.models import Transaction
+from services.world.policy import clauses
 
 LEVELS: dict[Autonomy, str] = {
     "L0": "**L0 Suggest only.** The agent proposes. Every action waits for you.",
@@ -375,8 +376,8 @@ def transaction_rows(view: desk.CaseView, entries: list[Any]) -> list[dict[str, 
                 "Date": entry.at.strftime("%Y-%m-%d %H:%M"),
                 "Kind": "money back" if entry.kind == "credit" else entry.kind,
                 "Amount": money(entry.amount, entry.currency),
-                "Merchant": entry.merchant_id,
                 "Returned": money(entry.refunded_amount, entry.currency) if entry.refunded_amount else "",
+                "Merchant": entry.merchant_id,
                 "Status": entry.status,
                 "Where": ", ".join(filter(None, (entry.channel.replace("_", " "), entry.city))),
                 "Device": entry.device_id or "",
@@ -467,7 +468,7 @@ def show_work(view: desk.CaseView) -> None:
         else:
             mark = ":green-badge[Done]" if call.status == "ok" else ":orange-badge[Needs approval]"
             detail = ", ".join(str(v) for v in call.params.values() if isinstance(v, str))[:120]
-        st.markdown(f"{mark} {TOOLS.get(call.tool, call.tool)} · {plain(detail)}")
+        st.markdown(f"{mark} {TOOLS.get(call.tool, call.tool)} · {readable(detail)}")
     source = "saved answers of the model" if run.replayed else "the live model"
     st.caption(f"Model {plain(run.model)}, instructions {plain(run.prompt_version)}, from {source}.")
 
@@ -476,7 +477,7 @@ def show_log(view: desk.CaseView) -> None:
     st.caption("Every action on this case. Nobody can change or delete these lines.")
     rows = [
         {
-            "Time": line.at,
+            "Time (UTC)": line.at,
             "Who": f"{line.who} ({'person' if line.human else 'agent'})",
             "What": TOOLS.get(line.what, line.what),
             "Result": line.why.replace("_", " "),
@@ -490,6 +491,15 @@ def show_log(view: desk.CaseView) -> None:
         "\n".join(line.model_dump_json() for line in view.log),
         f"{view.row.label}_log.jsonl",
     )
+
+
+def show_policy() -> None:
+    wanted = st.text_input("Search the policy", placeholder="refund", key="policy").strip().lower()
+    found = {c: text for c, text in clauses().items() if wanted in f"{c} {text}".lower()}
+    st.caption(f"{len(found)} rules")
+    for clause, text in found.items():
+        title, _, body = text.partition("** ")
+        st.markdown(f"**{plain(clause)} {plain(title)}** {plain(body)}")
 
 
 def load_facts(view: desk.CaseView) -> desk.Facts:
@@ -538,13 +548,15 @@ def show_case(case_id: str, autonomy: Autonomy) -> None:
     left, right = st.columns([5, 4], gap="large")
     with left:
         show_proposal(view)
-        tabs = st.tabs(["Facts", "How the agent worked", "Log"])
+        tabs = st.tabs(["Facts", "How the agent worked", "Log", "Policy"])
         with tabs[0]:
             show_facts(view, facts)
         with tabs[1]:
             show_work(view)
         with tabs[2]:
             show_log(view)
+        with tabs[3]:
+            show_policy()
     with right:
         if view.paid or view.credit:
             st.markdown(

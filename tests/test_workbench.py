@@ -145,6 +145,12 @@ def test_a_broken_system_is_explained(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "get_" not in text.replace("\\", "")
 
 
+def test_the_policy_can_be_searched(monkeypatch: pytest.MonkeyPatch) -> None:
+    app = screen(monkeypatch, a_case())
+    app.text_input(key="policy").set_value("dhp-11.2").run()
+    assert "DHP\\-11\\.2" in words(app) and "DHP\\-3\\.1" not in words(app)
+
+
 def test_a_case_without_a_proposal_can_still_be_decided(monkeypatch: pytest.MonkeyPatch) -> None:
     view = a_case(run=AgentRun(proposal=None, error="The agent did not answer."), actions=[], cited={})
     view.row.state = "failed"

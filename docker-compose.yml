@@ -148,7 +148,7 @@ services:
     ports: ["127.0.0.1:8080:8000"]
     networks: [backend, edge]
 
-  # The analysts' screen. It holds the owner login, so it is the only service that can issue an approval.
+  # The analysts' screen. It holds the owner login, so it can issue approvals.
   ui:
     <<: *restricted
     build:

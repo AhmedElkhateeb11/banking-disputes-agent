@@ -9,7 +9,7 @@ import hmac
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -214,7 +214,7 @@ def open_view(case_id: str) -> CaseView | None:
         ],
         log=[
             LogLine(
-                at=e["happened_at"].astimezone().strftime("%Y-%m-%d %H:%M:%S"),
+                at=e["happened_at"].astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S"),
                 who=e["analyst"] if e["who"] == "analyst" and e["analyst"] else e["who"],
                 human=e["human"],
                 what=e["what"],
