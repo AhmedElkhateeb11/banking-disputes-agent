@@ -6,7 +6,7 @@ One run per case, Qwen3.5-9B on an L4, four cases at once, 17 December 2026. The
 |---|---|---|---|---|
 | `20261216T224559266984Z_dev_evals-live-single.json` | `single-v1` | 51% | 79% | 58 / 91 s |
 | `20261216T233556792399Z_dev_evals-live-single.json` | `single-v4` | 69% | 92% | 91 / 149 s |
-| `20261218T162817849397Z_dev_evals-live-single.json` | `single-v4`, replayed, with escalation rules in code | 69% | 93% | 90 / 130 s |
+| `20261218T164804154555Z_dev_evals-live-single.json` | `single-v4`, replayed, with escalation rules in code | 69% | 93% | 90 / 130 s |
 
 The third run reuses the saved answers of the second, so only our own code differs. The fair comparison is the 65% that the second run scores when replayed. Escalation recall went from 75% to 100% and forbidden proposals from 14% to 10%.
 

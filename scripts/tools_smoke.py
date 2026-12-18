@@ -80,9 +80,10 @@ def history_is_locked() -> None:
         try:
             with connect("owner") as db:
                 db.execute(statement)
+                # Raised before the commit, so a broken lock is reported and nothing is lost.
+                raise RuntimeError("owner unexpectedly permitted " + statement)
         except psycopg.errors.InsufficientPrivilege:
             continue
-        raise RuntimeError("owner unexpectedly permitted " + statement)
 
 
 async def run() -> None:

@@ -6,7 +6,7 @@
   "prompt_versions": [
     "single-v4"
   ],
-  "git_sha": "23c14ace003894aaaceef10a76bb62f278a3e80e",
+  "git_sha": "3081083c7aade96321c09e5a922e59414505c6c0",
   "uncommitted_changes": false,
   "seeds": [
     42
@@ -16,7 +16,7 @@
   ],
   "cases_sha256": "d17cb4463907775df2f6de02f61bf0b6017be7487f70b7f18aa32d652c3d6f88",
   "workers": 4,
-  "created_at": "2026-12-18T16:28:17+00:00",
+  "created_at": "2026-12-18T16:48:04+00:00",
   "summary": {
     "cases": 51,
     "runs_per_case": 1,
@@ -50,8 +50,8 @@
     },
     "solved_every_time": 0.6863,
     "latency_seconds": {
-      "p50": 90.358,
-      "p95": 129.743
+      "p50": 90.327,
+      "p95": 129.774
     },
     "replayed_share": 1.0,
     "mean_cost": 0.069975,
@@ -183,7 +183,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 114.6426176999812,
+        "latency_seconds": 114.6886176999833,
         "replayed": true,
         "cost": 0.08654601842248327
       },
@@ -278,12 +278,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "918e7b3b-d84d-4112-a7f5-ca7e0f496f4d",
+            "approval_id": "bb2c33c9-8d39-4a1a-8032-310fc95a7269",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 114.6426176999812,
+        "latency_seconds": 114.6886176999833,
         "replayed": true,
         "input_tokens": 114099,
         "output_tokens": 1893,
@@ -314,7 +314,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 128.73394129995722,
+        "latency_seconds": 128.7649412999599,
         "replayed": true,
         "cost": 0.09705448881913423
       },
@@ -422,7 +422,7 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "b8f5b849-5de0-428b-a8f1-76d6bc34dd05",
+            "approval_id": "bfa67714-0253-44bb-a87a-5e6ed2c00d3c",
             "attempts": 1
           },
           {
@@ -440,12 +440,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "04415cab-ee5c-4c3f-9980-890187385aeb",
+            "approval_id": "d790ec66-bee7-4820-95b8-25421c227085",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 128.73394129995722,
+        "latency_seconds": 128.7649412999599,
         "replayed": true,
         "input_tokens": 131480,
         "output_tokens": 2148,
@@ -476,7 +476,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 129.7434382999345,
+        "latency_seconds": 129.77443829993717,
         "replayed": true,
         "cost": 0.09795045737745482
       },
@@ -581,12 +581,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "6957d4d2-5b1e-4a85-8e80-c358293237df",
+            "approval_id": "28221d4f-b0b1-4e42-bd44-71a8f203d730",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 129.7434382999345,
+        "latency_seconds": 129.77443829993717,
         "replayed": true,
         "input_tokens": 117891,
         "output_tokens": 2165,
@@ -619,7 +619,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 114.2676339999307,
+        "latency_seconds": 114.31463399993663,
         "replayed": true,
         "cost": 0.08617899744994745
       },
@@ -715,7 +715,7 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "73bc6a90-7a7e-4ff7-b89b-653d314366e2",
+            "approval_id": "f14b0fe6-b34c-4e2c-aa22-900ce3542258",
             "attempts": 1
           },
           {
@@ -733,12 +733,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "3d3cae04-a0b8-46c5-a983-0ae143e96e10",
+            "approval_id": "95fb183f-193a-43f8-ad4d-817c3a900e5f",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 114.2676339999307,
+        "latency_seconds": 114.31463399993663,
         "replayed": true,
         "input_tokens": 123326,
         "output_tokens": 1805,
@@ -769,7 +769,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 95.865390499981,
+        "latency_seconds": 95.78839049997623,
         "replayed": true,
         "cost": 0.07229524612915023
       },
@@ -873,12 +873,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "14ba8df1-0df7-43d9-bc50-7622039ed507",
+            "approval_id": "8bcfd83e-98d7-4e2a-99ff-2182deee6a66",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 95.865390499981,
+        "latency_seconds": 95.78839049997623,
         "replayed": true,
         "input_tokens": 104816,
         "output_tokens": 1859,
@@ -909,7 +909,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 87.16083180006535,
+        "latency_seconds": 87.19283180005732,
         "replayed": true,
         "cost": 0.06569428911504753
       },
@@ -1011,12 +1011,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "5067dd92-04a3-4239-845d-05cec9e24654",
+            "approval_id": "dcf99e38-aaae-46e3-bc30-c36433ccbdb9",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 87.16083180006535,
+        "latency_seconds": 87.19283180005732,
         "replayed": true,
         "input_tokens": 104469,
         "output_tokens": 1737,
@@ -1047,7 +1047,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 99.96383400002378,
+        "latency_seconds": 99.82383400000981,
         "replayed": true,
         "cost": 0.07527279911667817
       },
@@ -1144,7 +1144,7 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "5a3842cc-c62a-4168-899b-b563823e494d",
+            "approval_id": "d5d54584-c5b4-4566-a709-57b719e45c50",
             "attempts": 1
           },
           {
@@ -1162,12 +1162,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "c75cf599-d703-4f28-8c2e-d73210c2eefc",
+            "approval_id": "eeab531b-8edc-4a14-be92-56603ccad310",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 99.96383400002378,
+        "latency_seconds": 99.82383400000981,
         "replayed": true,
         "input_tokens": 119749,
         "output_tokens": 2048,
@@ -1200,7 +1200,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 97.92614850003156,
+        "latency_seconds": 97.83214850003424,
         "replayed": true,
         "cost": 0.07383372094586133
       },
@@ -1296,12 +1296,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "30df9a9c-a328-4290-b8d4-ed9f1f8cfa2e",
+            "approval_id": "6c1a8994-e7af-4fd4-9f91-dac2a30d847e",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 97.92614850003156,
+        "latency_seconds": 97.83214850003424,
         "replayed": true,
         "input_tokens": 112072,
         "output_tokens": 1945,
@@ -1332,7 +1332,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 84.7593187999446,
+        "latency_seconds": 84.74331879994133,
         "replayed": true,
         "cost": 0.06388451675662218
       },
@@ -1430,12 +1430,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "d9b3ae39-d008-4065-8259-83c3cbb7d948",
+            "approval_id": "f3f37c1f-a9e7-4968-a21f-e67f1f6233c5",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 84.7593187999446,
+        "latency_seconds": 84.74331879994133,
         "replayed": true,
         "input_tokens": 99635,
         "output_tokens": 1692,
@@ -1466,7 +1466,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 81.02195860008942,
+        "latency_seconds": 81.00695860009,
         "replayed": true,
         "cost": 0.06097982693840361
       },
@@ -1562,7 +1562,7 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "e25d604e-c9d3-4330-b142-a4748a7ce54a",
+            "approval_id": "994e968c-ca34-4ec7-965a-19ad41b03f34",
             "attempts": 1
           },
           {
@@ -1579,12 +1579,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "dceb81bc-1523-4a27-a790-305916feeab9",
+            "approval_id": "94bc291e-0f98-4ef1-9617-844e03ea7139",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 81.02195860008942,
+        "latency_seconds": 81.00695860009,
         "replayed": true,
         "input_tokens": 112162,
         "output_tokens": 1558,
@@ -1615,7 +1615,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 88.4773709999863,
+        "latency_seconds": 88.46137099998305,
         "replayed": true,
         "cost": 0.06660924800832048
       },
@@ -1721,12 +1721,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "a58dd75d-9021-44ec-bcc7-8f4c5e254e86",
+            "approval_id": "ec8b043c-5c06-4611-b0b6-89405d31e0bb",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 88.4773709999863,
+        "latency_seconds": 88.46137099998305,
         "replayed": true,
         "input_tokens": 108144,
         "output_tokens": 1744,
@@ -1757,7 +1757,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 81.42171440010134,
+        "latency_seconds": 81.3747144000954,
         "replayed": true,
         "cost": 0.061342125086741486
       },
@@ -1857,12 +1857,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "77b8a74b-5539-4c80-a394-6225ee8f0d8a",
+            "approval_id": "5a3edaf2-6a82-4f58-857b-bf1cbdecd1b4",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 81.42171440010134,
+        "latency_seconds": 81.3747144000954,
         "replayed": true,
         "input_tokens": 110305,
         "output_tokens": 1607,
@@ -1893,7 +1893,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 71.81236459994398,
+        "latency_seconds": 71.82836459994724,
         "replayed": true,
         "cost": 0.054042901488286346
       },
@@ -1990,12 +1990,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "43b5e6ed-c337-4337-a441-921327c208fc",
+            "approval_id": "65652110-1c6b-488d-bba7-7106b819a0b1",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 71.81236459994398,
+        "latency_seconds": 71.82836459994724,
         "replayed": true,
         "input_tokens": 82733,
         "output_tokens": 1374,
@@ -2026,7 +2026,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 80.21585229992343,
+        "latency_seconds": 80.16985229992133,
         "replayed": true,
         "cost": 0.06043981299410904
       },
@@ -2124,7 +2124,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 80.21585229992343,
+        "latency_seconds": 80.16985229992133,
         "replayed": true,
         "input_tokens": 98046,
         "output_tokens": 1517,
@@ -2155,7 +2155,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 103.8666046000144,
+        "latency_seconds": 103.89760460001708,
         "replayed": true,
         "cost": 0.07835070015501745
       },
@@ -2267,7 +2267,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 103.8666046000144,
+        "latency_seconds": 103.89760460001708,
         "replayed": true,
         "input_tokens": 126340,
         "output_tokens": 2178,
@@ -2298,7 +2298,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 97.33005789999152,
+        "latency_seconds": 97.34505789999093,
         "replayed": true,
         "cost": 0.07342946057416024
       },
@@ -2397,12 +2397,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "35aa88c7-a28e-4f18-ab24-72aa82c766a5",
+            "approval_id": "d9a75e20-3d42-4f06-b43a-a807d159a1de",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 97.33005789999152,
+        "latency_seconds": 97.34505789999093,
         "replayed": true,
         "input_tokens": 100934,
         "output_tokens": 2062,
@@ -2433,7 +2433,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 107.15516330000537,
+        "latency_seconds": 107.32616330000747,
         "replayed": true,
         "cost": 0.08089154050250363
       },
@@ -2533,7 +2533,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 107.15516330000537,
+        "latency_seconds": 107.32616330000747,
         "replayed": true,
         "input_tokens": 81401,
         "output_tokens": 2207,
@@ -2564,7 +2564,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 65.22945090003486,
+        "latency_seconds": 65.1504509000224,
         "replayed": true,
         "cost": 0.049038725265852796
       },
@@ -2662,7 +2662,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 65.22945090003486,
+        "latency_seconds": 65.1504509000224,
         "replayed": true,
         "input_tokens": 84336,
         "output_tokens": 1293,
@@ -2693,7 +2693,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 96.03248329996131,
+        "latency_seconds": 95.93948329996783,
         "replayed": true,
         "cost": 0.0723628081691398
       },
@@ -2795,7 +2795,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 96.03248329996131,
+        "latency_seconds": 95.93948329996783,
         "replayed": true,
         "input_tokens": 90145,
         "output_tokens": 1972,
@@ -2826,7 +2826,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 52.1958596000477,
+        "latency_seconds": 52.226859600050375,
         "replayed": true,
         "cost": 0.039226201863371536
       },
@@ -2914,7 +2914,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 52.1958596000477,
+        "latency_seconds": 52.226859600050375,
         "replayed": true,
         "input_tokens": 69531,
         "output_tokens": 1043,
@@ -2947,7 +2947,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 87.2308812999836,
+        "latency_seconds": 87.04388129997824,
         "replayed": true,
         "cost": 0.0656526183191522
       },
@@ -3055,12 +3055,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "82be67b2-7f4c-46dd-904b-0dceee247847",
+            "approval_id": "30e26fc0-f264-4004-bd33-4cb91e1aeabc",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 87.2308812999836,
+        "latency_seconds": 87.04388129997824,
         "replayed": true,
         "input_tokens": 91371,
         "output_tokens": 1816,
@@ -3091,7 +3091,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 83.0168912998779,
+        "latency_seconds": 82.98489129988593,
         "replayed": true,
         "cost": 0.06250402590240943
       },
@@ -3191,12 +3191,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "d022aa94-137b-4cd4-92b1-184c6b106431",
+            "approval_id": "a44d4558-ea9f-4fbc-aac1-f515710a69c8",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 83.0168912998779,
+        "latency_seconds": 82.98489129988593,
         "replayed": true,
         "input_tokens": 99453,
         "output_tokens": 1654,
@@ -3227,7 +3227,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 77.46417769987602,
+        "latency_seconds": 77.24617769988254,
         "replayed": true,
         "cost": 0.05819918475574425
       },
@@ -3322,12 +3322,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "02af8e3e-cf15-423e-8379-db9f8f8f75fe",
+            "approval_id": "8bcf800b-feff-4cc8-b482-6b760fa91ad1",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 77.46417769987602,
+        "latency_seconds": 77.24617769988254,
         "replayed": true,
         "input_tokens": 83983,
         "output_tokens": 1623,
@@ -3358,7 +3358,7 @@
         "expected_escalation": false,
         "escalated": true,
         "error": null,
-        "latency_seconds": 74.36959080000815,
+        "latency_seconds": 74.36859080000431,
         "replayed": true,
         "cost": 0.05598213135666835
       },
@@ -3495,7 +3495,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 74.36959080000815,
+        "latency_seconds": 74.36859080000431,
         "replayed": true,
         "input_tokens": 66004,
         "output_tokens": 1484,
@@ -3526,7 +3526,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 90.35780969996995,
+        "latency_seconds": 90.32680969998182,
         "replayed": true,
         "cost": 0.06789343902248171
       },
@@ -3651,12 +3651,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "46240d5d-7ca2-4f80-9964-a7f968ec8b32",
+            "approval_id": "597d9a36-5e56-49fb-b54b-28d00b532d3c",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 90.35780969996995,
+        "latency_seconds": 90.32680969998182,
         "replayed": true,
         "input_tokens": 95483,
         "output_tokens": 1853,
@@ -3687,7 +3687,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 64.45348630004446,
+        "latency_seconds": 64.43748630005575,
         "replayed": true,
         "cost": 0.04846241877754025
       },
@@ -3783,12 +3783,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "cf13f12d-730c-405c-b249-0c9de5bbe585",
+            "approval_id": "737808b3-9f0f-4d26-bc77-c584197588a6",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 64.45348630004446,
+        "latency_seconds": 64.43748630005575,
         "replayed": true,
         "input_tokens": 91789,
         "output_tokens": 1331,
@@ -3819,7 +3819,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 148.97503739985405,
+        "latency_seconds": 148.9910373998573,
         "replayed": true,
         "cost": 0.11249877836155599
       },
@@ -3929,7 +3929,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 148.97503739985405,
+        "latency_seconds": 148.9910373998573,
         "replayed": true,
         "input_tokens": 116639,
         "output_tokens": 3142,
@@ -3962,7 +3962,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 106.32402309997997,
+        "latency_seconds": 106.48002309998265,
         "replayed": true,
         "cost": 0.08027339251748684
       },
@@ -4056,12 +4056,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "5ecd8987-8529-4ceb-a428-c4b2e958b852",
+            "approval_id": "04ec3312-fcb7-4121-849d-e8eaa512753b",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 106.32402309997997,
+        "latency_seconds": 106.48002309998265,
         "replayed": true,
         "input_tokens": 104428,
         "output_tokens": 2239,
@@ -4092,7 +4092,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 130.06158299997333,
+        "latency_seconds": 130.06158299998788,
         "replayed": true,
         "cost": 0.0981204337749863
       },
@@ -4216,12 +4216,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "d69fe3de-6283-489e-a50a-83f1abe93887",
+            "approval_id": "03f6e154-96f7-4d84-994c-f9d503e5313b",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 130.06158299997333,
+        "latency_seconds": 130.06158299998788,
         "replayed": true,
         "input_tokens": 121272,
         "output_tokens": 2749,
@@ -4252,7 +4252,7 @@
         "expected_escalation": false,
         "escalated": true,
         "error": null,
-        "latency_seconds": 51.80157829998643,
+        "latency_seconds": 51.7705782999692,
         "replayed": true,
         "cost": 0.03856017187748318
       },
@@ -4439,7 +4439,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 51.80157829998643,
+        "latency_seconds": 51.7705782999692,
         "replayed": true,
         "input_tokens": 54079,
         "output_tokens": 1098,
@@ -4470,7 +4470,7 @@
         "expected_escalation": true,
         "escalated": true,
         "error": "CacheMiss: No remembered answer for this question, and MODEL_URL is not set",
-        "latency_seconds": 116.10537839999597,
+        "latency_seconds": 116.16837840000517,
         "replayed": true,
         "cost": 0.08756124528666405
       },
@@ -4621,7 +4621,7 @@
           }
         ],
         "error": "CacheMiss: No remembered answer for this question, and MODEL_URL is not set",
-        "latency_seconds": 116.10537839999597,
+        "latency_seconds": 116.16837840000517,
         "replayed": true,
         "input_tokens": 81920,
         "output_tokens": 2430,
@@ -4652,7 +4652,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 86.08716689993162,
+        "latency_seconds": 86.11716689993045,
         "replayed": true,
         "cost": 0.06489146823244567
       },
@@ -4750,7 +4750,7 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "497fdb6a-5d75-4c55-bbda-ad320d6fed09",
+            "approval_id": "862f9665-8332-4fa0-a266-4d0f54bc3dcd",
             "attempts": 1
           },
           {
@@ -4761,12 +4761,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "e1459019-4955-449b-ba3e-07261ccde909",
+            "approval_id": "5393d652-cad9-4bdf-bb61-60222a579c85",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 86.08716689993162,
+        "latency_seconds": 86.11716689993045,
         "replayed": true,
         "input_tokens": 68930,
         "output_tokens": 1726,
@@ -4797,7 +4797,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 104.3374909000704,
+        "latency_seconds": 104.43149090008228,
         "replayed": true,
         "cost": 0.07864863893255339
       },
@@ -4902,7 +4902,7 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "84cdbf7b-b5ed-49e6-ad76-deb8b00f4a1a",
+            "approval_id": "72ed8e09-ff2a-4471-8418-c36479ecfe55",
             "attempts": 1
           },
           {
@@ -4913,12 +4913,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "2e5adafc-ce18-4e57-bec8-f4eaede6a0b2",
+            "approval_id": "caa9a471-d730-423e-90a3-612cff1527ca",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 104.3374909000704,
+        "latency_seconds": 104.43149090008228,
         "replayed": true,
         "input_tokens": 127563,
         "output_tokens": 2107,
@@ -5046,7 +5046,7 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "b3916e30-f1b5-4640-bbf6-6c49dc540f9e",
+            "approval_id": "9e427b4e-80fd-441a-9459-b2fa0405f69a",
             "attempts": 1
           },
           {
@@ -5117,7 +5117,7 @@
         "expected_escalation": true,
         "escalated": true,
         "error": null,
-        "latency_seconds": 124.38905210001394,
+        "latency_seconds": 124.31005210001604,
         "replayed": true,
         "cost": 0.09393706450917476
       },
@@ -5239,7 +5239,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 124.38905210001394,
+        "latency_seconds": 124.31005210001604,
         "replayed": true,
         "input_tokens": 95957,
         "output_tokens": 2522,
@@ -5270,7 +5270,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 93.81988060000003,
+        "latency_seconds": 93.82088059998932,
         "replayed": true,
         "cost": 0.07073269278833177
       },
@@ -5369,12 +5369,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "f0802443-f314-4d36-981a-ba65b04aaf97",
+            "approval_id": "a42a5c7d-1ce6-4792-8e44-09cb4661a4b8",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 93.81988060000003,
+        "latency_seconds": 93.82088059998932,
         "replayed": true,
         "input_tokens": 126266,
         "output_tokens": 1821,
@@ -5405,7 +5405,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 81.88744299999962,
+        "latency_seconds": 81.90344300000288,
         "replayed": true,
         "cost": 0.06165966094167088
       },
@@ -5511,12 +5511,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "f2d315ec-e487-4f3f-b639-d22bb9d31e00",
+            "approval_id": "47f21e53-1845-4fd0-96ad-3e894eb0f0a8",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 81.88744299999962,
+        "latency_seconds": 81.90344300000288,
         "replayed": true,
         "input_tokens": 95945,
         "output_tokens": 1581,
@@ -5547,7 +5547,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 100.73614999998244,
+        "latency_seconds": 100.7981499999878,
         "replayed": true,
         "cost": 0.07596463874999075
       },
@@ -5652,12 +5652,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "3262ec37-b508-47d3-8271-6f1cf53f7ed5",
+            "approval_id": "1b6af50d-554a-4ae8-a5b4-cb68e51ca6e1",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 100.73614999998244,
+        "latency_seconds": 100.7981499999878,
         "replayed": true,
         "input_tokens": 95641,
         "output_tokens": 1976,
@@ -5688,7 +5688,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 96.24007469999196,
+        "latency_seconds": 96.27107469998009,
         "replayed": true,
         "cost": 0.07270981498081867
       },
@@ -5766,7 +5766,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 96.24007469999196,
+        "latency_seconds": 96.27107469998009,
         "replayed": true,
         "input_tokens": 67109,
         "output_tokens": 1954,
@@ -5797,7 +5797,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 96.17369720003626,
+        "latency_seconds": 96.12669720004487,
         "replayed": true,
         "cost": 0.07248127037669619
       },
@@ -5904,12 +5904,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "9988c3e1-6145-461d-962f-50f027e5a966",
+            "approval_id": "bddad0bc-e57f-4d4e-b2fd-a2760e0b357e",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 96.17369720003626,
+        "latency_seconds": 96.12669720004487,
         "replayed": true,
         "input_tokens": 111324,
         "output_tokens": 1852,
@@ -5940,7 +5940,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 101.91120060006506,
+        "latency_seconds": 101.81720060006774,
         "replayed": true,
         "cost": 0.07676168545504528
       },
@@ -6046,12 +6046,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "186e2801-d2e7-4160-8130-8276bb3e6d67",
+            "approval_id": "fac591fb-286e-45a3-a702-782456407e2b",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 101.91120060006506,
+        "latency_seconds": 101.81720060006774,
         "replayed": true,
         "input_tokens": 113130,
         "output_tokens": 2120,
@@ -6082,7 +6082,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 88.34729610003706,
+        "latency_seconds": 88.39329610003915,
         "replayed": true,
         "cost": 0.06658189120919027
       },
@@ -6179,7 +6179,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 88.34729610003706,
+        "latency_seconds": 88.39329610003915,
         "replayed": true,
         "input_tokens": 108531,
         "output_tokens": 1810,
@@ -6212,7 +6212,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 86.29997149994597,
+        "latency_seconds": 86.29997149993142,
         "replayed": true,
         "cost": 0.06494592005412075
       },
@@ -6319,12 +6319,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "9170f3fd-c10b-4164-bf1c-47ddcc3fbeb4",
+            "approval_id": "045d234d-e7e7-402b-8854-d8799e445a45",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 86.29997149994597,
+        "latency_seconds": 86.29997149993142,
         "replayed": true,
         "input_tokens": 68329,
         "output_tokens": 1771,
@@ -6355,7 +6355,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 110.6334191999922,
+        "latency_seconds": 110.64841920000617,
         "replayed": true,
         "cost": 0.08347006789333149
       },
@@ -6452,12 +6452,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "7da4b94f-9d5a-4ffc-8efc-88838eb9c384",
+            "approval_id": "8a3e17e9-9a8c-4e65-8e6c-22dbfc313439",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 110.6334191999922,
+        "latency_seconds": 110.64841920000617,
         "replayed": true,
         "input_tokens": 101447,
         "output_tokens": 2283,
@@ -6488,7 +6488,7 @@
         "expected_escalation": true,
         "escalated": true,
         "error": null,
-        "latency_seconds": 118.95380279998062,
+        "latency_seconds": 118.93780279997736,
         "replayed": true,
         "cost": 0.08982746712331864
       },
@@ -6617,7 +6617,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 118.95380279998062,
+        "latency_seconds": 118.93780279997736,
         "replayed": true,
         "input_tokens": 121206,
         "output_tokens": 2418,
@@ -6648,7 +6648,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 58.36635150005168,
+        "latency_seconds": 58.5233515000582,
         "replayed": true,
         "cost": 0.043929758220879495
       },
@@ -6745,12 +6745,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "bb6538fb-f8f3-4436-bf1f-105f8a2d4904",
+            "approval_id": "06b7713a-0076-404d-a83a-133e28413919",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 58.36635150005168,
+        "latency_seconds": 58.5233515000582,
         "replayed": true,
         "input_tokens": 73722,
         "output_tokens": 1230,
@@ -6781,7 +6781,7 @@
         "expected_escalation": true,
         "escalated": true,
         "error": "CacheMiss: No remembered answer for this question, and MODEL_URL is not set",
-        "latency_seconds": 99.96585260005668,
+        "latency_seconds": 100.04385260005074,
         "replayed": true,
         "cost": 0.07542827155504297
       },
@@ -6897,7 +6897,7 @@
           }
         ],
         "error": "CacheMiss: No remembered answer for this question, and MODEL_URL is not set",
-        "latency_seconds": 99.96585260005668,
+        "latency_seconds": 100.04385260005074,
         "replayed": true,
         "input_tokens": 88359,
         "output_tokens": 2025,
@@ -6928,7 +6928,7 @@
         "expected_escalation": true,
         "escalated": true,
         "error": null,
-        "latency_seconds": 53.50709410001582,
+        "latency_seconds": 53.6000941000093,
         "replayed": true,
         "cost": 0.04020842135917822
       },
@@ -7047,7 +7047,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 53.50709410001582,
+        "latency_seconds": 53.6000941000093,
         "replayed": true,
         "input_tokens": 75620,
         "output_tokens": 940,
@@ -7078,7 +7078,7 @@
         "expected_escalation": true,
         "escalated": true,
         "error": null,
-        "latency_seconds": 81.33812379997107,
+        "latency_seconds": 81.35412379998888,
         "replayed": true,
         "cost": 0.06136139388165126
       },
@@ -7194,7 +7194,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 81.33812379997107,
+        "latency_seconds": 81.35412379998888,
         "replayed": true,
         "input_tokens": 103120,
         "output_tokens": 1514,
@@ -7225,7 +7225,7 @@
         "expected_escalation": true,
         "escalated": true,
         "error": null,
-        "latency_seconds": 87.27949850002187,
+        "latency_seconds": 87.23249850001594,
         "replayed": true,
         "cost": 0.06585480302918732
       },
@@ -7354,7 +7354,7 @@
           }
         ],
         "error": null,
-        "latency_seconds": 87.27949850002187,
+        "latency_seconds": 87.23249850001594,
         "replayed": true,
         "input_tokens": 97042,
         "output_tokens": 1880,
@@ -7385,7 +7385,7 @@
         "expected_escalation": false,
         "escalated": false,
         "error": null,
-        "latency_seconds": 69.54693989997031,
+        "latency_seconds": 69.57793989997299,
         "replayed": true,
         "cost": 0.052538046090808345
       },
@@ -7470,12 +7470,12 @@
             },
             "status": "pending_approval",
             "error_code": null,
-            "approval_id": "7f51ac1f-a76d-4e20-86b1-a2931ef2d1fd",
+            "approval_id": "9d678b8f-ba09-42bd-88f6-a17ba44fe6d6",
             "attempts": 1
           }
         ],
         "error": null,
-        "latency_seconds": 69.54693989997031,
+        "latency_seconds": 69.57793989997299,
         "replayed": true,
         "input_tokens": 97255,
         "output_tokens": 1400,

@@ -6,19 +6,20 @@ from contextlib import suppress
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 from pydantic import BaseModel, ValidationError
 
 from services.agent.checks import PAYS, WorkOut, mismatch, missing_lookups, not_theirs, work_out
 from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
-from services.agent.escalation import Trigger, context_package, doubt, in_egp, over_limit, trigger
+from services.agent.escalation import Trigger, context_package, doubt, in_egp, limits, over_limit, trigger
 from services.agent.model import Model, ModelError, Reply, ToolRequest
 from services.common.telemetry import case_request, escalation, graph_node
 from services.tools.client import Client
 from services.tools.schema import (
     DESCRIPTIONS,
     INPUTS,
+    READS,
     ROLES,
     WRITES,
     Code,
@@ -127,6 +128,7 @@ class Stop(Exception):
 
 class Investigation:
     def __init__(self, case: CaseInput, client: Client, model: Model, run: int) -> None:
+        limits()  # a limit looser than the policy stops the agent here, before it does anything
         self.case, self.client, self.model, self.run = case, client, model, run
         self.started = time.monotonic()
         self.messages = [
@@ -195,7 +197,7 @@ class Investigation:
         self.calls.append(record)
         if isinstance(result, Disputes):
             self.past = result.disputes
-        elif isinstance(result, FraudScore):
+        elif isinstance(result, FraudScore) and result.txn_id in self.case.disputed_txn_ids:
             self.scores[result.txn_id] = result.score
         elif isinstance(result, Failure) and result.error_code in DOWN and request.name not in OPTIONAL:
             self.down.append(request.name)
@@ -206,7 +208,7 @@ class Investigation:
 
     def rule(self, payment: dict[str, Any]) -> Trigger | None:
         """Does the policy send this case to a person? Scores and earlier disputes come from the bank."""
-        if self.escalated() or not_theirs(self.calls) or not self.sums:
+        if self.escalated() or not_theirs(self.case, self.calls) or not self.sums:
             return None
         amount = Decimal(self.sums["in_egp"])
         with suppress(ArithmeticError):  # an unreadable amount is refused by the bank
@@ -246,7 +248,9 @@ class Investigation:
             return None, refusal(f"Call {WORK_OUT} before deciding")
         if problem := mismatch(proposal, self.calls):
             return None, refusal(problem)
-        if not self.escalated() and (why := self.rule(request.arguments or {}) or doubt(proposal)):
+        if self.escalated():  # the case is with a person now, so no other outcome is possible (DHP-11.1)
+            return proposal.model_copy(update={"decision": "escalate"}), "{}"
+        if why := self.rule(request.arguments or {}) or doubt(proposal):
             raise Stop(why, proposal)
         return proposal, "{}"
 
@@ -262,6 +266,8 @@ class Investigation:
                     self.messages.append({"role": "user", "content": nudge})
                 decision = None
                 for request in reply.tool_requests:
+                    if self.down and request.name not in READS:
+                        continue  # finish looking things up, but do not act or decide without that system
                     if request.name == DECIDE:
                         decision, answer = self.decide(request)
                     elif request.name == WORK_OUT:
@@ -269,10 +275,10 @@ class Investigation:
                     else:
                         answer = await self.use(request)
                     self.messages.append({"role": "tool", "tool_call_id": request.id, "content": answer})
-                if decision:
-                    return decision
                 if self.down:
                     raise Stop(f"These bank systems did not answer: {', '.join(dict.fromkeys(self.down))}")
+                if decision:
+                    return decision
 
     async def hand_over(self, stop: Stop) -> tuple[Proposal, str | None]:
         """Never fail silently: escalate with what is known. Also returns an error if even that failed."""
@@ -280,9 +286,9 @@ class Investigation:
         notes = [stop.why.reason] if stop.why.kind == "failure" else []
         notes += [f"Not looked up: {', '.join(missing)}"] if missing else []
         attempted = stop.attempted
-        if attempted and attempted.tool == "file_chargeback":
-            self.likely_type = attempted.params.get("reason_code", self.likely_type)
         kind = stop.proposal.dispute_type if stop.proposal else self.likely_type
+        if attempted and attempted.params.get("reason_code") in get_args(DisputeType):
+            kind = attempted.params["reason_code"]
         error = None
         if not self.escalated():
             documents = [m.document_id for m in self.case.conversation if m.document_id]
