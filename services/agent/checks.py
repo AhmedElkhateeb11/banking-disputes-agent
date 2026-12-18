@@ -52,22 +52,28 @@ class WorkOut(BaseModel):
     )
 
 
-def not_theirs(calls: Sequence[ToolCall]) -> bool:
-    """The disputed transaction is not on this customer's accounts, so there is nothing to investigate."""
-    return any(c.tool == "get_transaction" and c.error_code == "not_found" for c in calls)
+def not_theirs(case: CaseInput, calls: Sequence[ToolCall]) -> bool:
+    """None of the disputed transactions is on this customer's accounts: nothing to investigate."""
+    unknown = {
+        c.params.get("txn_id") for c in calls if c.tool == "get_transaction" and c.error_code == "not_found"
+    }
+    return unknown >= set(case.disputed_txn_ids)
 
 
 def missing_lookups(case: CaseInput, calls: Sequence[ToolCall]) -> list[str]:
-    """Lookups every case needs. A failed one counts as done: the agent must then judge without it."""
-    simple = {"get_dispute_history", "get_fraud_score", "parse_evidence"}  # each takes one ID
-    made = {(call.tool, *map(str, call.params.values())) for call in calls if call.tool in simple}
-    if not_theirs(calls):
+    """Lookups every case needs. Only an answer from the bank counts, and "no such record" is one."""
+    if not_theirs(case, calls):
         return []
-    needed = [("get_dispute_history", case.customer_id)]
-    needed += [("get_fraud_score", txn) for txn in case.disputed_txn_ids]
-    needed += [("parse_evidence", m.document_id) for m in case.conversation if m.document_id]
-    missing = [f"{tool}({value})" for tool, value in needed if (tool, value) not in made]
-    if not any(call.tool == "get_transactions" for call in calls):
+    answered = [call for call in calls if call.error_code in {None, "not_found"}]
+    needed = [("get_dispute_history", {"customer_id": case.customer_id})]
+    needed += [("get_fraud_score", {"txn_id": txn}) for txn in case.disputed_txn_ids]
+    needed += [("parse_evidence", {"document_id": m.document_id}) for m in case.conversation if m.document_id]
+    missing = [
+        f"{tool}({', '.join(params.values())})"
+        for tool, params in needed
+        if not any(call.tool == tool and call.params == params for call in answered)
+    ]
+    if not any(call.tool == "get_transactions" and call.status == "ok" for call in calls):
         missing.append("get_transactions")
     return missing
 
