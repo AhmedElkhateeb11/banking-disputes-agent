@@ -3,7 +3,7 @@
 import asyncio
 import json
 from collections.abc import Sequence
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any, cast
 
@@ -23,6 +23,7 @@ from services.tools.schema import (
     Applied,
     Code,
     Disputes,
+    Entry,
     Pending,
     Result,
     failure,
@@ -76,6 +77,24 @@ class ScriptedModel:
         return answer
 
 
+PURCHASE = Entry(
+    txn_id="T-1",
+    account_id="A-1",
+    card_id="K-1",
+    merchant_id="M-1",
+    kind="purchase",
+    amount=Decimal("285.92"),
+    currency="USD",
+    at=datetime(2026, 11, 11, 11, 10, tzinfo=UTC),
+    status="settled",
+    refunded_amount=Decimal(0),
+    channel="online",
+    device_id="DEV-1",
+    city="Cairo",
+    merchant_records=[],
+)
+
+
 class FakeBank:
     case_id = "bank-1"
 
@@ -98,6 +117,8 @@ class FakeBank:
         if tool == "get_fraud_score":
             score = self.score if params["txn_id"] == "T-1" else 0.95
             return ToolCall(tool=tool, params=params), FraudScore(**params, score=score, signals=[])
+        if tool == "get_transaction":
+            return ToolCall(tool=tool, params=params), PURCHASE
         if tool == "get_dispute_history":
             return ToolCall(tool=tool, params=params), Disputes(disputes=self.past)
         if tool in ALWAYS_GATED:
@@ -324,6 +345,29 @@ def test_limits_may_be_stricter_than_the_policy_but_not_looser() -> None:
 def test_a_missing_model_is_an_error_and_still_escalates() -> None:
     result = run(ScriptedModel(ModelError("down")))
     assert result.error and result.tool_calls[-1].tool == "escalate_to_analyst"
+
+
+def test_the_bank_decides_the_currency() -> None:
+    in_pounds = SUMS | {"add": ["285.92"], "subtract": []}  # the purchase was in dollars
+    model = ScriptedModel(
+        reply(*LOOKUPS, ("get_transaction", {"txn_id": "T-1"})), reply((WORK_OUT, in_pounds), REFUND)
+    )
+    result = run(model)
+    assert result.proposal and result.proposal.cited_clauses == ["DHP-11.2"]
+
+
+def test_a_sum_of_zero_does_not_hide_a_high_amount() -> None:
+    nothing = SUMS | {"currency": "USD", "add": ["285.92"], "subtract": ["285.92"]}
+    lookups = reply(*LOOKUPS, ("get_transaction", {"txn_id": "T-1"}))
+    result = run(ScriptedModel(lookups, reply((WORK_OUT, nothing)), ModelError("down")))
+    assert result.proposal and result.proposal.cited_clauses == ["DHP-11.2"]
+
+
+def test_a_policy_reason_comes_before_a_failure() -> None:
+    high = SUMS | {"add": ["20000.00"], "subtract": []}
+    result = run(ScriptedModel(reply(*LOOKUPS, (WORK_OUT, high)), ModelError("down")))
+    assert result.error and result.proposal and result.proposal.cited_clauses == ["DHP-11.2"]
+    assert "model is unavailable" in result.tool_calls[-1].params["context_package"]["incomplete"]
 
 
 def test_what_the_model_is_told() -> None:

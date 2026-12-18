@@ -13,6 +13,7 @@ from fastapi import FastAPI, Header, HTTPException, Response, status
 from pydantic import BaseModel
 
 from services.agent.contract import AgentRun, CaseInput
+from services.agent.escalation import limits
 from services.agent.model import Model
 from services.agent.single import PROMPT, investigate
 from services.common.telemetry import setup_telemetry
@@ -23,6 +24,7 @@ from services.tools.client import Client
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    limits()  # a limit looser than the policy must stop the service, not one case
     setup_telemetry("agent")
     yield
 

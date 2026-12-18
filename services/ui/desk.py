@@ -7,7 +7,7 @@ action, so a mistake on the screen cannot pay out money.
 import asyncio
 import hmac
 import os
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import Decimal
@@ -388,6 +388,3 @@ def safely[T](work: Callable[[], T]) -> T | None:
         return work()
     except (psycopg.Error, OSError):
         return None
-
-
-__all__: Sequence[str] = [name for name in dir() if not name.startswith("_")]

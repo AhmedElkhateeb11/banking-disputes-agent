@@ -124,8 +124,18 @@ services:
       PGPASSWORD: ${BANK_READER_PASSWORD:-local-reader-only}
       BANK_ENV: ${BANK_ENV:-development}
       BANK_HMAC_KEY: ${BANK_HMAC_KEY:-local-signing-only}
+      BANK_READER_PASSWORD: ${BANK_READER_PASSWORD:-local-reader-only}
+      # Without an address the agent answers from results/model_answers and needs no GPU.
+      MODEL_URL: ${MODEL_URL:-}
+      MODEL_NAME: ${MODEL_NAME:-qwen}
+    volumes:
+      - ./config:/app/config:ro
+      - ./prompts:/app/prompts:ro
+      - ./data/policy:/app/data/policy:ro
+      - ./results/model_answers:/app/results/model_answers:ro
     depends_on:
       postgres: {condition: service_healthy}
+      banking: {condition: service_healthy}
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -137,6 +147,52 @@ services:
       retries: 12
     ports: ["127.0.0.1:8080:8000"]
     networks: [backend, edge]
+
+  # The analysts' screen. It holds the owner login, so it is the only service that can issue an approval.
+  ui:
+    <<: *restricted
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
+      args: {EXTRA: "--group ui"}
+    command: ["python", "-m", "streamlit", "run", "services/ui/app.py", "--server.address=0.0.0.0"]
+    environment: &desk
+      <<: *db
+      BANK_OWNER_PASSWORD: ${BANK_OWNER_PASSWORD:-local-owner-only}
+      ANALYST_PASSCODE: ${ANALYST_PASSCODE:-local-analyst-only}
+      HOME: /tmp
+      STREAMLIT_SERVER_HEADLESS: "true"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+      STREAMLIT_CLIENT_TOOLBAR_MODE: minimal
+    volumes:
+      - ./data/policy:/app/data/policy:ro
+    depends_on:
+      banking: {condition: service_healthy}
+      agent: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    ports: ["127.0.0.1:8501:8501"]
+    networks: [backend, edge]
+    mem_limit: 512m
+
+  # Prepares the five cases of one workbench test: see docs/human_tests/README.md.
+  session:
+    <<: *bank
+    profiles: [session]
+    command: ["python", "-m", "scripts.human.session"]
+    environment:
+      <<: [*desk, *faults]
+    volumes:
+      - ./scripts:/app/scripts:ro
+      - ./evals:/app/evals:ro
+      - ./data:/app/data:ro
+      - ./config:/app/config:ro
+    depends_on:
+      banking: {condition: service_healthy}
+      agent: {condition: service_healthy}
 
   collector:
     <<: *restricted

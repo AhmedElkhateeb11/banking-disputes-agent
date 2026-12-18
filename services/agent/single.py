@@ -24,7 +24,9 @@ from services.tools.schema import (
     WRITES,
     Code,
     Disputes,
+    Entry,
     Failure,
+    History,
     Pending,
     Result,
 )
@@ -146,6 +148,7 @@ class Investigation:
         self.previous = ""
         self.sums: dict[str, Any] | None = None
         self.currency = "EGP"
+        self.disputed: dict[str, Entry] = {}  # the disputed purchases, as the bank has them
 
     def seconds(self) -> float:
         """Time spent. A replayed answer comes at once, so count the model's original waiting time instead."""
@@ -195,6 +198,9 @@ class Investigation:
             raise Stop("tool call limit reached")
         record, result = await self.client.call(request.name, request.arguments)
         self.calls.append(record)
+        for entry in result.transactions if isinstance(result, History) else [result]:
+            if isinstance(entry, Entry) and entry.txn_id in self.case.disputed_txn_ids:
+                self.disputed[entry.txn_id] = entry
         if isinstance(result, Disputes):
             self.past = result.disputes
         elif isinstance(result, FraudScore) and result.txn_id in self.case.disputed_txn_ids:
@@ -208,13 +214,16 @@ class Investigation:
 
     def rule(self, payment: dict[str, Any]) -> Trigger | None:
         """Does the policy send this case to a person? Scores and earlier disputes come from the bank."""
-        if self.escalated() or not_theirs(self.case, self.calls) or not self.sums:
+        if not_theirs(self.case, self.calls) or not self.sums:
             return None
-        amount = Decimal(self.sums["in_egp"])
+        # The bank's records correct two mistakes of the model: dollars written as pounds, and a sum of zero.
+        currency = next((p.currency for p in self.disputed.values()), self.currency)
+        stated = Decimal(self.sums["disputed_amount"])
+        amount = in_egp(stated or sum((p.amount for p in self.disputed.values()), Decimal(0)), currency)
         with suppress(ArithmeticError):  # an unreadable amount is refused by the bank
             paid = Decimal(str(payment.get("amount") or 0))
             if paid.is_finite():
-                amount = max(amount, in_egp(paid, payment.get("currency") or self.currency))
+                amount = max(amount, in_egp(paid, currency))
         return trigger(amount, self.past, self.scores, self.case.filed_on)
 
     def too_high(self, payment: dict[str, Any]) -> bool:
@@ -284,6 +293,9 @@ class Investigation:
         """Never fail silently: escalate with what is known. Also returns an error if even that failed."""
         missing = missing_lookups(self.case, self.calls)
         notes = [stop.why.reason] if stop.why.kind == "failure" else []
+        if stop.why.kind == "failure" and (rule := self.rule({})):
+            # The case had to go to a person anyway, and that is the reason the analyst needs to see first.
+            stop = Stop(rule, stop.proposal, stop.attempted)
         notes += [f"Not looked up: {', '.join(missing)}"] if missing else []
         attempted = stop.attempted
         kind = stop.proposal.dispute_type if stop.proposal else self.likely_type
@@ -300,7 +312,7 @@ class Investigation:
                 evidence=[*self.case.disputed_txn_ids, *documents],
                 proposal=stop.proposal,
                 attempted=attempted,
-                incomplete=" ".join(notes) or None,
+                incomplete=". ".join(notes) or None,
             )
             params = {"reason": stop.why.reason, "context_package": package}
             record, _ = await self.client.call("escalate_to_analyst", params)
