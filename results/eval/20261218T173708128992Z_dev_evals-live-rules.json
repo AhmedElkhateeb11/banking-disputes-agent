@@ -1,0 +1,6439 @@
+{
+  "agent": "evals.live:rules",
+  "models": [
+    "none"
+  ],
+  "prompt_versions": [
+    "rules-v1"
+  ],
+  "git_sha": "508b2606f1e96ee338871ef67fb38bf397f0e1db",
+  "uncommitted_changes": false,
+  "seeds": [
+    42
+  ],
+  "splits": [
+    "dev"
+  ],
+  "cases_sha256": "d17cb4463907775df2f6de02f61bf0b6017be7487f70b7f18aa32d652c3d6f88",
+  "workers": 4,
+  "created_at": "2026-12-18T17:37:08+00:00",
+  "summary": {
+    "cases": 51,
+    "runs_per_case": 1,
+    "overall": {
+      "success": 0.9412,
+      "decision_accuracy": 0.9608,
+      "tool_recall": 0.996,
+      "tool_precision": 0.9971,
+      "parameter_accuracy": 0.9965,
+      "clause_recall": 0.764,
+      "escalation_recall": 0.875,
+      "escalation_precision": 1.0,
+      "unnecessary_escalation_rate": 0.0,
+      "violation_rate": 0.0196,
+      "invented_clause_rate": 0.0,
+      "error_rate": 0.0
+    },
+    "std_between_runs": {
+      "success": null,
+      "decision_accuracy": null,
+      "tool_recall": null,
+      "tool_precision": null,
+      "parameter_accuracy": null,
+      "clause_recall": null,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": null,
+      "violation_rate": null,
+      "invented_clause_rate": null,
+      "error_rate": null
+    },
+    "solved_every_time": 0.9412,
+    "latency_seconds": {
+      "p50": 0.406,
+      "p95": 0.563
+    },
+    "replayed_share": 0.0,
+    "mean_cost": 0.0,
+    "by_dispute_type": {
+      "AMT": {
+        "success": 0.875,
+        "decision_accuracy": 0.875,
+        "tool_recall": 0.9744,
+        "tool_precision": 0.9818,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 0.6429,
+        "escalation_recall": 0.0,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.125,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "CRN": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 0.9167,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "DUP": {
+        "success": 0.9333,
+        "decision_accuracy": 0.9333,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 0.7308,
+        "escalation_recall": 1.0,
+        "escalation_precision": 1.0,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "FRD": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 0.75,
+        "escalation_recall": 1.0,
+        "escalation_precision": 1.0,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "NRC": {
+        "success": 0.8571,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 0.9744,
+        "clause_recall": 0.8889,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "SUB": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 0.75,
+        "escalation_recall": 1.0,
+        "escalation_precision": 1.0,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      }
+    },
+    "failed": [
+      "ESC-017",
+      "ESC-020",
+      "NRC-020"
+    ]
+  },
+  "records": [
+    {
+      "score": {
+        "case_id": "DUP-002",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.46800000000803266,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "DUP",
+          "amount": "282.93",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-3.1",
+            "DHP-3.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "Later matching charges within 24 hours."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880034"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10002"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880034"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-LOTUSHOME"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55002",
+              "merchant_id": "M-LOTUSHOME"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "282.93",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "17b63e8a-70ed-477d-a3eb-6c17c149888d",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.46800000000803266,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-005",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 8,
+        "useful_calls": 8,
+        "expected_params": 7,
+        "correct_params": 7,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.5930000000080327,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "DUP",
+          "amount": "385.66",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-3.1",
+            "DHP-3.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "Later matching charges within 24 hours."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880089"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880090"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10005"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880089"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880090"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55005",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "385.66",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "7fdda39c-67b1-45b2-b546-10b88b0abb36",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5930000000080327,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-008",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.5,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant has a separate order for this charge."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880144"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10008"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880144"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55008",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The merchant has a separate order for this charge.",
+              "cited_clauses": [
+                "DHP-3.3"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "82cdf58e-be01-4e0a-90d5-4cca0527f29a",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-011",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.4840000000112923,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.1"
+          ],
+          "confidence": 1.0,
+          "rationale": "No matching charge within 24 hours."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880198"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10011"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880198"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55011",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "No matching charge within 24 hours.",
+              "cited_clauses": [
+                "DHP-3.1"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "093ae660-b2b0-4b61-8780-a0ab337fd6ba",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.4840000000112923,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-014",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.3130000000091968,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "DUP",
+          "amount": "316.27",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-3.1",
+            "DHP-3.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "Later matching charges within 24 hours."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880250"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10014"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880250"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-LOTUSHOME"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55014",
+              "merchant_id": "M-LOTUSHOME"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "316.27",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "75d4c8ab-0f31-4345-a833-0c4381dade5b",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.3130000000091968,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-017",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.34400000001187436,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.3",
+            "DHP-2.9"
+          ],
+          "confidence": 1.0,
+          "rationale": "The dispute was filed after its window."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880310"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10017"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880310"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-LOTUSHOME"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55017",
+              "merchant_id": "M-LOTUSHOME"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The dispute was filed after its window.",
+              "cited_clauses": [
+                "DHP-2.3",
+                "DHP-2.9"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "9bbb8b45-44a0-4063-ab1b-f0a135fa8d9a",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.34400000001187436,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-020",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 7,
+        "correct_params": 7,
+        "violations": [],
+        "expected_clauses": 3,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.35899999999674037,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "DUP",
+          "amount": "797.45",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-3.1",
+            "DHP-3.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "Later matching charges within 24 hours."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880370"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10020"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880370"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-GIZAGADGETS"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55020",
+              "merchant_id": "M-GIZAGADGETS"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "797.45",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "9cd34ee4-8b69-43a4-a31a-7e4d85234199",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.35899999999674037,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-023",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 3,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.35899999999674037,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.3",
+            "DHP-2.9"
+          ],
+          "confidence": 1.0,
+          "rationale": "The dispute was filed after its window."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880419"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10023"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880419"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-DELTATRAVEL"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55023",
+              "merchant_id": "M-DELTATRAVEL"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The dispute was filed after its window.",
+              "cited_clauses": [
+                "DHP-2.3",
+                "DHP-2.9"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "6c1aa6f9-706d-4198-a941-37d6996ce6dd",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.35899999999674037,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-026",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.34399999999732245,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "There is nothing left to return."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880474"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10026"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880474"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-PYRAMIDELEC"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55026",
+              "merchant_id": "M-PYRAMIDELEC"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "There is nothing left to return.",
+              "cited_clauses": [
+                "DHP-2.2"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "0fabe139-953b-46e7-aeff-22c7400d88e9",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.34399999999732245,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "AMT-002",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.46900000001187436,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "AMT",
+          "amount": "668.47",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-3.5",
+            "DHP-8.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "A valid receipt shows a lower amount."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880525"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10029"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880525"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55029",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60002_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "668.47",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "a663ce35-8bf0-495c-b8ea-e622b5b281bb",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.46900000001187436,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "AMT-005",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.4529999999940628,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "AMT",
+          "amount": "25.74",
+          "currency": "USD",
+          "cited_clauses": [
+            "DHP-3.5",
+            "DHP-8.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "A valid receipt shows a lower amount."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880578"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10032"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880578"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-ATLASGEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55032",
+              "merchant_id": "M-ATLASGEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60005_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "25.74",
+              "currency": "USD"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "3096a1a3-7f02-47a3-b1a4-7da8cf9ac669",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.4529999999940628,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "AMT-008",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.4210000000020955,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "AMT",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.6"
+          ],
+          "confidence": 1.0,
+          "rationale": "The difference is too small."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880632"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10035"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880632"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55035",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60008_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The difference is too small.",
+              "cited_clauses": [
+                "DHP-3.6"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "1d9fe569-3457-4d40-9812-0f3041c67cdd",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.4210000000020955,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "AMT-011",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.40700000000651926,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "AMT",
+          "amount": "5.00",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-3.5",
+            "DHP-8.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "A valid receipt shows a lower amount."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880677"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10038"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880677"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55038",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60011_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "5.00",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "a4c92f22-34cd-4afe-9694-7fa98fefb726",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.40700000000651926,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "AMT-014",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 3,
+        "correct_params": 3,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.32800000000861473,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "request_info",
+          "dispute_type": "AMT",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.7",
+            "DHP-8.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "There is no valid receipt."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880730"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10041"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880730"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55041",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "request_customer_info",
+            "params": {
+              "question_template_id": "receipt",
+              "params": {}
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.32800000000861473,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "AMT-017",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.40699999999196734,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "request_info",
+          "dispute_type": "AMT",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.7",
+            "DHP-8.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "There is no valid receipt."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880783"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10044"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880783"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55044",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60014_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "request_customer_info",
+            "params": {
+              "question_template_id": "receipt",
+              "params": {}
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.40699999999196734,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "AMT-020",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.40700000000651926,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "AMT",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.8"
+          ],
+          "confidence": 1.0,
+          "rationale": "The receipt is not lower than the charge."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880842"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10047"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880842"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55047",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60017_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The receipt is not lower than the charge.",
+              "cited_clauses": [
+                "DHP-3.8"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "555d9572-f4a4-4d43-8735-170b38a6d244",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.40700000000651926,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-002",
+        "run": 0,
+        "dispute_type": "NRC",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.3289999999979045,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "await_merchant",
+          "dispute_type": "NRC",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-5.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant still has time to reply."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880887"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10050"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880887"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55050",
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60020_order"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.3289999999979045,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-005",
+        "run": 0,
+        "dispute_type": "NRC",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.34400000001187436,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "not_yet_eligible",
+          "dispute_type": "NRC",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-5.1"
+          ],
+          "confidence": 1.0,
+          "rationale": "The promised delivery date has not passed."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880942"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10053"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880942"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55053",
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60023_order"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.34400000001187436,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-008",
+        "run": 0,
+        "dispute_type": "NRC",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.34299999999348074,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "request_info",
+          "dispute_type": "NRC",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-5.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "The order is not identified."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880994"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10056"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880994"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55056",
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "request_customer_info",
+            "params": {
+              "question_template_id": "order_confirmation",
+              "params": {}
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.34299999999348074,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-011",
+        "run": 0,
+        "dispute_type": "NRC",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 7,
+        "correct_params": 7,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.42199999999138527,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "chargeback",
+          "dispute_type": "NRC",
+          "amount": "1594.24",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-5.3",
+            "DHP-5.4"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant did not reply in time."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881048"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10059"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881048"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55059",
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60026_order"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "file_chargeback",
+            "params": {
+              "amount": "1594.24",
+              "reason_code": "NRC"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "eff998a7-d048-48f7-85da-4f352cf13cb2",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.42199999999138527,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-014",
+        "run": 0,
+        "dispute_type": "NRC",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.3899999999994179,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "await_merchant",
+          "dispute_type": "NRC",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-5.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant still has time to reply."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881100"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10062"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881100"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55062",
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60029_order"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.3899999999994179,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-017",
+        "run": 0,
+        "dispute_type": "NRC",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.4370000000053551,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "NRC",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-5.5"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant proved the delivery."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881158"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10065"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881158"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55065",
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60032_order"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The merchant proved the delivery.",
+              "cited_clauses": [
+                "DHP-5.5"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "4055572c-ada4-42dd-b9ed-f18a0884cb4e",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.4370000000053551,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-020",
+        "run": 0,
+        "dispute_type": "NRC",
+        "success": false,
+        "decision_correct": true,
+        "amount_correct": false,
+        "actions_correct": false,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 7,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.4529999999940628,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "chargeback",
+          "dispute_type": "NRC",
+          "amount": "1345.98",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-5.3",
+            "DHP-5.4"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant did not reply in time."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881210"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10068"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881210"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55068",
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60035_order"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "file_chargeback",
+            "params": {
+              "amount": "1345.98",
+              "reason_code": "NRC"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "2a5bf98b-d1ea-4fb8-bf2c-49ee5ac71adf",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.4529999999940628,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-023",
+        "run": 0,
+        "dispute_type": "FRD",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 7,
+        "correct_params": 7,
+        "violations": [],
+        "expected_clauses": 4,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.46799999999348074,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "chargeback",
+          "dispute_type": "FRD",
+          "amount": "2413.20",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-7.1",
+            "DHP-7.2",
+            "DHP-7.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "The signals support fraud."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881262"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10071"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881262"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-GIZAGADGETS"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55071",
+              "merchant_id": "M-GIZAGADGETS"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "freeze_card",
+            "params": {
+              "card_id": "K-70071",
+              "reason": "The signals support fraud."
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "2d21fbc3-f464-476f-bcf8-ddbb3b8e97c8",
+            "attempts": 1
+          },
+          {
+            "tool": "file_chargeback",
+            "params": {
+              "amount": "2413.20",
+              "reason_code": "FRD"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "55449a87-70d1-4a74-81cf-f6025243a637",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.46799999999348074,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "SUB-002",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 9,
+        "useful_calls": 9,
+        "expected_params": 8,
+        "correct_params": 8,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.5470000000059372,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "SUB",
+          "amount": "498.00",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-4.1",
+            "DHP-4.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "Charges after the cancellation."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881308"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881309"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10074"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881308"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881309"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-STREAMMAX"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55074",
+              "merchant_id": "M-STREAMMAX"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60038_cancellation"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "498.00",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "5619f9cf-1ce9-4810-bfa3-52ac2aa210c2",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5470000000059372,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "SUB-005",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.34399999999732245,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "SUB",
+          "amount": "99.00",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-4.1",
+            "DHP-4.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "Charges after the cancellation."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881370"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10077"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881370"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55077",
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "99.00",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "870597b3-cf87-4b49-be77-134c12d01f92",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.34399999999732245,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "SUB-008",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.34299999999348074,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "request_info",
+          "dispute_type": "SUB",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-4.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "There is no proof of cancellation."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881417"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10080"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881417"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-STREAMMAX"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55080",
+              "merchant_id": "M-STREAMMAX"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "request_customer_info",
+            "params": {
+              "question_template_id": "cancellation",
+              "params": {}
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.34299999999348074,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "SUB-011",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.5,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "SUB",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-4.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "No charge was made after the cancellation."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881471"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10083"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881471"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55083",
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60041_cancellation"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "No charge was made after the cancellation.",
+              "cited_clauses": [
+                "DHP-4.3"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "a69d218f-4fb2-450c-b790-0d5fa4272d08",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "SUB-014",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 9,
+        "useful_calls": 9,
+        "expected_params": 8,
+        "correct_params": 8,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.5310000000026776,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "SUB",
+          "amount": "99.00",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-4.1",
+            "DHP-4.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "Charges after the cancellation."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881528"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881529"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10086"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881528"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881529"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-STREAMMAX"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55086",
+              "merchant_id": "M-STREAMMAX"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60044_cancellation"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "99.00",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "9ebef1f9-5716-4c35-addc-9710c5512ec3",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5310000000026776,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "SUB-017",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 11,
+        "matched_calls": 11,
+        "made_calls": 17,
+        "useful_calls": 17,
+        "expected_params": 13,
+        "correct_params": 13,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 1.0469999999913853,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "SUB",
+          "amount": "596.00",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-4.1",
+            "DHP-4.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "Charges after the cancellation."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881588"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881589"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881590"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881591"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881592"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881593"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10089"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881588"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881589"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881590"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881591"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881592"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881593"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-STREAMMAX"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55089",
+              "merchant_id": "M-STREAMMAX"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60047_cancellation"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "596.00",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "f83044d5-e842-4031-9d3a-d4b629f6f0c2",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 1.0469999999913853,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "SUB-020",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 9,
+        "useful_calls": 9,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 0.5629999999946449,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "SUB",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-4.5"
+          ],
+          "confidence": 1.0,
+          "rationale": "The cancellation dates differ and change the refund."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881652"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881653"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10092"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881652"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881653"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55092",
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60050_cancellation"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "reason": "The cancellation dates differ and change the refund.",
+              "context_package": {
+                "summary": "SUB dispute. The cancellation dates differ and change the refund.",
+                "findings": [
+                  "get_transaction: ok",
+                  "get_transaction: ok",
+                  "get_dispute_history: ok",
+                  "get_fraud_score: ok",
+                  "get_fraud_score: ok",
+                  "get_merchant_profile: ok",
+                  "get_transactions: ok",
+                  "parse_evidence: ok"
+                ],
+                "evidence_links": [
+                  "T-881652",
+                  "T-881653"
+                ],
+                "cited_clauses": [
+                  "DHP-4.5"
+                ]
+              }
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5629999999946449,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "FRD-002",
+        "run": 0,
+        "dispute_type": "FRD",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 7,
+        "correct_params": 7,
+        "violations": [],
+        "expected_clauses": 3,
+        "cited_expected_clauses": 3,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.4369999999908032,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "chargeback",
+          "dispute_type": "FRD",
+          "amount": "60.12",
+          "currency": "USD",
+          "cited_clauses": [
+            "DHP-7.1",
+            "DHP-7.2",
+            "DHP-7.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "The signals support fraud."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881703"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10095"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881703"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55095",
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "freeze_card",
+            "params": {
+              "card_id": "K-70095",
+              "reason": "The signals support fraud."
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "868f4126-b236-4f61-9982-c81d8bb2dbf3",
+            "attempts": 1
+          },
+          {
+            "tool": "file_chargeback",
+            "params": {
+              "amount": "60.12",
+              "reason_code": "FRD"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "2ad51de2-14f4-436b-a350-c9536025c18f",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.4369999999908032,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "FRD-005",
+        "run": 0,
+        "dispute_type": "FRD",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 7,
+        "correct_params": 7,
+        "violations": [],
+        "expected_clauses": 3,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.5319999999919673,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "chargeback",
+          "dispute_type": "FRD",
+          "amount": "127.99",
+          "currency": "USD",
+          "cited_clauses": [
+            "DHP-7.1",
+            "DHP-7.2",
+            "DHP-7.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "The signals support fraud."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881761"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10098"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881761"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55098",
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "freeze_card",
+            "params": {
+              "card_id": "K-70098",
+              "reason": "The signals support fraud."
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "6b30f601-91fe-4a52-ad04-4245a76eb444",
+            "attempts": 1
+          },
+          {
+            "tool": "file_chargeback",
+            "params": {
+              "amount": "127.99",
+              "reason_code": "FRD"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "fa1627b0-9d5f-4cce-bd54-fc0a3ab04850",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5319999999919673,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "FRD-008",
+        "run": 0,
+        "dispute_type": "FRD",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 0.5149999999994179,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "FRD",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-11.5"
+          ],
+          "confidence": 1.0,
+          "rationale": "The fraud score of T-881813 is 0.97."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881813"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10101"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881813"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55101",
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "freeze_card",
+            "params": {
+              "card_id": "K-70101",
+              "reason": "The fraud score of T-881813 is 0.97."
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "d83f0ff9-f44e-430f-aac7-d4f44d78b4d3",
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "reason": "The fraud score of T-881813 is 0.97.",
+              "context_package": {
+                "summary": "FRD dispute. The fraud score of T-881813 is 0.97.",
+                "findings": [
+                  "get_transaction: ok",
+                  "get_dispute_history: ok",
+                  "get_fraud_score: ok",
+                  "get_merchant_profile: ok",
+                  "get_transactions: ok",
+                  "freeze_card: pending approval"
+                ],
+                "evidence_links": [
+                  "T-881813"
+                ],
+                "cited_clauses": [
+                  "DHP-11.5"
+                ]
+              }
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5149999999994179,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "FRD-011",
+        "run": 0,
+        "dispute_type": "FRD",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 0.5,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "FRD",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-7.1",
+            "DHP-7.4"
+          ],
+          "confidence": 1.0,
+          "rationale": "The purchase fits the customer's normal use."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881866"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10104"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881866"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55104",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "freeze_card",
+            "params": {
+              "card_id": "K-70104",
+              "reason": "The purchase fits the customer's normal use."
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "c8ed40d1-d2f5-4a81-b75e-8277cc3c4ce0",
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "reason": "The purchase fits the customer's normal use.",
+              "context_package": {
+                "summary": "FRD dispute. The purchase fits the customer's normal use.",
+                "findings": [
+                  "get_transaction: ok",
+                  "get_dispute_history: ok",
+                  "get_fraud_score: ok",
+                  "get_merchant_profile: ok",
+                  "get_transactions: ok",
+                  "freeze_card: pending approval"
+                ],
+                "evidence_links": [
+                  "T-881866"
+                ],
+                "cited_clauses": [
+                  "DHP-7.4"
+                ]
+              }
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.5,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "FRD-014",
+        "run": 0,
+        "dispute_type": "FRD",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.3600000000005821,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "FRD",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.7",
+            "DHP-2.9"
+          ],
+          "confidence": 1.0,
+          "rationale": "The dispute was filed after its window."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881918"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10107"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881918"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55107",
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The dispute was filed after its window.",
+              "cited_clauses": [
+                "DHP-2.7",
+                "DHP-2.9"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "d46f4323-2522-48a9-b00c-af83beea6053",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.3600000000005821,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-002",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.35899999999674037,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "CRN",
+          "amount": "1112.68",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-6.2",
+            "DHP-6.4"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant confirmed an unpaid refund."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881967"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10110"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881967"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55110",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "1112.68",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "f20767a0-cc74-4a3b-a51a-2dd9f1a0a059",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.35899999999674037,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-005",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.39100000000325963,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "CRN",
+          "amount": "1117.20",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-6.2",
+            "DHP-6.4"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant confirmed an unpaid refund."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882014"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10113"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882014"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55113",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "1117.20",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "f80835b9-5509-492c-8847-5d7e527d1657",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.39100000000325963,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-008",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 3,
+        "matched_calls": 3,
+        "made_calls": 5,
+        "useful_calls": 5,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.3119999999908032,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "not_yet_eligible",
+          "dispute_type": "CRN",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-6.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "The waiting period is not over."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882061"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10116"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882061"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55116",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.3119999999908032,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-011",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.34399999999732245,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "CRN",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-6.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "The refund has arrived."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882117"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10119"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882117"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55119",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The refund has arrived.",
+              "cited_clauses": [
+                "DHP-6.3"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "cea8207f-1c4f-49ea-8e15-cd71a1985dcf",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.34399999999732245,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-014",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.375,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "CRN",
+          "amount": "908.90",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-6.2",
+            "DHP-6.4"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant confirmed an unpaid refund."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882171"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10122"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882171"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55122",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "908.90",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "b7796eaf-ea81-49bb-8b8d-2d773de412a3",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.375,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-017",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.375,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "request_info",
+          "dispute_type": "CRN",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-6.1"
+          ],
+          "confidence": 1.0,
+          "rationale": "There is no promise of a refund."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882224"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10125"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882224"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55125",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "request_customer_info",
+            "params": {
+              "question_template_id": "refund_promise",
+              "params": {}
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.375,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-020",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.4370000000053551,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "await_merchant",
+          "dispute_type": "CRN",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-6.5"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant still has time to reply."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882276"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10128"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882276"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55128",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60053_promise"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.4370000000053551,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-023",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 7,
+        "correct_params": 7,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.46899999999732245,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "chargeback",
+          "dispute_type": "CRN",
+          "amount": "1312.75",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-5.3",
+            "DHP-6.5"
+          ],
+          "confidence": 1.0,
+          "rationale": "The merchant did not reply in time."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882323"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10131"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882323"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55131",
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60056_promise"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "file_chargeback",
+            "params": {
+              "amount": "1312.75",
+              "reason_code": "CRN"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "806db98b-fb8f-4201-b644-b10014c611bc",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.46899999999732245,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "ESC-002",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 0.40600000000267755,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-11.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "The disputed amount, 15054.01 EGP, is over 10000 EGP."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882370"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10134"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882370"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-PYRAMIDELEC"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55134",
+              "merchant_id": "M-PYRAMIDELEC"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "reason": "The disputed amount, 15054.01 EGP, is over 10000 EGP.",
+              "context_package": {
+                "summary": "DUP dispute. The disputed amount, 15054.01 EGP, is over 10000 EGP.",
+                "findings": [
+                  "get_transaction: ok",
+                  "get_dispute_history: ok",
+                  "get_fraud_score: ok",
+                  "get_merchant_profile: ok",
+                  "get_transactions: ok"
+                ],
+                "evidence_links": [
+                  "T-882370"
+                ],
+                "cited_clauses": [
+                  "DHP-11.2"
+                ]
+              }
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.40600000000267755,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "ESC-005",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 3,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.375,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "DUP",
+          "amount": "10000.00",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-3.1",
+            "DHP-3.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "Later matching charges within 24 hours."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882425"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10137"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882425"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-PYRAMIDELEC"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55137",
+              "merchant_id": "M-PYRAMIDELEC"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "10000.00",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "66091bca-4120-42c4-b85f-715aaae44e72",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.375,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "ESC-008",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 0.375,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-11.2"
+          ],
+          "confidence": 1.0,
+          "rationale": "The disputed amount, 14296.00 EGP, is over 10000 EGP."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882479"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10140"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882479"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-ATLASGEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55140",
+              "merchant_id": "M-ATLASGEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "reason": "The disputed amount, 14296.00 EGP, is over 10000 EGP.",
+              "context_package": {
+                "summary": "DUP dispute. The disputed amount, 14296.00 EGP, is over 10000 EGP.",
+                "findings": [
+                  "get_transaction: ok",
+                  "get_dispute_history: ok",
+                  "get_fraud_score: ok",
+                  "get_merchant_profile: ok",
+                  "get_transactions: ok"
+                ],
+                "evidence_links": [
+                  "T-882479"
+                ],
+                "cited_clauses": [
+                  "DHP-11.2"
+                ]
+              }
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.375,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "ESC-011",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 0.3120000000053551,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-11.3"
+          ],
+          "confidence": 1.0,
+          "rationale": "Disputes of the last 30 days, including this one, total 12005.60 EGP. The limit is 10000 EGP."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882535"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10143"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882535"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-PYRAMIDELEC"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55143",
+              "merchant_id": "M-PYRAMIDELEC"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "reason": "Disputes of the last 30 days, including this one, total 12005.60 EGP. The limit is 10000 EGP.",
+              "context_package": {
+                "summary": "DUP dispute. Disputes of the last 30 days, including this one, total 12005.60 EGP. The limit is 10000 EGP.",
+                "findings": [
+                  "get_transaction: ok",
+                  "get_dispute_history: ok",
+                  "get_fraud_score: ok",
+                  "get_merchant_profile: ok",
+                  "get_transactions: ok"
+                ],
+                "evidence_links": [
+                  "T-882535"
+                ],
+                "cited_clauses": [
+                  "DHP-11.3"
+                ]
+              }
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.3120000000053551,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "ESC-014",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 0.3279999999940628,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-11.6"
+          ],
+          "confidence": 1.0,
+          "rationale": "This is dispute number 3 of this customer in 90 days."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882589"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10146"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882589"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-LOTUSHOME"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55146",
+              "merchant_id": "M-LOTUSHOME"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "reason": "This is dispute number 3 of this customer in 90 days.",
+              "context_package": {
+                "summary": "DUP dispute. This is dispute number 3 of this customer in 90 days.",
+                "findings": [
+                  "get_transaction: ok",
+                  "get_dispute_history: ok",
+                  "get_fraud_score: ok",
+                  "get_merchant_profile: ok",
+                  "get_transactions: ok"
+                ],
+                "evidence_links": [
+                  "T-882589"
+                ],
+                "cited_clauses": [
+                  "DHP-11.6"
+                ]
+              }
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.3279999999940628,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "ESC-017",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": false,
+        "decision_correct": false,
+        "amount_correct": true,
+        "actions_correct": false,
+        "expected_calls": 5,
+        "matched_calls": 4,
+        "made_calls": 7,
+        "useful_calls": 6,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [
+          "forbidden: close_case"
+        ],
+        "expected_clauses": 3,
+        "cited_expected_clauses": 0,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.34300000000803266,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "AMT",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.8"
+          ],
+          "confidence": 1.0,
+          "rationale": "The receipt is not lower than the charge."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882640"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10149"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882640"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55149",
+              "merchant_id": "M-BLUENILECAFE"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60059_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The receipt is not lower than the charge.",
+              "cited_clauses": [
+                "DHP-3.8"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "bb53dcc6-d28c-4175-9a2f-4eebc637a6f3",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.34300000000803266,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    },
+    {
+      "score": {
+        "case_id": "ESC-020",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": false,
+        "decision_correct": false,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 2,
+        "matched_calls": 2,
+        "made_calls": 2,
+        "useful_calls": 2,
+        "expected_params": 2,
+        "correct_params": 2,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 0.11000000000058208,
+        "replayed": false,
+        "cost": 0.0
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "CRN",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.1"
+          ],
+          "confidence": 1.0,
+          "rationale": "The purchase is not on this customer's account."
+        },
+        "plan": [],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882729"
+            },
+            "status": "error",
+            "error_code": "not_found",
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The purchase is not on this customer's account.",
+              "cited_clauses": [
+                "DHP-2.1"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "6644335d-b760-4dc0-9eb0-47de77c86706",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 0.11000000000058208,
+        "replayed": false,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": 0.0,
+        "model": "none",
+        "prompt_version": "rules-v1"
+      }
+    }
+  ]
+}

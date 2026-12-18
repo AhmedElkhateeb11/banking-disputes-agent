@@ -13,7 +13,19 @@ The third run reuses the saved answers of the second, so only our own code diffe
 
 The fourth run differs from the third in two cases, SUB-020 and ESC-008. Their missing answers were recorded in a 6-minute L4 session (0.27 units), so the model no longer counts as unavailable there. ESC-008 also now gives the right reason, because the amount limit uses the bank's amount when the model's sum is zero.
 
-Known limits of the first two runs:
+## Rules-only baseline
+
+Fixed steps, no model, from 18 December 2026. See [ADR 0008](../../docs/adr/0008-rules-baseline.md).
+
+| File | Success | p50 / p95 |
+|---|---|---|
+| `20261218T173659340318Z_train_evals-live-rules.json` | 94% | under 1 s |
+| `20261218T173708128992Z_dev_evals-live-rules.json` | 94% | under 1 s |
+
+The rules beat the agent here. The splits hold the same 51 scenarios with other names and amounts, and nearly every deciding fact is in a structured field. The set needs cases whose facts are only in the text before this comparison says anything about agents.
+
+## Known limits of the first two agent runs
+
 
 - **v4 does not replay exactly.** SUB-020 and ESC-008 reached the 120-second limit after model calls that timed out and were retried. The saved answers only hold the time of the last attempt, so a replay goes on, finds no saved answer and scores 65%. Latency now includes failed attempts, so later runs should replay.
 - Both cases count as solved only because giving up means escalating, which was the expected answer.
