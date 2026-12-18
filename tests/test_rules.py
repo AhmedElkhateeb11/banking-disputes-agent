@@ -62,9 +62,8 @@ def document(kind: str, dates: list[str], amounts: list[str]) -> Evidence:
 
 def facts(*disputed: Entry, **changes: Any) -> Facts:
     scores = {t.txn_id: FraudScore(txn_id=t.txn_id, score=0.1, signals=[]) for t in disputed}
-    return Facts(
-        says(""), **{"disputed": list(disputed), "history": list(disputed), "scores": scores} | changes
-    )
+    known = Facts(says(""), disputed=list(disputed), history=list(disputed), scores=scores)
+    return replace(known, **changes)
 
 
 @pytest.mark.parametrize(
