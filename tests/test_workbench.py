@@ -125,6 +125,25 @@ def test_only_l2_approves_together(monkeypatch: pytest.MonkeyPatch, level: str, 
     assert ("Approve all 2" in buttons(screen(monkeypatch, view))) is shown
 
 
+@pytest.mark.parametrize(
+    ("typed", "paid"),
+    [("12,50", None), ("0", None), ("1,250.00", "1250.00"), ("12.5", "12.50"), ("-5", None)],
+)
+def test_an_amount_is_never_misread(monkeypatch: pytest.MonkeyPatch, typed: str, paid: str | None) -> None:
+    calls = []
+
+    def decide(_case: str, _tool: str, params: dict[str, Any], *_: str) -> Applied:
+        calls.append(params["amount"])
+        return Applied()
+
+    monkeypatch.setattr(desk, "decide", decide)
+    app = screen(monkeypatch, a_case(actions=[]))
+    app.selectbox[0].set_value("issue_final_refund").run()
+    next(t for t in app.text_input if t.label == "Amount in EGP").set_value(typed)
+    next(b for b in app.button if b.label == "Do it").click().run()
+    assert not app.exception and calls == ([paid] if paid else [])
+
+
 def test_untrusted_text_is_only_text(monkeypatch: pytest.MonkeyPatch) -> None:
     text = words(screen(monkeypatch, a_case()))
     assert "\\*\\*now\\*\\*" in text and "\\<script\\>" in text and "![x]" not in text

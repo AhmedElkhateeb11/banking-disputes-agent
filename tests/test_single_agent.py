@@ -363,6 +363,17 @@ def test_a_sum_of_zero_does_not_hide_a_high_amount() -> None:
     assert result.proposal and result.proposal.cited_clauses == ["DHP-11.2"]
 
 
+def test_a_sum_that_is_too_low_does_not_hide_a_high_amount() -> None:
+    low = SUMS | {"currency": "USD", "add": ["1.00"], "subtract": []}
+    lookups = reply(*LOOKUPS, ("get_transaction", {"txn_id": "T-1"}))
+    result = run(
+        ScriptedModel(
+            lookups, reply((WORK_OUT, low), ("file_chargeback", {"amount": "1.00", "reason_code": "FRD"}))
+        )
+    )
+    assert result.proposal and result.proposal.cited_clauses == ["DHP-11.2"]
+
+
 def test_a_policy_reason_comes_before_a_failure() -> None:
     high = SUMS | {"add": ["20000.00"], "subtract": []}
     result = run(ScriptedModel(reply(*LOOKUPS, (WORK_OUT, high)), ModelError("down")))
