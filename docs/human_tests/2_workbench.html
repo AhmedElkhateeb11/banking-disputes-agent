@@ -73,6 +73,11 @@ const INTRO = {
   ratings: ["An AI agent investigated 40 disputes and explained each decision. You judge whether each explanation is correct.",
     "For each one, answer two yes-or-no questions by checking the case file and the policy. A wrong decision can have a truthful explanation, and the other way round, so judge the two questions separately.",
     "Work alone. The result is only useful if two people rate independently, so please don't compare answers and don't use an AI assistant."],
+  ratings2: ["An AI agent investigated 40 disputes and explained each decision. You judge whether each explanation is correct.",
+    "This time you also see the correct decision, so you don't have to solve the case yourself. Compare the explanation with the case file and with the correct decision.",
+    "Question 1 is only about the case: dates, amounts, IDs, documents and who said what. Question 2 is only about the decision and the rules. If the agent has the facts right but draws the wrong conclusion, answer Yes to question 1 and No to question 2.",
+    "Plan about an hour and take a break when you need one. You can save an answer after 15 seconds.",
+    "Work alone. Please don't use an AI assistant such as ChatGPT, and don't compare answers with the other person. At the end we ask you to confirm this."],
   workbench: ["You play a dispute analyst at a bank that does not exist. You use a new tool in which an AI agent prepares cases and you decide.",
     "There are 5 tasks, then a short questionnaire. Keep this page next to the workbench. Please think aloud while you work.",
     "We test the tool, not you. If you are stuck, say so: that is exactly what we want to find out."],
@@ -108,10 +113,10 @@ function run() {
   document.getElementById("progress").textContent = S.step < 0 ? "Practice case" : S.step < total ? `${S.step + 1} of ${total}` : "";
   save();
   window.scrollTo(0, 0);
-  if (S.step >= total) { paused = true; return D.kind === "workbench" && !S.final ? questionnaire() : finish(); }
+  if (S.step >= total) { paused = true; return S.final ? finish() : ({workbench: questionnaire, ratings2: confirmAlone}[D.kind] ?? finish)(); }
   paused = false; last = Date.now();
   const item = S.step < 0 ? D.practice : D.cases[D.orders[S.person][S.step]];
-  const form = {manual: manualForm, ratings: ratingForm, workbench: taskForm}[D.kind](item);
+  const form = {manual: manualForm, ratings: ratingForm, ratings2: secondRatingForm, workbench: taskForm}[D.kind](item);
   main.replaceChildren(D.kind === "workbench" ? el("div", {className: "narrow"}, form) : el("div", {className: "split"}, reader(item), form));
 }
 
@@ -202,6 +207,39 @@ function ratingForm(item) {
     choice("policy", "2. Do the clauses it cites really support this decision?", {yes: "Yes", no: "No, a rule is misread, missing or does not fit"}),
     area("note", "What is wrong? (if you chose No)")],
   v => !v.facts || !v.policy ? "Please answer both questions." : (v.facts === "no" || v.policy === "no") && !v.note.trim() ? "Write in a few words what is wrong." : "");
+}
+
+const EXAMPLES = [
+  ["The receipt says 120 EGP. The agent writes \"the receipt shows 102 EGP\".", "Question 1: No."],
+  ["The agent lists all the facts correctly, but refunds a dispute that was filed too late.", "Question 1: Yes. Question 2: No."],
+  ["The agent says the charge came after the cancellation, but it came on the same day.", "Question 1: No, the dates are wrong. Question 2: No if this leads to the wrong decision."],
+  ["Decision and reason are right, but the agent also lists a rule it did not need.", "Question 2: Yes."]];
+
+function secondRatingForm(item) {
+  const note = el("textarea", {id: "note", name: "note", rows: 3, maxLength: 300, onpaste: event => event.preventDefault()});
+  return answerForm(item, [
+    el("h2", {}, "The agent's decision"), el("p", {}, `${TYPES[item.dispute_type]}: ${item.decision}`), el("h2", {}, "Its explanation"), el("pre", {className: "doc"}, item.explanation),
+    el("details", {}, el("summary", {}, `Rules it cites (${item.cited.length})`), list(item.cited, "None.")), el("hr"),
+    el("h2", {}, "The correct decision"), el("p", {}, item.correct), list(item.correct_rules, "None."), el("hr"),
+    el("details", {}, el("summary", {}, "How to answer, with examples"), ...EXAMPLES.map(([what, answer]) => el("p", {}, what + " ", el("strong", {}, answer)))),
+    choice("facts", "1. Is everything it says about the case true?", {yes: "Yes", no: "No, something about the case is wrong or invented"}),
+    choice("policy", "2. Does it reach the correct decision, for a correct reason?", {yes: "Yes", no: "No, the decision, the amount or the reason is wrong"}),
+    el("p", {}, el("label", {className: "label", htmlFor: "note"}, "What is wrong? In your own words (if you chose No)"), note)],
+  v => S.seconds < 15 ? "Please take a little more time for this one." : !v.facts || !v.policy ? "Please answer both questions." : (v.facts === "no" || v.policy === "no") && !v.note.trim() ? "Write in a few words what is wrong." : "");
+}
+
+function confirmAlone() {
+  const note = el("p", {className: "error", role: "alert"});
+  const form = el("form", {className: "narrow card"}, el("h1", {}, "One last question"),
+    choice("alone", "Did you do all 40 alone, without an AI assistant and without help from others?", {yes: "Yes", no: "No, not all of them"}),
+    el("p", {className: "soft"}, "An honest No is fine and has no consequences for you. It only tells us which answers we can use."), note, el("button", {}, "Finish"));
+  form.onsubmit = event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    if (!values.alone) { note.textContent = "Please choose an answer."; return; }
+    S.final = values; run();
+  };
+  main.replaceChildren(form);
 }
 
 function taskForm(item) {

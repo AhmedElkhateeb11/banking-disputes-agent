@@ -14,7 +14,7 @@ from typing import Any
 from evals.run import _git, to_input
 from evals.schema import EvalCase
 from evals.score import same_value
-from scripts.human.build import MANUAL, WORKBENCH, by_scenario, rated_records
+from scripts.human.build import MANUAL, RATED, WORKBENCH, by_scenario, rated_records, second_records
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "results" / "human"
@@ -82,9 +82,19 @@ def manual(sessions: Sequence[Session]) -> dict[str, Any]:
 
 
 def ratings(sessions: Sequence[Session]) -> dict[str, Any]:
+    return compare(sessions, [to_input(case).case_id for case, _ in rated_records()])
+
+
+def second_ratings(sessions: Sequence[Session]) -> dict[str, Any]:
+    """Only people who confirmed that they worked alone count."""
+    alone = [s for s in sessions if s["final"]["alone"] == "yes"]
+    report = compare(alone, [to_input(case).case_id for case, _ in second_records()])
+    return report | {"not_alone": [s["person"] for s in sessions if s not in alone]}
+
+
+def compare(sessions: Sequence[Session], ids: Sequence[str]) -> dict[str, Any]:
     if len(sessions) != 2:
         return {"error": f"Needs exactly two complete raters, found {len(sessions)}"}
-    ids = [to_input(case).case_id for case, _ in rated_records()]
     by_id = [{a["id"]: a for a in s["answers"]} for s in sessions]
     result: dict[str, Any] = {"raters": [s["person"] for s in sessions], "items": len(ids)}
     for question in ("facts", "policy"):
@@ -127,7 +137,12 @@ def workbench(sessions: Sequence[Session]) -> dict[str, Any]:
     }
 
 
-KINDS = {"manual": (manual, len(MANUAL)), "workbench": (workbench, len(WORKBENCH)), "ratings": (ratings, 40)}
+KINDS = {
+    "manual": (manual, len(MANUAL)),
+    "workbench": (workbench, len(WORKBENCH)),
+    "ratings": (ratings, RATED),
+    "ratings2": (second_ratings, RATED),
+}
 
 
 def summarise(sessions: Sequence[Session]) -> dict[str, Any]:

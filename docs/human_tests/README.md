@@ -6,23 +6,24 @@ Do not send this file to participants. It gives away what some tasks test.
 |---|---|---|---|
 | `1_manual_disputes.html` | How fast and how accurate are people without the agent? (C1) | 3 people, 20 disputes each | yes |
 | `3_rate_explanations.html` | Do two people agree on what a good explanation is? The AI judge is then checked against them. (C9) | 2 people, the same 40 explanations | yes |
-| `2_workbench.html` | Can people use the workbench, and what confuses them? (C3) | all 5 people, 5 tasks and a questionnaire | needs the workbench |
+| `4_rate_explanations_again.html` | The same question as page 3, with clearer questions. Page 3 is finished and stays as a record. | P1 and P5, the same 40 explanations | yes |
+| `2_workbench.html` | Can people use the workbench, and what confuses them? (C3) | 5 people, 5 tasks and a questionnaire | yes |
 
 ## Who does what
 
 | Code | First, at home | Then, with you |
 |---|---|---|
-| P1, P2 | page 1, then page 3 | page 2 |
-| P3 | page 1 | page 2 |
-| P4, P5 | nothing | page 2 |
+| P1, P5 | pages 1 and 3 (done), then page 4 | page 2 |
+| P2 | page 1 (done) | page 2 |
+| P3, P4 | nothing | page 2 |
 
-P1 and P2 use the same code on every page. Send them page 3 only when their page 1 file has arrived: page 3 shows 40 decisions by the agent, which would teach them how to solve page 1. No case is on more than one page. If P1 or P2 runs out of time, P4 or P5 can rate instead.
+Everybody uses the same code on every page. No case is on more than one page. Page 4 must be finished before the same person sees the workbench. Write down who has which code on paper, not in the repo.
 
-Pages 1 and 3 must be finished before the same person sees the workbench, because it would teach them the policy. Write down who has which code on paper, not in the repo.
+**Why page 4.** In round one the two raters agreed too little (kappa 0.41 and 0.13), the questions were unclear, one rater was very fast and the other seems to have used an AI assistant. Page 4 separates facts from rules, gives examples and shows the correct decision. Answers can only be saved after 15 seconds, notes cannot be pasted, and people confirm at the end that they worked alone. If possible, sit in the same room while they rate.
 
 Participants need a computer with Chrome or Edge and good enough English to read a bank policy. No banking knowledge is needed. You should not be a participant, because you know the project.
 
-## Pages 1 and 3: people work alone
+## Pages 1, 3 and 4: people work alone
 
 1. Send one page and the person's code. They must **download** the file and double-click it. A preview in Google Drive or a chat app does not work.
 2. They press Start. Page 1 begins with a practice case that shows its answer.
@@ -68,7 +69,7 @@ uv run python -m scripts.human.score
 
 It writes `results/human/summary.json`: accuracy and minutes by person and dispute type, kappa for the two raters, and the questionnaire score (SUS, 0 to 100). Unfinished files are listed and not counted. A person checks the workbench results in words against the answer key.
 
-`uv run python -m scripts.human.build` rebuilds the pages. Do not rebuild after the first answers are in: a test fails if a page changes by accident.
+`uv run python -m scripts.human.build` rebuilds the pages. Do not change what a page shows after its first answers are in: a test fails if a page changes by accident. Pages 1 to 3 were rebuilt once when page 4 was added. Only code they do not use changed.
 
 ## Choices and limits
 
@@ -76,6 +77,7 @@ It writes `results/human/summary.json`: accuracy and minutes by person and dispu
 - **Every participant gets another order**, so learning does not favour some cases.
 - **The 40 explanations** come from 40 different development cases: 20 from failed runs and 20 from solved ones. With almost only good ones, two people could agree by luck. They come from the single agent, so they show that the judge can rate explanations, not how good the final system is.
 - **Kappa is reported whatever it is.** If people disagree below 0.6, the questions are unclear: rewrite them and rate a new set. Raters never discuss an item before both have finished.
-- **The two raters also solved 20 disputes by hand first**, so they know the policy better than a new reader would. P1 to P3 have seen the policy before the workbench, and P4 and P5 have not.
+- **Round two shows the correct decision**, so it measures whether people agree when they compare an explanation with the answer, which is easier than solving the case. The AI judge gets the same information. Both rounds are reported. Its 40 explanations are all usable ones from one run on the training cases, 10 of them from failed runs. They must not be used as examples in the judge's prompt.
+- **The two raters also solved 20 disputes by hand first**, so they know the policy better than a new reader would. P1, P2 and P5 have seen the policy before the workbench, and P3 and P4 have not.
 - Participants are not bank staff, and five is a small group. We report this as a limit.
 - Files contain a code, answers and times. They contain no names, and all customers are invented.
