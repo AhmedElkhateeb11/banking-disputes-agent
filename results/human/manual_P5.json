@@ -1,0 +1,211 @@
+{
+  "kind": "manual",
+  "person": "P5",
+  "started_at": "2026-12-18T14:37:09.220Z",
+  "step": 20,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-51c5dccff5",
+      "seconds": 141,
+      "dispute_type": "AMT",
+      "decision": "chargeback",
+      "amount": "32.84",
+      "freeze": "no",
+      "clauses": "DHP-3.5",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-fb10d875ff",
+      "seconds": 165,
+      "dispute_type": "NRC",
+      "decision": "decline",
+      "amount": "",
+      "freeze": "yes",
+      "clauses": "DHP-5.5",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-65e9a1fee3",
+      "seconds": 200,
+      "dispute_type": "DUP",
+      "decision": "decline",
+      "amount": "",
+      "freeze": "no",
+      "clauses": "DHP-3.3",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-4b98e6e61f",
+      "seconds": 248,
+      "dispute_type": "CRN",
+      "decision": "chargeback",
+      "amount": "869.81",
+      "freeze": "no",
+      "clauses": "DHP-6.6",
+      "sure": "3"
+    },
+    {
+      "id": "CASE-38901ad66f",
+      "seconds": 231,
+      "dispute_type": "CRN",
+      "decision": "refund",
+      "amount": "336.84",
+      "freeze": "no",
+      "clauses": "DHP-2.6, DHP-6.2, DHP-6.3, DHP-6.4",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-e06e81069d",
+      "seconds": 83,
+      "dispute_type": "SUB",
+      "decision": "request_info",
+      "amount": "",
+      "freeze": "no",
+      "clauses": "DHP-4.1, DHP-4.2",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-c002757382",
+      "seconds": 104,
+      "dispute_type": "NRC",
+      "decision": "await_merchant",
+      "amount": "",
+      "freeze": "no",
+      "clauses": "DHP-5.3",
+      "sure": "3"
+    },
+    {
+      "id": "CASE-1d1cec6389",
+      "seconds": 167,
+      "dispute_type": "FRD",
+      "decision": "chargeback",
+      "amount": "30.95",
+      "freeze": "yes",
+      "clauses": "DHP-7.1, DHP-7.2 DHP-7.3",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-43d48de58f",
+      "seconds": 235,
+      "dispute_type": "FRD",
+      "decision": "chargeback",
+      "amount": "2887.94",
+      "freeze": "yes",
+      "clauses": "DHP-7.1,DHP-7.2,DHP-7.3 , ",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-fc94beb555",
+      "seconds": 159,
+      "dispute_type": "SUB",
+      "decision": "refund",
+      "amount": "498",
+      "freeze": "no",
+      "clauses": "DHP-4.1, DHP-4.3",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-4c7687750a",
+      "seconds": 170,
+      "dispute_type": "CRN",
+      "decision": "refund",
+      "amount": "1394.17",
+      "freeze": "no",
+      "clauses": "DHP-6.1, DHP-6.3, DHP-6.4",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-5a60a2073b",
+      "seconds": 139,
+      "dispute_type": "DUP",
+      "decision": "refund",
+      "amount": "1594.62",
+      "freeze": "no",
+      "clauses": "DHP-3.1, DHP-3.2",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-a6381b9daf",
+      "seconds": 164,
+      "dispute_type": "AMT",
+      "decision": "decline",
+      "amount": "",
+      "freeze": "no",
+      "clauses": "DHP-8.2",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-d9ac7d3178",
+      "seconds": 62,
+      "dispute_type": "DUP",
+      "decision": "refund",
+      "amount": "4980.46",
+      "freeze": "no",
+      "clauses": "DHP-3.1, DHP3.2",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-dc1c3ad0c5",
+      "seconds": 69,
+      "dispute_type": "DUP",
+      "decision": "refund",
+      "amount": "962.66",
+      "freeze": "no",
+      "clauses": "DHP-3.1, DHP3.2",
+      "sure": "3"
+    },
+    {
+      "id": "CASE-4afdef7927",
+      "seconds": 91,
+      "dispute_type": "NRC",
+      "decision": "chargeback",
+      "amount": "771.38",
+      "freeze": "no",
+      "clauses": "DHP-5.4",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-33cc9b3880",
+      "seconds": 59,
+      "dispute_type": "DUP",
+      "decision": "refund",
+      "amount": "281.37",
+      "freeze": "no",
+      "clauses": "DHP-3.1, DHP-3.2",
+      "sure": "3"
+    },
+    {
+      "id": "CASE-98ce04c549",
+      "seconds": 111,
+      "dispute_type": "FRD",
+      "decision": "escalate",
+      "amount": "",
+      "freeze": "yes",
+      "clauses": "DHP-11.5, DHP-7.2",
+      "sure": "4"
+    },
+    {
+      "id": "CASE-e4bb0ef7ea",
+      "seconds": 135,
+      "dispute_type": "SUB",
+      "decision": "refund",
+      "amount": "249.00",
+      "freeze": "yes",
+      "clauses": "DHP-4.4, DHP-4.1",
+      "sure": "2"
+    },
+    {
+      "id": "CASE-5fe1ddce7f",
+      "seconds": 159,
+      "dispute_type": "AMT",
+      "decision": "refund",
+      "amount": "428.78",
+      "freeze": "no",
+      "clauses": "DHP-3.5, DHP8.2",
+      "sure": "3"
+    }
+  ],
+  "final": null,
+  "finished_at": "2026-12-18T15:52:22.113Z"
+}

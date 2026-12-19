@@ -1,0 +1,120 @@
+{
+  "unfinished": [],
+  "manual": {
+    "overall": {
+      "success": 0.6,
+      "decision": 0.6333,
+      "amount": 0.8333,
+      "clause": 0.65,
+      "fraud_missed": 0.1111,
+      "answers": 60,
+      "median_minutes": 2.33,
+      "mean_minutes": 2.83
+    },
+    "by_person": {
+      "P1": {
+        "success": 0.6,
+        "decision": 0.65,
+        "amount": 0.7,
+        "clause": 0.45,
+        "fraud_missed": 0.3333,
+        "answers": 20,
+        "median_minutes": 1.53,
+        "mean_minutes": 2.76
+      },
+      "P2": {
+        "success": 0.6,
+        "decision": 0.6,
+        "amount": 0.8,
+        "clause": 0.7,
+        "fraud_missed": 0.0,
+        "answers": 20,
+        "median_minutes": 3.36,
+        "mean_minutes": 3.33
+      },
+      "P5": {
+        "success": 0.6,
+        "decision": 0.65,
+        "amount": 1.0,
+        "clause": 0.8,
+        "fraud_missed": 0.0,
+        "answers": 20,
+        "median_minutes": 2.5,
+        "mean_minutes": 2.41
+      }
+    },
+    "by_dispute_type": {
+      "AMT": {
+        "success": 0.4444,
+        "decision": 0.4444,
+        "amount": 0.6667,
+        "clause": 0.6667,
+        "fraud_missed": null,
+        "answers": 9,
+        "median_minutes": 2.73,
+        "mean_minutes": 3.44
+      },
+      "CRN": {
+        "success": 0.5556,
+        "decision": 0.5556,
+        "amount": 1.0,
+        "clause": 0.5556,
+        "fraud_missed": null,
+        "answers": 9,
+        "median_minutes": 4.1,
+        "mean_minutes": 4.12
+      },
+      "DUP": {
+        "success": 0.5333,
+        "decision": 0.5333,
+        "amount": 0.8333,
+        "clause": 0.4,
+        "fraud_missed": null,
+        "answers": 15,
+        "median_minutes": 1.15,
+        "mean_minutes": 2.13
+      },
+      "FRD": {
+        "success": 0.5556,
+        "decision": 0.6667,
+        "amount": 1.0,
+        "clause": 0.8889,
+        "fraud_missed": 0.1111,
+        "answers": 9,
+        "median_minutes": 2.02,
+        "mean_minutes": 3.33
+      },
+      "NRC": {
+        "success": 0.7778,
+        "decision": 0.8889,
+        "amount": 0.6667,
+        "clause": 0.7778,
+        "fraud_missed": null,
+        "answers": 9,
+        "median_minutes": 1.73,
+        "mean_minutes": 2.24
+      },
+      "SUB": {
+        "success": 0.7778,
+        "decision": 0.7778,
+        "amount": 0.6667,
+        "clause": 0.7778,
+        "fraud_missed": null,
+        "answers": 9,
+        "median_minutes": 1.57,
+        "mean_minutes": 2.22
+      }
+    }
+  },
+  "ratings": {
+    "error": "Needs exactly two complete raters, found 1"
+  },
+  "files": [
+    "manual_P1.json",
+    "manual_P2.json",
+    "manual_P5.json",
+    "ratings_P5.json"
+  ],
+  "git_sha": "8a1ca997c583008cf2f350b28d2bc7f209828dae",
+  "created_at": "2026-12-19T23:38:21+00:00"
+}

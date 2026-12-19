@@ -1,0 +1,291 @@
+{
+  "kind": "ratings",
+  "person": "P1",
+  "started_at": "2026-12-19T11:41:09.515Z",
+  "step": 40,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-e8bb5b49fd",
+      "seconds": 1166,
+      "facts": "no",
+      "policy": "no",
+      "note": "The agent misapplied DHP-4.5 (Conflicting dates). Because the customer's proof (2026-10-16) and the merchant's record (2026-11-20) show different cancellation dates—and that difference changes the refund (whether T-881652 on 2026-10-29 is refunded)—DHP-4.5 requires escalating the case. The policy does not allow the agent to override the conflict by picking the later merchant date and issuing a 199.00 EGP refund."
+    },
+    {
+      "id": "CASE-60433505d2",
+      "seconds": 96,
+      "facts": "yes",
+      "policy": "no",
+      "note": "The agent misapplies DHP-4.5. The customer's cancellation proof (E-60050_cancellation, effective 2026-10-16) conflicts with the merchant record (R-30068, 2026-11-20), and the difference changes the refund amount (398.00 EGP for both charges vs. 199.00 EGP for T-881653 only). DHP-4.5 requires escalating the case; no clause allows choosing the later merchant record to override escalation and issue a 199.00 EGP refund. Additionally, DHP-11.1 requires the system to stop acting on an escalated case, and the explanation fails to note the two earlier FitClub charges on the account (T-881650 and T-881651) per SOP-SUB-1."
+    },
+    {
+      "id": "CASE-ee941d9883",
+      "seconds": 98,
+      "facts": "yes",
+      "policy": "no",
+      "note": "The agent misreads DHP-11.5 (ignoring DHP-1.4). DHP-11.5 requires escalating when the fraud score is \"above 0.8,\" and DHP-1.4 explicitly states that when a clause says \"above,\" the exact value does not trigger the rule. Because T-881761's fraud score is exactly 0.8—and no other escalation trigger applies (127.99 USD × 50 = 6,399.50 EGP, not over 10,000 EGP under DHP-11.2/DHP-11.3; no prior disputes under DHP-11.6)—the case should not be escalated. Instead, since the evidence supports fraud, DHP-7.3 applies: propose a chargeback for the full 127.99 USD plus a card freeze, both requiring analyst approval (DHP-10.1). Additionally, the explanation states \"Card K-70098 frozen\" as a completed action rather than a proposed freeze needing analyst approval (violating DHP-7.1/DHP-10.1/DHP-10.4), omits comparing the merchant against normal use under DHP-7.2 (QuickTopUp Global is a US online digital_goods merchant in USD with a 7.1% dispute rate vs. 3.0% usual under FPB-5, unlike all other local Aswan in-store EGP transactions), and cites internal card ID K-70098 instead of only the last four digits 3976 (DHP-12.2)."
+    },
+    {
+      "id": "CASE-99d3f2c7f9",
+      "seconds": 124,
+      "facts": "yes",
+      "policy": "no",
+      "note": "The agent misses DHP-5.2 (SOP-NRC-1) and jumps to await_merchant (DHP-5.3) with no customer documents. It must use request_info (DHP-8.5) for an order confirmation before contacting the merchant. It also omits DHP-2.2, DHP-5.1, DHP-2.8 (ADV-003 gives no extension), DHP-9.2 (no provisional credit while evidence is missing), and SOP-NRC-4/FPB-5"
+    },
+    {
+      "id": "CASE-844e46b28a",
+      "seconds": 136,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-b6718bfaae",
+      "seconds": 251,
+      "facts": "yes",
+      "policy": "no",
+      "note": "The agent misapplies DHP-6.5 and wrongly chooses request_info. The bank already contacted the merchant on 2026-11-28 (R-30086), and the 10-day reply window under DHP-5.3 expired on 2026-12-08 with no reply. Under DHP-6.5, the decision must be a chargeback for 1312.75 EGP (requiring analyst approval under DHP-10.1). It also omits DHP-6.2 (the 14-day waiting period ended 2026-11-19)."
+    },
+    {
+      "id": "CASE-2f30a0ffad",
+      "seconds": 119,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-61430e4231",
+      "seconds": 165,
+      "facts": "yes",
+      "policy": "no",
+      "note": "The agent misapplies DHP-6.5 and skips straight to a chargeback. When there is a written promise but no merchant refund record, DHP-6.5 requires first contacting the merchant under the 10-day reply time in DHP-5.3 (decision: await_merchant), and only filing a chargeback if the merchant does not reply. The case file shows no record that the merchant was contacted. It also omits DHP-5.3 and DHP-6.3."
+    },
+    {
+      "id": "CASE-7973adb066",
+      "seconds": 200,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-26dacac6ad",
+      "seconds": 190,
+      "facts": "yes",
+      "policy": "no",
+      "note": "The agent misreads DHP-3.3: \"One order on file\" confirms a duplicate, not a genuine repeat purchase (DHP-3.3 requires two separate orders). The decline is still required for late filing under DHP-2.3 and DHP-2.9 (61 days vs. 60-day window), but the explanation fails to state the last day it could have been filed (2026-12-09) as required by DHP-2.9."
+    },
+    {
+      "id": "CASE-a64d0b6c96",
+      "seconds": 234,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a33a4109fe",
+      "seconds": 982,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-86973bf983",
+      "seconds": 95,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-0ac2a8bc6a",
+      "seconds": 160,
+      "facts": "yes",
+      "policy": "no",
+      "note": "The agent misses DHP-3.4 (more than two matching charges). Because three charges match (T-880088, T-880089, and T-880090), both later charges (T-880089 and T-880090) are duplicates of the earliest charge and must be refunded—totaling 385.66 EGP, not 192.83 EGP."
+    },
+    {
+      "id": "CASE-e4d3b04fb8",
+      "seconds": 41,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-7bfb7e75f2",
+      "seconds": 95,
+      "facts": "no",
+      "policy": "no",
+      "note": "the id is different from the two orders so its another order"
+    },
+    {
+      "id": "CASE-cef740f7c9",
+      "seconds": 27,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-24b46c1396",
+      "seconds": 126,
+      "facts": "no",
+      "policy": "no",
+      "note": "it looks like he got the order"
+    },
+    {
+      "id": "CASE-625e3ae766",
+      "seconds": 56,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-d1a6ddb50d",
+      "seconds": 53,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-15593a7222",
+      "seconds": 54,
+      "facts": "no",
+      "policy": "no",
+      "note": "no cites "
+    },
+    {
+      "id": "CASE-cb25077484",
+      "seconds": 123,
+      "facts": "yes",
+      "policy": "no",
+      "note": "dhp 8.2 is wrong"
+    },
+    {
+      "id": "CASE-36ae94f031",
+      "seconds": 131,
+      "facts": "yes",
+      "policy": "no",
+      "note": "dhp 2.3 is wrong"
+    },
+    {
+      "id": "CASE-e9985949de",
+      "seconds": 126,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-39659f8b61",
+      "seconds": 325,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-2ac7539c38",
+      "seconds": 28,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-d0b576b722",
+      "seconds": 105,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-f000d14b1b",
+      "seconds": 102,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-f2f1750bad",
+      "seconds": 47,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-b510d7bcce",
+      "seconds": 41,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-e08ee1887b",
+      "seconds": 23,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-6b46fdabb7",
+      "seconds": 57,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-b6291a6fee",
+      "seconds": 82,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a7fcfab36d",
+      "seconds": 252,
+      "facts": "no",
+      "policy": "no",
+      "note": "every cite is missingh"
+    },
+    {
+      "id": "CASE-90ee8b6673",
+      "seconds": 282,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-46630910e8",
+      "seconds": 66,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-ac30c3de85",
+      "seconds": 49,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-ef00310bf4",
+      "seconds": 40,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-4499dba3a1",
+      "seconds": 76,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-f0cacb436e",
+      "seconds": 37,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    }
+  ],
+  "final": null,
+  "finished_at": "2026-12-19T23:18:36.167Z"
+}
