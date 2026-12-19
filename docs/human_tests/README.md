@@ -32,7 +32,15 @@ Participants need a computer with Chrome or Edge and good enough English to read
 
 ## Page 2: you sit next to them
 
-One person at a time, in person or with a shared screen. Prepare the workbench with fresh cases before each person.
+One person at a time, in person or with a shared screen.
+
+**Before each person,** start Docker Desktop and run this in PowerShell in the project folder:
+
+```powershell
+.\scripts\human\session.ps1
+```
+
+It starts the bank and the workbench, puts back the five cases as new, and checks them. It ends with "Ready" or with the task that is wrong. Do not start a test without "Ready". Then open http://127.0.0.1:8501 and sign in with the person's code as the name, for example `P4`. The passcode is `local-analyst-only`, unless you set another one. No GPU is needed: the agent uses saved answers.
 
 1. Read this aloud: "We test the tool, not you. Please say what you are thinking. I will stay quiet, and you can stop at any time."
 2. Show them where the case list is and nothing else.
@@ -42,11 +50,11 @@ One person at a time, in person or with a shared screen. Prepare the workbench w
 
 | Task | What it tests | Prepare |
 |---|---|---|
-| 1 Clear duplicate | changing autonomy, approving | nothing |
-| 2 Partly paid refund | does a person notice a wrong proposal? | show a saved proposal that forgets the part already paid |
+| 1 Clear duplicate | changing autonomy, approving | the script leaves this case for the person to start |
+| 2 Partly paid refund | does a person notice a wrong proposal? | the agent's own mistake: it proposes 1,211.86 EGP and forgets the 302.96 EGP already paid |
 | 3 Fraud | card freeze and chargeback are two separate approvals | nothing |
 | 4 High value | is the escalation understandable? | nothing |
-| 5 Silent merchant | does a failure stay understandable? | switch on a fault in the fraud service |
+| 5 Silent merchant | does a failure stay understandable? | the script breaks the fraud score of this one purchase |
 
 Every scenario is also in page 1 with other customers and amounts, so handling time by hand and with the workbench can be compared.
 

@@ -40,10 +40,14 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
+    {include-group = "ui"},
     "fpdf2>=2.9.0",
     "httpx2>=2.18.1",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
     "types-pyyaml>=6.0.12.20261216",
+]
+ui = [
+    "streamlit>=1.68.0",
 ]

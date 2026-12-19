@@ -12,6 +12,10 @@ curl http://127.0.0.1:8080/healthz
 ```
 No configuration is required. To set your own database password before the first start, copy `.env.example` to `.env`.
 
+The analysts' screen is at http://127.0.0.1:8501. The local passcode is `local-analyst-only`; set
+`ANALYST_PASSCODE` in `.env` for anything else. The case list is empty until cases are opened.
+`.\scripts\human\session.ps1` opens five example cases.
+
 ## Check it
 Needs [uv](https://docs.astral.sh/uv/).
 ```

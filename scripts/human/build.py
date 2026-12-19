@@ -6,7 +6,6 @@ stay in `evals/cases/` and only `scripts/human/score.py` reads them.
 
 import json
 import random
-import re
 from datetime import timedelta
 from functools import cache
 from pathlib import Path
@@ -16,7 +15,7 @@ from evals.run import load_cases, to_input
 from evals.schema import EvalCase
 from services.evidence_service.main import extract
 from services.world.models import World
-from services.world.policy import POLICY_DIR, advisories
+from services.world.policy import POLICY_DIR, advisories, clauses
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "human_tests"
@@ -194,11 +193,6 @@ def rated_records() -> list[tuple[EvalCase, dict[str, Any]]]:
     picked = [(known[i], failed[i]) for i in bad] + [(known[i], solved[i]) for i in good]
     rng.shuffle(picked)
     return picked
-
-
-def clauses() -> dict[str, str]:
-    text = (POLICY_DIR / "dispute_handling_policy.md").read_text("utf-8")
-    return dict(re.findall(r"^\*\*(DHP-\d+\.\d+) (.+)$", text, re.MULTILINE))
 
 
 def ratings() -> dict[str, Any]:

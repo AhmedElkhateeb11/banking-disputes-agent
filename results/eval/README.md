@@ -7,8 +7,11 @@ One run per case, Qwen3.5-9B on an L4, four cases at once, 17 December 2026. The
 | `20261216T224559266984Z_dev_evals-live-single.json` | `single-v1` | 51% | 79% | 58 / 91 s |
 | `20261216T233556792399Z_dev_evals-live-single.json` | `single-v4` | 69% | 92% | 91 / 149 s |
 | `20261218T164804154555Z_dev_evals-live-single.json` | `single-v4`, replayed, with escalation rules in code | 69% | 93% | 90 / 130 s |
+| `20261218T173220209607Z_dev_evals-live-single.json` | `single-v4`, replayed, with the missing answers recorded | 73% | 93% | 90 / 130 s |
 
 The third run reuses the saved answers of the second, so only our own code differs. The fair comparison is the 65% that the second run scores when replayed. Escalation recall went from 75% to 100% and forbidden proposals from 14% to 10%.
+
+The fourth run differs from the third in two cases, SUB-020 and ESC-008. Their missing answers were recorded in a 6-minute L4 session (0.27 units), so the model no longer counts as unavailable there. ESC-008 also now gives the right reason, because the amount limit uses the bank's amount when the model's sum is zero.
 
 Known limits of the first two runs:
 

@@ -3,7 +3,9 @@ FROM ghcr.io/astral-sh/uv:python3.12-trixie-slim AS builder
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_NO_DEV=1 UV_PYTHON_DOWNLOADS=0
 COPY pyproject.toml uv.lock .python-version ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked
+# The analysts' screen adds "--group ui". The other services stay without it.
+ARG EXTRA=""
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked $EXTRA
 COPY services ./services
 COPY scripts/telemetry_smoke.py ./scripts/
 

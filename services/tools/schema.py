@@ -292,5 +292,5 @@ ROLES = {
     "executor": ALWAYS_GATED | {"issue_provisional_credit"},
     "router": {"escalate_to_analyst"},
     "single": set(INPUTS),
-    "analyst": set(WRITES) - {"escalate_to_analyst"},  # a signed-in person, through the workbench only
+    "analyst": set(INPUTS) - {"escalate_to_analyst"},  # a signed-in person, through the workbench only
 }
