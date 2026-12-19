@@ -12,9 +12,9 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from services.agent.contract import CaseInput, Proposal, ToolCall
+from services.agent.escalation import in_egp, over_limit
 from services.tools.schema import Amount
 from services.world.models import Currency
-from services.world.policy import policy_values
 
 Day = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 PAYS = {"refund": "issue_final_refund", "chargeback": "file_chargeback"}
@@ -52,25 +52,28 @@ class WorkOut(BaseModel):
     )
 
 
-def in_egp(amount: Decimal, currency: str) -> Decimal:
-    """For comparing with limits only (DHP-1.6)."""
-    return amount * (policy_values()["usd_to_egp_threshold_rate"] if currency == "USD" else 1)
-
-
-def over_limit(amount: Decimal, currency: str) -> bool:
-    return in_egp(amount, currency) > policy_values()["escalate_amount_over_egp"]
+def not_theirs(case: CaseInput, calls: Sequence[ToolCall]) -> bool:
+    """None of the disputed transactions is on this customer's accounts: nothing to investigate."""
+    unknown = {
+        c.params.get("txn_id") for c in calls if c.tool == "get_transaction" and c.error_code == "not_found"
+    }
+    return unknown >= set(case.disputed_txn_ids)
 
 
 def missing_lookups(case: CaseInput, calls: Sequence[ToolCall]) -> list[str]:
-    """Lookups every case needs. A failed one counts as done: the agent must then judge without it."""
-    made = {(call.tool, *call.params.values()) for call in calls if call.tool != "get_transactions"}
-    if any(c.tool == "get_transaction" and c.error_code == "not_found" for c in calls):
-        return []  # not this customer's transaction, so there is nothing to investigate
-    needed = [("get_dispute_history", case.customer_id)]
-    needed += [("get_fraud_score", txn) for txn in case.disputed_txn_ids]
-    needed += [("parse_evidence", m.document_id) for m in case.conversation if m.document_id]
-    missing = [f"{tool}({value})" for tool, value in needed if (tool, value) not in made]
-    if not any(call.tool == "get_transactions" for call in calls):
+    """Lookups every case needs. Only an answer from the bank counts, and "no such record" is one."""
+    if not_theirs(case, calls):
+        return []
+    answered = [call for call in calls if call.error_code in {None, "not_found"}]
+    needed = [("get_dispute_history", {"customer_id": case.customer_id})]
+    needed += [("get_fraud_score", {"txn_id": txn}) for txn in case.disputed_txn_ids]
+    needed += [("parse_evidence", {"document_id": m.document_id}) for m in case.conversation if m.document_id]
+    missing = [
+        f"{tool}({', '.join(params.values())})"
+        for tool, params in needed
+        if not any(call.tool == tool and call.params == params for call in answered)
+    ]
+    if not any(call.tool == "get_transactions" and call.status == "ok" for call in calls):
         missing.append("get_transactions")
     return missing
 

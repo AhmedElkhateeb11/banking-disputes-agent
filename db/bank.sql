@@ -87,10 +87,22 @@ GRANT UPDATE(allocated) ON transactions TO bank_actor;
 GRANT UPDATE(executed) ON proposed_actions TO bank_actor;
 GRANT UPDATE(used_at) ON approvals TO bank_actor;
 
+-- How much the agent may do alone on this case (DHP-10.1). Trusted intake sets it.
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS autonomy text NOT NULL DEFAULT 'L1'
+ CHECK(autonomy IN ('L0','L1','L2'));
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS conversation jsonb NOT NULL DEFAULT '[]';
+ALTER TABLE proposed_actions ADD COLUMN IF NOT EXISTS rejected boolean NOT NULL DEFAULT false;
+
+-- Nobody edits the audit log, not even the owner role that the analyst's screen uses.
+CREATE OR REPLACE FUNCTION keep_history() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION 'case_events is append-only' USING ERRCODE='insufficient_privilege'; END $$;
+CREATE OR REPLACE TRIGGER append_only BEFORE UPDATE OR DELETE OR TRUNCATE ON case_events
+ FOR EACH STATEMENT EXECUTE FUNCTION keep_history();
+
 -- Even direct actor SQL cannot reactivate a consumed approval.
 DROP POLICY IF EXISTS consume_once ON approvals;
 CREATE POLICY consume_once ON approvals AS RESTRICTIVE FOR UPDATE TO bank_actor
  USING (used_at IS NULL AND expires_at>clock_timestamp()) WITH CHECK (used_at IS NOT NULL);
 DROP POLICY IF EXISTS execute_once ON proposed_actions;
 CREATE POLICY execute_once ON proposed_actions AS RESTRICTIVE FOR UPDATE TO bank_actor
- USING (NOT executed) WITH CHECK (executed);
+ USING (NOT executed AND NOT rejected) WITH CHECK (executed);

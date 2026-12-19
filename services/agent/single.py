@@ -6,17 +6,29 @@ from contextlib import suppress
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 from pydantic import BaseModel, ValidationError
 
-from services.agent.checks import PAYS, WorkOut, mismatch, missing_lookups, over_limit, work_out
+from services.agent.checks import PAYS, WorkOut, mismatch, missing_lookups, not_theirs, work_out
 from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
+from services.agent.escalation import Trigger, context_package, doubt, in_egp, limits, over_limit, trigger
 from services.agent.model import Model, ModelError, Reply, ToolRequest
 from services.common.telemetry import case_request, escalation, graph_node
 from services.tools.client import Client
-from services.tools.schema import DESCRIPTIONS, INPUTS, ROLES, WRITES, Failure, Pending, Result
-from services.world.models import DisputeType
+from services.tools.schema import (
+    DESCRIPTIONS,
+    INPUTS,
+    READS,
+    ROLES,
+    WRITES,
+    Code,
+    Disputes,
+    Failure,
+    Pending,
+    Result,
+)
+from services.world.models import DisputeType, FraudScore, PastDispute
 
 VERSION = "v4"
 PROMPT = f"single-{VERSION}"
@@ -27,6 +39,9 @@ MAX_RESULT_CHARS = 12_000
 DECIDE = "submit_decision"
 WORK_OUT = "work_out"
 PLAN_FIRST = "First write a short plan: the likely dispute type and the facts you need. JSON only."
+# The decision can be made without these two. Any other system that stays down sends the case to a person.
+OPTIONAL = {"get_customer_profile", "get_merchant_profile"}
+DOWN = {Code.UNAVAILABLE, Code.TIMEOUT, Code.MALFORMED}
 TOOLS = ROLES["single"] - {"get_case_state"}  # the conversation already holds everything in the case state
 
 
@@ -101,11 +116,19 @@ def problems(error: ValidationError) -> str:
 
 
 class Stop(Exception):
-    """The agent cannot finish on its own. The reason goes to the analyst."""
+    """The agent may not or cannot finish on its own. The reason goes to the analyst."""
+
+    def __init__(
+        self, why: Trigger | str, proposal: Proposal | None = None, attempted: ToolCall | None = None
+    ) -> None:
+        self.why = why if isinstance(why, Trigger) else Trigger("failure", "DHP-11.7", why)
+        self.proposal, self.attempted = proposal, attempted
+        super().__init__(self.why.reason)
 
 
 class Investigation:
     def __init__(self, case: CaseInput, client: Client, model: Model, run: int) -> None:
+        limits()  # a limit looser than the policy stops the agent here, before it does anything
         self.case, self.client, self.model, self.run = case, client, model, run
         self.started = time.monotonic()
         self.messages = [
@@ -115,6 +138,11 @@ class Investigation:
         self.calls: list[ToolCall] = []
         self.replies: list[Reply] = []
         self.likely_type: DisputeType = "DUP"
+        self.steps: list[str] = []
+        self.past: list[PastDispute] = []
+        self.scores: dict[str, float] = {}
+        self.down: list[str] = []
+        self.facts = ""
         self.previous = ""
         self.sums: dict[str, Any] | None = None
         self.currency = "EGP"
@@ -140,7 +168,7 @@ class Investigation:
             # The plan helps, but the investigation can do without it.
             with suppress(ValidationError):
                 plan = Plan.model_validate_json(reply.content)
-                self.likely_type = plan.likely_type
+                self.likely_type, self.steps = plan.likely_type, plan.steps
                 span.set_attribute("plan.type", plan.likely_type)
                 span.set_attribute("plan.steps", " | ".join(plan.steps)[:1000])
         self.messages.append({"role": "user", "content": "Now investigate and decide, using the tools."})
@@ -151,11 +179,14 @@ class Investigation:
             return refusal("Unknown tool or unreadable arguments")
         if request.name in WRITES and not self.sums:
             return refusal(f"Call {WORK_OUT} before any action")
-        escalated = any(c.tool == "escalate_to_analyst" and c.status == "ok" for c in self.calls)
-        if escalated and request.name in WRITES:
+        if self.escalated() and request.name in WRITES:
             return refusal(f"The case is with an analyst now (DHP-11.1). Call {DECIDE}.")
         if request.name in PAYS.values() and self.too_high(request.arguments):
             return refusal("The disputed amount is over the escalation limit (DHP-11.2). Escalate instead.")
+        # A case that goes to a person may still get a freeze (DHP-11.1).
+        judged = WRITES.keys() - {"escalate_to_analyst", "freeze_card"}
+        if request.name in judged and (why := self.rule(request.arguments)):
+            raise Stop(why, attempted=ToolCall(tool=request.name, params=request.arguments))
         signature = request.name + json.dumps(request.arguments, sort_keys=True)
         if signature == self.previous:
             raise Stop("loop: the same tool was called twice in a row with the same values")
@@ -164,7 +195,27 @@ class Investigation:
             raise Stop("tool call limit reached")
         record, result = await self.client.call(request.name, request.arguments)
         self.calls.append(record)
+        if isinstance(result, Disputes):
+            self.past = result.disputes
+        elif isinstance(result, FraudScore) and result.txn_id in self.case.disputed_txn_ids:
+            self.scores[result.txn_id] = result.score
+        elif isinstance(result, Failure) and result.error_code in DOWN and request.name not in OPTIONAL:
+            self.down.append(request.name)
         return shown(result)
+
+    def escalated(self) -> bool:
+        return any(c.tool == "escalate_to_analyst" and c.status == "ok" for c in self.calls)
+
+    def rule(self, payment: dict[str, Any]) -> Trigger | None:
+        """Does the policy send this case to a person? Scores and earlier disputes come from the bank."""
+        if self.escalated() or not_theirs(self.case, self.calls) or not self.sums:
+            return None
+        amount = Decimal(self.sums["in_egp"])
+        with suppress(ArithmeticError):  # an unreadable amount is refused by the bank
+            paid = Decimal(str(payment.get("amount") or 0))
+            if paid.is_finite():
+                amount = max(amount, in_egp(paid, payment.get("currency") or self.currency))
+        return trigger(amount, self.past, self.scores, self.case.filed_on)
 
     def too_high(self, payment: dict[str, Any]) -> bool:
         """Check the payment as well as the sums: the model may have left the amount out of the sums."""
@@ -184,7 +235,7 @@ class Investigation:
             return problems(error)
         except ValueError:
             return refusal("Dates must exist")
-        self.sums, self.currency = answer, sums.currency
+        self.sums, self.currency, self.facts = answer, sums.currency, sums.facts
         return json.dumps(answer)
 
     def decide(self, request: ToolRequest) -> tuple[Proposal | None, str]:
@@ -195,8 +246,13 @@ class Investigation:
             return None, problems(error)
         if not self.sums:
             return None, refusal(f"Call {WORK_OUT} before deciding")
-        problem = mismatch(proposal, self.calls)
-        return (None, refusal(problem)) if problem else (proposal, "{}")
+        if problem := mismatch(proposal, self.calls):
+            return None, refusal(problem)
+        if self.escalated():  # the case is with a person now, so no other outcome is possible (DHP-11.1)
+            return proposal.model_copy(update={"decision": "escalate"}), "{}"
+        if why := self.rule(request.arguments or {}) or doubt(proposal):
+            raise Stop(why, proposal)
+        return proposal, "{}"
 
     async def investigate(self) -> Proposal:
         await self.plan()
@@ -210,6 +266,8 @@ class Investigation:
                     self.messages.append({"role": "user", "content": nudge})
                 decision = None
                 for request in reply.tool_requests:
+                    if self.down and request.name not in READS:
+                        continue  # finish looking things up, but do not act or decide without that system
                     if request.name == DECIDE:
                         decision, answer = self.decide(request)
                     elif request.name == WORK_OUT:
@@ -217,18 +275,49 @@ class Investigation:
                     else:
                         answer = await self.use(request)
                     self.messages.append({"role": "tool", "tool_call_id": request.id, "content": answer})
+                if self.down:
+                    raise Stop(f"These bank systems did not answer: {', '.join(dict.fromkeys(self.down))}")
                 if decision:
                     return decision
 
-    async def hand_over(self, reason: str) -> Proposal:
-        """Never fail silently: escalate with what is known."""
-        done = [f"{call.tool}: {call.error_code or call.status}" for call in self.calls][:20]
-        package = {"summary": "The agent could not finish this case.", "findings": done, "incomplete": reason}
-        record, _ = await self.client.call(
-            "escalate_to_analyst", {"reason": reason, "context_package": package}
+    async def hand_over(self, stop: Stop) -> tuple[Proposal, str | None]:
+        """Never fail silently: escalate with what is known. Also returns an error if even that failed."""
+        missing = missing_lookups(self.case, self.calls)
+        notes = [stop.why.reason] if stop.why.kind == "failure" else []
+        notes += [f"Not looked up: {', '.join(missing)}"] if missing else []
+        attempted = stop.attempted
+        kind = stop.proposal.dispute_type if stop.proposal else self.likely_type
+        if attempted and attempted.params.get("reason_code") in get_args(DisputeType):
+            kind = attempted.params["reason_code"]
+        error = None
+        if not self.escalated():
+            documents = [m.document_id for m in self.case.conversation if m.document_id]
+            package = context_package(
+                stop.why,
+                dispute_type=kind,
+                facts=self.facts,
+                calls=self.calls,
+                evidence=[*self.case.disputed_txn_ids, *documents],
+                proposal=stop.proposal,
+                attempted=attempted,
+                incomplete=" ".join(notes) or None,
+            )
+            params = {"reason": stop.why.reason, "context_package": package}
+            record, _ = await self.client.call("escalate_to_analyst", params)
+            self.calls.append(record)
+            if record.status == "error":
+                error = f"The case could not be escalated: {record.error_code}"
+            else:
+                escalation(stop.why.kind)
+        sure = 0 if stop.why.kind == "failure" else stop.proposal.confidence if stop.proposal else 1
+        proposal = Proposal(
+            decision="escalate",
+            dispute_type=kind,
+            cited_clauses=[stop.why.clause],
+            confidence=sure,
+            rationale=stop.why.reason,
         )
-        self.calls.append(record)
-        return Proposal(decision="escalate", dispute_type=self.likely_type, confidence=0, rationale=reason)
+        return proposal, error
 
 
 async def investigate(case: CaseInput, client: Client, model: Model, run: int = 0) -> AgentRun:
@@ -237,16 +326,18 @@ async def investigate(case: CaseInput, client: Client, model: Model, run: int = 
     with case_request(client.case_id, "single"):
         try:
             proposal = await work.investigate()
+            if work.escalated():
+                escalation("agent")
         except Stop as stop:
-            proposal = await work.hand_over(str(stop))
+            proposal, error = await work.hand_over(stop)
         except ModelError as problem:
             error = f"{type(problem).__name__}: {problem}"
-            proposal = await work.hand_over("the model is unavailable")
-        if any(c.tool == "escalate_to_analyst" and c.status == "ok" for c in work.calls):
-            escalation("agent")
+            proposal, failed = await work.hand_over(Stop("the model is unavailable"))
+            error = f"{error}. {failed}" if failed else error
     replayed = bool(work.replies) and all(reply.replayed for reply in work.replies)
     return AgentRun(
         proposal=proposal,
+        plan=work.steps,
         tool_calls=work.calls,
         error=error,
         latency_seconds=work.seconds(),

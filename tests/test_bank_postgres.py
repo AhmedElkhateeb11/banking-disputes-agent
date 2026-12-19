@@ -116,6 +116,49 @@ def test_actions_and_reseed(database: DB) -> None:
     assert approved(database, REFUND, money(20)).credit_reversed == "21.00"
 
 
+def test_nobody_edits_the_audit_log(database: DB) -> None:
+    attempt("escalate_to_analyst", ESCALATE)
+    for query in ("DELETE FROM case_events", "UPDATE case_events SET why='x'", "TRUNCATE case_events"):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege), database.transaction():
+            database.execute(query)
+
+
+def test_a_rejected_action_never_runs(database: DB) -> None:
+    pending = attempt(REFUND, money(10))
+    assert isinstance(pending, Pending)
+    token = issue_approval(database, "unit", pending.proposal_id, "Analyst")
+    bank.reject_proposal(database, "unit", pending.proposal_id, "Analyst", "Wrong amount")
+    assert attempt(REFUND, money(10), token) == failure(Code.APPROVAL)
+    assert attempt(REFUND, money(10)) == failure(Code.APPROVAL)  # nor can the agent ask again
+    with pytest.raises(ValueError):
+        issue_approval(database, "unit", pending.proposal_id, "Analyst")
+    for case in ("unit", "other"):
+        with pytest.raises(ValueError):
+            bank.reject_proposal(database, case, pending.proposal_id, "Analyst", "Again")
+    event = database.execute("SELECT who,human,why FROM case_events WHERE what='reject'").fetchone()
+    assert event == {"who": "Analyst", "human": True, "why": "Wrong amount"}
+
+
+@pytest.mark.parametrize("level", ["L0", "L1", "L2"])
+def test_gated_actions_wait_at_every_level(database: DB, level: str) -> None:
+    database.execute("UPDATE cases SET autonomy=%s WHERE case_id='unit'", (level,))
+    gated: dict[str, bank.Row] = {
+        REFUND: money(1),
+        "file_chargeback": {"reason_code": "NRC", "amount": "1"},
+        "freeze_card": {"card_id": "K-70028", "reason": "test"},
+        "close_case": DECLINE,
+    }
+    for tool, params in gated.items():
+        assert isinstance(attempt(tool, params), Pending)
+    # Reversible actions wait only when the agent may do nothing alone.
+    waits = Pending if level == "L0" else Applied
+    assert isinstance(attempt(CREDIT, money(1)), waits)
+    assert isinstance(attempt("request_customer_info", QUESTION), waits)
+    if level == "L0":
+        assert approved(database, "request_customer_info", QUESTION).question
+    assert isinstance(attempt("escalate_to_analyst", ESCALATE), Applied)
+
+
 CREDIT = "issue_provisional_credit"
 REFUND = "issue_final_refund"
 DECLINE = {"outcome": "decline", "rationale": "test", "cited_clauses": ["DHP-9.4"]}

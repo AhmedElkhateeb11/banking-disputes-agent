@@ -2,16 +2,32 @@
 
 import asyncio
 import json
+from collections.abc import Sequence
 from datetime import date
+from decimal import Decimal
 from typing import Any, cast
 
 import pytest
+import yaml
 
 from services.agent.contract import AgentRun, CaseInput, Message, ToolCall
+from services.agent.escalation import CONFIG, checked
 from services.agent.model import Model, ModelError, Reply, ToolRequest
 from services.agent.single import DECIDE, TOOLS, WORK_OUT, describe, investigate, system_prompt, tool_schemas
 from services.tools.client import Client
-from services.tools.schema import ALWAYS_GATED, DESCRIPTIONS, INPUTS, Applied, Code, Pending, Result, failure
+from services.tools.schema import (
+    ALWAYS_GATED,
+    DESCRIPTIONS,
+    INPUTS,
+    READS,
+    Applied,
+    Code,
+    Disputes,
+    Pending,
+    Result,
+    failure,
+)
+from services.world.models import FraudScore, PastDispute
 
 CASE = CaseInput(
     case_id="CASE-1",
@@ -63,18 +79,47 @@ class ScriptedModel:
 class FakeBank:
     case_id = "bank-1"
 
+    def __init__(self, down: str = "", score: float = 0.1, past: Sequence[PastDispute] = ()) -> None:
+        self.down, self.score, self.past = down, score, list(past)
+
     async def call(self, tool: str, params: dict[str, Any]) -> tuple[ToolCall, Result]:
+        code = Code.UNAVAILABLE if tool == self.down else None
+        if tool in READS:
+            try:
+                READS[tool][0].model_validate(params)
+            except ValueError:
+                code = Code.INVALID
+        if tool == "get_transaction" and params["txn_id"] != "T-1":
+            code = Code.MISSING
+        if code:
+            return ToolCall(tool=tool, params=params, status="error", error_code=code), failure(code)
+        if tool == "escalate_to_analyst" and "context_package" in params:
+            INPUTS[tool].model_validate(params)
         if tool == "get_fraud_score":
-            record = ToolCall(tool=tool, params=params, status="error", error_code="unavailable")
-            return record, failure(Code.UNAVAILABLE)
+            score = self.score if params["txn_id"] == "T-1" else 0.95
+            return ToolCall(tool=tool, params=params), FraudScore(**params, score=score, signals=[])
+        if tool == "get_dispute_history":
+            return ToolCall(tool=tool, params=params), Disputes(disputes=self.past)
         if tool in ALWAYS_GATED:
             record = ToolCall(tool=tool, params=params, status="pending_approval", approval_id="random-id")
             return record, Pending(proposal_id="random-id")
         return ToolCall(tool=tool, params=params), Applied()
 
 
-def run(model: ScriptedModel) -> AgentRun:
-    return asyncio.run(investigate(CASE, cast(Client, FakeBank()), cast(Model, model)))
+def run(model: ScriptedModel, bank: FakeBank | None = None) -> AgentRun:
+    return asyncio.run(investigate(CASE, cast(Client, bank or FakeBank()), cast(Model, model)))
+
+
+def dispute(amount: str, filed_on: date) -> PastDispute:
+    return PastDispute(
+        dispute_id="D-1",
+        customer_id="C-1",
+        dispute_type="DUP",
+        amount=Decimal(amount),
+        currency="EGP",
+        filed_on=filed_on,
+        outcome="refund",
+    )
 
 
 def test_a_case_from_plan_to_decision() -> None:
@@ -85,12 +130,12 @@ def test_a_case_from_plan_to_decision() -> None:
     )
     result = run(model)
     assert result.proposal and result.proposal.decision == "decline" and result.error is None
-    assert [c.status for c in result.tool_calls] == ["ok", "ok", "error", "pending_approval"]
+    assert [c.status for c in result.tool_calls] == ["ok", "ok", "ok", "pending_approval"]
     assert result.replayed and result.input_tokens == 40 and result.cost == 2
     assert result.latency_seconds and result.latency_seconds >= 4  # the original waiting time
     # A random ID in the conversation would make every answer impossible to replay.
     assert "random-id" not in json.dumps(model.seen)
-    assert "unavailable" in json.dumps(model.seen[-1])
+    assert result.plan == ["list the charges"]
 
 
 def test_mistakes_go_back_to_the_model() -> None:
@@ -146,6 +191,134 @@ def test_a_payment_over_the_limit_is_refused() -> None:
     )
     tools = [call.tool for call in run(model).tool_calls]
     assert tools == [name for name, _ in LOOKUPS] + ["escalate_to_analyst"]
+
+
+RECENT = date(2026, 12, 1)
+
+
+@pytest.mark.parametrize(
+    ("bank", "clause"),
+    [
+        (FakeBank(score=0.81), "DHP-11.5"),
+        (FakeBank(past=[dispute("9500", RECENT)]), "DHP-11.3"),
+        (FakeBank(past=[dispute("10", RECENT), dispute("10", date(2026, 9, 11))]), "DHP-11.6"),
+        (FakeBank(down="get_fraud_score"), "DHP-11.7"),
+    ],
+)
+def test_code_escalates_whatever_the_model_wants(bank: FakeBank, clause: str) -> None:
+    model = ScriptedModel(
+        reply(*LOOKUPS),
+        reply((WORK_OUT, SUMS), ("issue_final_refund", {"amount": "599.70", "currency": "EGP"})),
+        reply((DECIDE, DECISION)),
+    )
+    result = run(model, bank)
+    assert result.proposal and result.proposal.decision == "escalate" and result.error is None
+    assert result.proposal.cited_clauses == [clause]
+    assert "issue_final_refund" not in [call.tool for call in result.tool_calls]
+    package = result.tool_calls[-1].params["context_package"]
+    assert package["evidence_links"] == ["T-1"] and package["findings"]
+    if clause != "DHP-11.7":
+        assert "599.70" in package["recommendation"]
+    else:
+        assert "get_fraud_score" in package["incomplete"]
+
+
+def test_a_doubtful_decision_goes_to_a_person() -> None:
+    script = reply(*LOOKUPS), reply((WORK_OUT, SUMS), ("close_case", {"outcome": "decline"}))
+    result = run(ScriptedModel(*script, reply((DECIDE, DECISION | {"confidence": 0.69}))))
+    assert result.proposal and result.proposal.cited_clauses == ["DHP-11.4"]
+    assert result.tool_calls[-1].params["context_package"]["confidence"] == 0.69
+    sure = run(ScriptedModel(*script, reply((DECIDE, DECISION | {"confidence": 0.7}))))
+    assert sure.proposal and sure.proposal.decision == "decline"
+
+
+REFUND: tuple[str, dict[str, Any] | None] = (
+    "issue_final_refund",
+    {"amount": "599.70", "currency": "EGP"},
+)
+
+
+def test_a_wrong_transaction_id_does_not_switch_the_rules_off() -> None:
+    other = reply(*LOOKUPS, ("get_transaction", {"txn_id": "T-9"}))
+    result = run(ScriptedModel(other, reply((WORK_OUT, SUMS), REFUND)), FakeBank(score=0.95))
+    assert result.proposal and result.proposal.cited_clauses == ["DHP-11.5"]
+
+
+@pytest.mark.parametrize("tool", ["get_fraud_score", "get_dispute_history"])
+def test_a_refused_lookup_does_not_count(tool: str) -> None:
+    wrong = [(name, {"id": "T-1"} if name == tool else params) for name, params in LOOKUPS]
+    model = ScriptedModel(reply(*wrong, (WORK_OUT, SUMS), REFUND), reply(content="Hmm."))
+    result = run(model)
+    assert result.proposal and result.proposal.decision == "escalate"
+    assert "Look these up first" in json.dumps(model.seen[-1])
+    assert "issue_final_refund" not in [call.tool for call in result.tool_calls]
+
+
+def test_nothing_runs_after_an_outage_in_the_same_answer() -> None:
+    last = ("close_case", {"outcome": "decline"}), (DECIDE, DECISION)
+    batch = reply(LOOKUPS[2], LOOKUPS[0], LOOKUPS[1], (WORK_OUT, SUMS), *last)
+    result = run(ScriptedModel(batch), FakeBank(down="get_fraud_score"))
+    assert result.proposal and result.proposal.cited_clauses == ["DHP-11.7"]
+    tools = [call.tool for call in result.tool_calls]
+    assert tools == ["get_fraud_score", "get_dispute_history", "get_transactions", "escalate_to_analyst"]
+
+
+def test_an_invalid_reason_code_does_not_break_the_handover() -> None:
+    chargeback = ("file_chargeback", {"amount": "599.70", "reason_code": "UNKNOWN"})
+    result = run(ScriptedModel(reply(*LOOKUPS), reply((WORK_OUT, SUMS), chargeback)), FakeBank(score=0.95))
+    assert result.proposal and result.proposal.dispute_type == "SUB" and result.error is None
+
+
+def test_another_purchase_does_not_cause_an_escalation() -> None:
+    script = reply(*LOOKUPS, ("get_fraud_score", {"txn_id": "T-2"})), reply((WORK_OUT, SUMS), REFUND)
+    decision = DECISION | {"decision": "refund", "amount": "599.70", "currency": "EGP"}
+    result = run(ScriptedModel(*script, reply((DECIDE, decision))))
+    assert result.proposal and result.proposal.decision == "refund"
+
+
+def test_an_escalated_case_has_no_other_outcome() -> None:
+    package = {"reason": "unsure", "context_package": {"summary": "Unsure."}}
+    model = ScriptedModel(
+        reply(*LOOKUPS),
+        reply((WORK_OUT, SUMS), ("escalate_to_analyst", package)),
+        reply((DECIDE, DECISION | {"decision": "await_merchant"})),
+    )
+    result = run(model)
+    assert result.proposal and result.proposal.decision == "escalate"
+
+
+def test_a_looser_limit_stops_the_agent_before_it_starts(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken() -> None:
+        checked({**yaml.safe_load(CONFIG.read_text("utf-8"))["limits"], "amount_egp": 10001})
+
+    monkeypatch.setattr("services.agent.single.limits", broken)
+    model = ScriptedModel(reply())
+    with pytest.raises(ValueError, match="amount_egp may not be looser"):
+        run(model)
+    assert not model.seen
+
+
+def test_a_case_is_handed_over_only_once() -> None:
+    package = {"reason": "high value", "context_package": {"summary": "High value."}}
+    model = ScriptedModel(
+        reply(*LOOKUPS), reply((WORK_OUT, SUMS), ("escalate_to_analyst", package)), reply(content="Hmm.")
+    )
+    result = run(model)
+    assert result.proposal and result.proposal.rationale == "step limit reached"
+    assert [call.tool for call in result.tool_calls].count("escalate_to_analyst") == 1
+
+
+def test_a_failed_escalation_is_reported() -> None:
+    result = run(ScriptedModel(reply(content="Hmm.")), FakeBank(down="escalate_to_analyst"))
+    assert result.error == "The case could not be escalated: unavailable"
+
+
+def test_limits_may_be_stricter_than_the_policy_but_not_looser() -> None:
+    raw = yaml.safe_load(CONFIG.read_text("utf-8"))["limits"]
+    assert checked(raw | {"amount_egp": 9000, "confidence": 0.8})["amount_egp"] == 9000
+    for change in ({"amount_egp": 10001}, {"confidence": 0.6}, {"repeat_days": 30}, {"typo": 1}):
+        with pytest.raises(ValueError):
+            checked(raw | change)
 
 
 def test_a_missing_model_is_an_error_and_still_escalates() -> None:

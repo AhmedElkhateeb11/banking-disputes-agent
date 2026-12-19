@@ -1,0 +1,11 @@
+# When code hands a case to an analyst, whatever the model thinks.
+# A limit here may be stricter than the policy, never looser: services/agent/escalation.py refuses to start
+# otherwise. The policy numbers are in data/policy/policy_values.yaml.
+limits:
+  amount_egp: 10000 # DHP-11.2: escalate above this disputed amount
+  split_total_egp: 10000 # DHP-11.3: escalate above this total of recent disputes
+  split_days: 30 # DHP-11.3: how far back the total looks
+  confidence: 0.7 # DHP-11.4: escalate below this confidence
+  fraud_score: 0.8 # DHP-11.5: escalate above this score
+  repeat_disputes: 3 # DHP-11.6: escalate from this number of disputes
+  repeat_days: 90 # DHP-11.6: how far back they are counted

@@ -9,7 +9,7 @@ import httpx
 import psycopg
 
 from scripts.inject_fault import configure
-from services.core_banking_mcp.bank import connect, issue_approval, scope
+from services.core_banking_mcp.bank import connect, issue_approval, reject_proposal, scope
 from services.tools.auth import Identity
 from services.tools.client import Client
 from services.tools.faults import Fault
@@ -75,6 +75,17 @@ def approve(case: str, result: Result) -> str:
         return issue_approval(db, case, result.proposal_id, "Smoke Analyst")
 
 
+def history_is_locked() -> None:
+    for statement in ("DELETE FROM case_events", "UPDATE case_events SET why='changed'"):
+        try:
+            with connect("owner") as db:
+                db.execute(statement)
+                # Raised before the commit, so a broken lock is reported and nothing is lost.
+                raise RuntimeError("owner unexpectedly permitted " + statement)
+        except psycopg.errors.InsufficientPrivilege:
+            continue
+
+
 async def run() -> None:
     case = fixture()
     for role, names in ROLES.items():
@@ -135,7 +146,14 @@ async def run() -> None:
         and any(c.error_code == Code.LIMIT for c, _ in results),
         "concurrent refunds",
     )
+    refused = await call(refund, money("12"))
+    if not isinstance(refused, Pending):
+        raise RuntimeError("Expected pending approval")
+    with connect("owner") as db:
+        reject_proposal(db, case, refused.proposal_id, "Smoke Analyst", "Not justified")
+    await call(refund, money("12"), Code.APPROVAL)
     permissions(case)
+    history_is_locked()
     scenarios: list[tuple[str, dict[str, Any], str, dict[str, Any]]] = [
         (
             "issue_provisional_credit",
