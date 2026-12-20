@@ -197,6 +197,28 @@ services:
       banking: {condition: service_healthy}
       agent: {condition: service_healthy}
 
+  # Traffic for the monitoring stack: see simulator/run.py and docs/runbooks/alerts.md.
+  simulator:
+    <<: *bank
+    profiles: [sim]
+    entrypoint: ["python", "-m", "simulator.run"]
+    command: []
+    environment:
+      <<: [*desk, *faults]
+      AGENT_MODE: ${AGENT_MODE:-single}
+      MODEL_URL: ${MODEL_URL:-}
+      GIT_SHA: ${GIT_SHA:-unknown}
+    volumes:
+      - ./simulator:/app/simulator:ro
+      - ./scripts:/app/scripts:ro
+      - ./evals:/app/evals:ro
+      - ./data:/app/data:ro
+      - ./config:/app/config:ro
+      - ./results/simulator:/app/results/simulator
+    depends_on:
+      banking: {condition: service_healthy}
+      agent: {condition: service_healthy}
+
   collector:
     <<: *restricted
     image: otel/opentelemetry-collector-contrib:0.167.0
@@ -238,6 +260,7 @@ services:
       - --web.enable-otlp-receiver
     volumes:
       - ./monitoring/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yaml:/etc/prometheus/alerts.yaml:ro
       - metrics:/prometheus
     mem_limit: 384m
     healthcheck:
