@@ -10,7 +10,14 @@ P5 is the project's owner, and had seen no case before solving page 1. The other
 
 **Page 4, rating explanations, round two:** waiting for P1 and P5.
 
-**Page 2, workbench:** one session so far, P3, on 20 December.
+**Page 2, workbench:** two sessions, P3 and P2, on 20 December. Mean usability score (SUS) 85.
+
+- **P2 solved all five cases in 13.7 minutes.** P2 timed every case with the form while working, so its minutes come from the form. Which actions ran comes from the audit log, as for everyone.
+- P2 rejected the agent's proposal in two cases. In the part-credited refund P2 asked for a partial refund instead of the full one, then refunded the right amount. In the not-received case P2 wrote that the missing fraud score and policy text made the decision uncertain.
+- P2 named as worst "the inconsistency of the agent" and that their own role was not clear.
+
+P3's session:
+
 
 - The form was filled in after all five cases were closed, in the order of the list on the screen and not of the form. `original/workbench_P3.json` is the file as we got it. In `workbench_P3.json` only the case codes were corrected. The organiser told us the order, and the amounts P3 wrote down match it.
 - Decisions and times come from the bank's audit log (`workbench_logs/P3.json`), not from the form. The seconds in P3's form only measure filling it in, so they are not used. The time of P3's first case, the fraud, is unknown.

@@ -126,6 +126,8 @@ def sus(answers: dict[str, str]) -> float:
 
 
 PAYMENTS = ("issue_final_refund", "file_chargeback")
+# These people timed each case with the form while they worked, so the form's seconds are right.
+FORM_TIMES = {"P2"}
 
 
 def right_actions(scenario: str, case: EvalCase) -> dict[str, str | None]:
@@ -153,6 +155,8 @@ def from_log(session: Session) -> dict[str, dict[str, Any]]:
     for case_id, at in sorted(closed.items(), key=lambda item: item[1]):
         minutes[case_id] = round((at - began).total_seconds() / 60, 2) if began else None
         began = at
+    if session["person"] in FORM_TIMES:
+        minutes = {a["id"]: round(a["seconds"] / 60, 2) for a in session["answers"]}
     result = {}
     for scenario, case in zip(WORKBENCH, by_scenario("dev", WORKBENCH), strict=True):
         case_id = to_input(case).case_id

@@ -1,0 +1,70 @@
+{
+  "kind": "workbench",
+  "person": "P2",
+  "started_at": "2026-12-20T19:20:18.318Z",
+  "step": 5,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-02dadfc29a",
+      "seconds": 90,
+      "action": "approved",
+      "result": "Refund 282.93 EGP to the customer",
+      "trust": "3",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-519178a099",
+      "seconds": 134,
+      "action": "rejected",
+      "result": " Refund 908.90 EGP to the customer",
+      "trust": "2",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-8d0688162c",
+      "seconds": 99,
+      "action": "approved",
+      "result": "Freeze card K-7009 Claim 60.12 USD back from the merchant (FRD)",
+      "trust": "4",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-098fb898e1",
+      "seconds": 146,
+      "action": "approved",
+      "result": "Refund 285.92 USD to the customer",
+      "trust": "3",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-7eaf98981a",
+      "seconds": 353,
+      "action": "changed",
+      "result": "Claim 1,594.24 EGP back from the merchant (NRC)",
+      "trust": "2",
+      "note": "yes, the lack of fraud score/ available information made me uncertain of the decision and the ai could not retrieve the main policies i made the decision upon",
+      "help": "no"
+    }
+  ],
+  "final": {
+    "sus1": "4",
+    "sus2": "1",
+    "sus3": "4",
+    "sus4": "1",
+    "sus5": "4",
+    "sus6": "1",
+    "sus7": "5",
+    "sus8": "1",
+    "sus9": "4",
+    "sus10": "2",
+    "best": "small sentences, not over-crowded with a lot of functions, simple straight forward ui",
+    "worst": "the inconsistency of the agent and my role was not clear.",
+    "trust": "in more complex cases but I would nonetheless double check."
+  },
+  "finished_at": "2026-12-20T19:42:32.841Z"
+}
