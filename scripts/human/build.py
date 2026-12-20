@@ -1,4 +1,4 @@
-"""Build the three pages people use in the human tests. Usage: python -m scripts.human.build
+"""Build the pages people use in the human tests. Usage: python -m scripts.human.build
 
 Each page is one HTML file that works offline. It holds the case files but never the correct answers; those
 stay in `evals/cases/` and only `scripts/human/score.py` reads them.
@@ -52,6 +52,16 @@ RATED_RUNS = (
     "results/eval/20261216T233556792399Z_dev_evals-live-single.json",
 )
 RATED = 40
+SECOND_RUN = "results/eval/20261219T235251417159Z_train_evals-live-single.json"
+SECOND_RATERS = ("P1", "P5")
+TYPE_NAMES = {
+    "DUP": "Duplicate charge",
+    "AMT": "Amount differs from the receipt",
+    "NRC": "Goods or services not received",
+    "SUB": "Charged after cancelling a subscription",
+    "FRD": "Transaction the customer did not make",
+    "CRN": "Promised refund not received",
+}
 
 
 @cache
@@ -195,23 +205,22 @@ def rated_records() -> list[tuple[EvalCase, dict[str, Any]]]:
     return picked
 
 
+def rated_item(case: EvalCase, record: dict[str, Any]) -> dict[str, Any]:
+    p, policy = record["run"]["proposal"], clauses()
+    money = f" {p['amount']} {p['currency']}" if p["amount"] else ""
+    return case_file(case) | {
+        "decision": f"{p['decision'].replace('_', ' ')}{money}",
+        "dispute_type": p["dispute_type"],
+        "explanation": p["rationale"],
+        "cited": [
+            f"{c} {policy.get(c, '(this clause does not exist)')}".replace("**", "")
+            for c in p["cited_clauses"]
+        ],
+    }
+
+
 def ratings() -> dict[str, Any]:
-    policy, items = clauses(), []
-    for case, record in rated_records():
-        p = record["run"]["proposal"]
-        money = f" {p['amount']} {p['currency']}" if p["amount"] else ""
-        items.append(
-            case_file(case)
-            | {
-                "decision": f"{p['decision'].replace('_', ' ')}{money}",
-                "dispute_type": p["dispute_type"],
-                "explanation": p["rationale"],
-                "cited": [
-                    f"{c} {policy.get(c, '(this clause does not exist)')}".replace("**", "")
-                    for c in p["cited_clauses"]
-                ],
-            }
-        )
+    items = [rated_item(case, record) for case, record in rated_records()]
     everyone = {person: list(range(len(items))) for person in PEOPLE}
     return {
         "kind": "ratings",
@@ -220,6 +229,44 @@ def ratings() -> dict[str, Any]:
         "orders": everyone,
         "library": library(),
     }
+
+
+def second_records() -> list[tuple[EvalCase, dict[str, Any]]]:
+    """Round two: explanations of training cases, which no rater has seen.
+
+    Left out: the workbench tasks' scenarios, because this page shows correct decisions, and runs that only
+    say a limit was reached, because that explains nothing. What remains is every usable case.
+    """
+    skipped = {case.id for case in by_scenario("train", (*WORKBENCH, "someone_elses_charge"))}
+    known = {case.id: case for case in cases("train") if case.id not in skipped}
+    picked = [
+        (known[r["score"]["case_id"]], r)
+        for r in json.loads((ROOT / SECOND_RUN).read_text("utf-8"))["records"]
+        if r["score"]["case_id"] in known and not r["run"]["proposal"]["rationale"].endswith("limit reached")
+    ]
+    random.Random(f"{SEED}-second").shuffle(picked)  # noqa: S311
+    return picked
+
+
+def correct(case: EvalCase) -> dict[str, Any]:
+    answer, policy = case.expected_outcome, clauses()
+    money = f" {answer.amount} {answer.currency}" if answer.amount else ""
+    kind = TYPE_NAMES[answer.dispute_type]
+    return {
+        "correct": f"{kind}: {answer.decision.replace('_', ' ')}{money}",
+        "correct_rules": [f"{c} {policy[c]}".replace("**", "") for c in answer.cited_clauses],
+    }
+
+
+def second_ratings() -> dict[str, Any]:
+    picked = second_records()
+    items = [rated_item(case, record) | correct(case) for case, record in picked]
+    orders = {}
+    for person in SECOND_RATERS:  # another order each, so both do not get tired at the same cases
+        orders[person] = list(range(len(items)))
+        random.Random(f"{SEED}-second-{person}").shuffle(orders[person])  # noqa: S311
+    title = "Rate the agent's explanations, round two"
+    return {"kind": "ratings2", "title": title, "cases": items, "orders": orders, "library": library()}
 
 
 def workbench() -> dict[str, Any]:
@@ -248,7 +295,12 @@ def page(data: dict[str, Any]) -> str:
     return template.replace("__TITLE__", data["title"]).replace("__DATA__", safe)
 
 
-PAGES = {"1_manual_disputes.html": manual, "2_workbench.html": workbench, "3_rate_explanations.html": ratings}
+PAGES = {
+    "1_manual_disputes.html": manual,
+    "2_workbench.html": workbench,
+    "3_rate_explanations.html": ratings,
+    "4_rate_explanations_again.html": second_ratings,
+}
 
 
 if __name__ == "__main__":

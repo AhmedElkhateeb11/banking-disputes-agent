@@ -6,8 +6,20 @@ import pytest
 
 from evals.run import to_input
 from evals.score import GATED
-from scripts.human.build import MANUAL, OUT, PAGES, WORKBENCH, by_scenario, cases, page, rated_records, world
+from scripts.human.build import (
+    MANUAL,
+    OUT,
+    PAGES,
+    WORKBENCH,
+    by_scenario,
+    cases,
+    page,
+    rated_records,
+    second_records,
+    world,
+)
 from scripts.human.build import ratings as ratings_page
+from scripts.human.build import second_ratings as second_ratings_page
 from scripts.human.score import kappa, manual, mark, ratings, summarise, sus
 
 
@@ -85,6 +97,29 @@ def test_two_raters_are_compared_item_by_item() -> None:
     assert "error" in ratings([one])
 
 
+def test_second_round_is_new_and_gives_no_workbench_task_away() -> None:
+    picked = [case for case, _ in second_records()]
+    assert len({case.id for case in picked}) == 40
+    assert {case.split for case in picked} == {"train"}
+    assert not {case.id for case in picked} & {case.id for case in by_scenario("train", WORKBENCH)}
+    assert sum(not record["score"]["success"] for _, record in second_records()) == 10
+    for item, case in zip(second_ratings_page()["cases"], picked, strict=True):
+        assert case.expected_outcome.decision.replace("_", " ") in item["correct"]
+
+
+def test_second_round_counts_only_people_who_worked_alone() -> None:
+    answers = [
+        {"id": to_input(case).case_id, "facts": "yes" if n % 2 else "no", "policy": "yes" if n % 3 else "no"}
+        for n, (case, _) in enumerate(second_records())
+    ]
+    one, two = (
+        {"kind": "ratings2", "person": p, "answers": answers, "final": {"alone": "yes"}} for p in ("P1", "P5")
+    )
+    assert summarise([one, two])["ratings2"]["facts"]["kappa"] == 1
+    report = summarise([one, two | {"final": {"alone": "no"}}])["ratings2"]
+    assert "error" in report and report["not_alone"] == ["P5"]
+
+
 def test_sus_runs_from_0_to_100() -> None:
     best = {f"sus{i}": "5" if i % 2 else "1" for i in range(1, 11)}
     assert sus(best) == 100
@@ -114,7 +149,7 @@ def test_unfinished_and_repeated_sessions_do_not_slip_in() -> None:
 def test_raters_can_look_up_every_id_the_agent_mentions() -> None:
     """Otherwise a true statement looks invented. IDs that no bank record has are the agent's own mistake."""
     everything = world().model_dump_json()
-    for item in ratings_page()["cases"]:
+    for item in ratings_page()["cases"] + second_ratings_page()["cases"]:
         shown = json.dumps({k: v for k, v in item.items() if k not in {"explanation", "cited"}})
         for found in re.findall(r"\b(?:[A-Z]|REF|DEV)-[A-Z0-9]+(?:-[A-Z])?\b", item["explanation"]):
             assert found in shown or found not in everything, (item["id"], found)
