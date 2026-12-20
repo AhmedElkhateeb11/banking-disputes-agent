@@ -39,7 +39,14 @@ CASE = CaseInput(
     conversation=[Message(role="customer", content="Charged twice.")],
 )
 DECISION = {"decision": "decline", "dispute_type": "DUP", "confidence": 0.9, "cited_clauses": ["DHP-3.1"]}
-SUMS = {"facts": "One charge.", "add": ["1563.31"], "subtract": ["963.61"], "currency": "EGP", "dates": []}
+SUMS = {
+    "dispute_type": "AMT",
+    "facts": "One charge.",
+    "add": ["1563.31"],
+    "subtract": ["963.61"],
+    "currency": "EGP",
+    "dates": [],
+}
 LOOKUPS: list[tuple[str, dict[str, Any] | None]] = [
     ("get_dispute_history", {"customer_id": "C-1"}),
     ("get_transactions", {"account_id": "A-1"}),
@@ -168,7 +175,7 @@ def test_mistakes_go_back_to_the_model() -> None:
         reply(("close_case", {"outcome": "decline"})),  # before the sums: refused
         reply((WORK_OUT, SUMS)),  # before the lookups: refused
         reply(*LOOKUPS),
-        reply((WORK_OUT, SUMS | {"dates": [{"what": "charge", "day": "2026-02-30"}]})),
+        reply((WORK_OUT, SUMS | {"dates": [{"event": "cancellation", "day": "2026-02-30"}]})),
         reply((WORK_OUT, SUMS)),
         reply((DECIDE, DECISION)),  # before the action: refused
         reply(("close_case", {"outcome": "decline"})),
@@ -287,7 +294,7 @@ def test_nothing_runs_after_an_outage_in_the_same_answer() -> None:
 def test_an_invalid_reason_code_does_not_break_the_handover() -> None:
     chargeback = ("file_chargeback", {"amount": "599.70", "reason_code": "UNKNOWN"})
     result = run(ScriptedModel(reply(*LOOKUPS), reply((WORK_OUT, SUMS), chargeback)), FakeBank(score=0.95))
-    assert result.proposal and result.proposal.dispute_type == "SUB" and result.error is None
+    assert result.proposal and result.proposal.dispute_type == "AMT" and result.error is None
 
 
 def test_another_purchase_does_not_cause_an_escalation() -> None:

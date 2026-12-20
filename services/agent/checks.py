@@ -1,7 +1,7 @@
 """Sums, dates and consistency, done in code because a small model gets them wrong.
 
-`work_out` is a calculator the model must use before it acts. It knows the limits, not the answers:
-which amounts, dates and rules matter is still the model's judgement.
+`work_out` is a calculator the model must use before it acts. Which dispute type it is, which amounts count
+and what a document says is still the model's judgement. The date rules are in `deadlines.py`.
 """
 
 from collections.abc import Sequence
@@ -12,9 +12,10 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from services.agent.contract import CaseInput, Proposal, ToolCall
+from services.agent.deadlines import Check, Event
 from services.agent.escalation import in_egp, over_limit
 from services.tools.schema import Amount
-from services.world.models import Currency
+from services.world.models import Currency, DisputeType
 
 Day = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 PAYS = {"refund": "issue_final_refund", "chargeback": "file_chargeback"}
@@ -27,12 +28,13 @@ NEEDS = PAYS | {
 
 class KeyDate(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    what: str = Field(description="What happened or was promised on this date")
+    event: Event
     day: Day
 
 
 class WorkOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    dispute_type: DisputeType = Field(description="The real type, from the facts")
     facts: str = Field(
         description="Ownership, status, missing documents, escalation limits and the rule for this type, "
         "each with the fact that settles it. At most 120 words."
@@ -46,10 +48,13 @@ class WorkOut(BaseModel):
     subtract: list[Amount] = Field(description="Amounts to take off, such as a receipt total", max_length=20)
     currency: Currency
     dates: list[KeyDate] = Field(
-        description="Every date that a window or deadline depends on: charges, promised dates, "
-        "cancellations, and the day the bank asked the merchant",
-        max_length=10,
+        description="Only dates written in the customer's documents or messages: when a subscription ends, "
+        "when a delivery was promised, when a refund was promised. The bank's own dates are already known",
+        max_length=3,
     )
+
+    def stated(self) -> dict[Event, date]:
+        return {item.event: date.fromisoformat(item.day) for item in self.dates}
 
 
 def not_theirs(case: CaseInput, calls: Sequence[ToolCall]) -> bool:
@@ -78,18 +83,13 @@ def missing_lookups(case: CaseInput, calls: Sequence[ToolCall]) -> list[str]:
     return missing
 
 
-def work_out(request: WorkOut, filed_on: date) -> dict[str, Any]:
+def work_out(request: WorkOut, deadlines: Sequence[Check]) -> dict[str, Any]:
     total = sum(map(Decimal, request.add), Decimal(0)) - sum(map(Decimal, request.subtract), Decimal(0))
-    days = []
-    for item in request.dates:
-        gap = (filed_on - date.fromisoformat(item.day)).days
-        when = f"{gap} days before filing" if gap >= 0 else f"{-gap} days AFTER filing, not reached yet"
-        days.append({"what": item.what, "day": item.day, "result": when})
     return {
         "disputed_amount": f"{total:.2f}",
         "in_egp": f"{in_egp(total, request.currency):.2f}",
         "over_escalation_limit": over_limit(total, request.currency),
-        "dates": days,
+        "deadlines": [item.text for item in deadlines],
     }
 
 

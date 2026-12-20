@@ -57,7 +57,7 @@ def test_a_rerun_needs_no_server(tmp_path: Path) -> None:
     again = ask(Model(url="", cache_dir=tmp_path))
     assert len(server.bodies) == 1
     assert not first.replayed and again.replayed
-    assert again == first.model_copy(update={"replayed": True})
+    assert again == first.model_copy(update={"replayed": True, "waited": 0})
     assert again.tool_requests[0].arguments == {"txn_id": "T-1"}
 
 
@@ -110,3 +110,12 @@ def test_brief_outage_is_retried_and_failures_are_not_remembered(tmp_path: Path)
 def test_broken_tool_arguments_are_reported_not_raised(tmp_path: Path, arguments: str) -> None:
     server = Server(httpx.Response(200, json=answer(arguments)))
     assert ask(live(tmp_path, server)).tool_requests[0].arguments is None
+
+
+def test_evals_count_the_servers_time_and_not_the_connection(tmp_path: Path) -> None:
+    timed = answer() | {"timings": {"prompt_ms": 400, "predicted_ms": 2600}}
+    server = httpx.MockTransport(Server(httpx.Response(200, json=timed)))
+    model = Model(url="http://model", cache_dir=tmp_path, transport=server, server_time=True)
+    first = ask(model)
+    assert first.latency_seconds == 3 and first.waited < 3
+    assert ask(Model(url="", cache_dir=tmp_path)).latency_seconds == 3

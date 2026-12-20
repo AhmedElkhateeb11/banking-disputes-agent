@@ -18,7 +18,7 @@ from typing import Any
 
 import httpx
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from services.common.telemetry import logger, model_call
 
@@ -52,6 +52,7 @@ class Reply(BaseModel):
     latency_seconds: float  # of the original call, also when replayed
     cost: float  # compute units
     replayed: bool = False
+    waited: float = Field(default=0, exclude=True)  # how long the caller really waited just now
 
 
 @cache
@@ -93,7 +94,11 @@ class Model:
         url: str | None = None,
         cache_dir: Path | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
+        server_time: bool = False,
     ) -> None:
+        # Evals reach the GPU through a home connection. They count the time the model server reports,
+        # so a slow line does not look like a slow agent.
+        self.server_time = server_time
         self.name = name
         self.pin: dict[str, Any] = config()["models"][name]
         self.engine = f"{config()['engine']['name']} {config()['engine']['version']}"
@@ -171,8 +176,12 @@ class Model:
                     response = await client.post("/v1/chat/completions", json=body)
                 if response.status_code < 500:
                     response.raise_for_status()
-                    latency = time.perf_counter() - started
-                    return parse(response.json(), latency, latency / 3600 * config()["gpu"]["units_per_hour"])
+                    answer = response.json()
+                    waited = latency = time.perf_counter() - started
+                    if self.server_time and (own := answer.get("timings")):
+                        latency = (own["prompt_ms"] + own["predicted_ms"]) / 1000
+                    cost = latency / 3600 * config()["gpu"]["units_per_hour"]
+                    return parse(answer, latency, cost).model_copy(update={"waited": waited})
             except httpx.TransportError:
                 pass
             except (httpx.HTTPStatusError, ValueError) as error:
