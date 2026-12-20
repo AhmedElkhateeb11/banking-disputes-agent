@@ -144,7 +144,7 @@ def workbench_session(started: str) -> dict[str, Any]:
         }
         for c, t, w, y, a in steps
     ]
-    return {"started_at": f"2026-12-20T{started}:00.000Z", "log": log}
+    return {"person": "P3", "started_at": f"2026-12-20T{started}:00.000Z", "log": log}
 
 
 def test_workbench_results_come_from_the_audit_log() -> None:
@@ -208,3 +208,10 @@ def test_raters_can_look_up_every_id_the_agent_mentions() -> None:
         shown = json.dumps({k: v for k, v in item.items() if k not in {"explanation", "cited"}})
         for found in re.findall(r"\b(?:[A-Z]|REF|DEV)-[A-Z0-9]+(?:-[A-Z])?\b", item["explanation"]):
             assert found in shown or found not in everything, (item["id"], found)
+
+
+def test_form_times_count_for_people_who_timed_each_case_with_the_form() -> None:
+    session = workbench_session("10:00")
+    answers = [{"id": case_id, "seconds": 90} for case_id in from_log(session)]
+    timed = from_log(session | {"person": "P2", "answers": answers})
+    assert {case["minutes"] for case in timed.values()} == {1.5}

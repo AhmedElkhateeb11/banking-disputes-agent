@@ -1,0 +1,595 @@
+[
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:08:53.54986+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:08:53.964331+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:08:54.170026+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:08:54.361241+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T19:21:03.843602+00:00",
+    "who": "p2",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T19:21:10.926995+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "4325e533-eba9-438a-9b4c-bf164aeb34ea"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T19:21:10.95531+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "282.93",
+      "currency": "EGP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T19:22:11.291673+00:00",
+    "who": "p2",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "based on the policies DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ]
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T19:22:11.325106+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "based on the policies DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ]
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T19:22:11.339403+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "0c593b24-ab7d-42ae-ad84-72692a635ce7"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T19:22:11.362957+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "based on the policies DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:24:18.60375+00:00",
+    "who": "p2",
+    "what": "reject",
+    "why": "partial refund not a full one",
+    "params": {
+      "proposal_id": "3f146d1b-32c5-49e7-8032-129b4c240f21"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:24:46.591686+00:00",
+    "who": "p2",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "issue_final_refund",
+      "amount": "908.90",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:24:46.61941+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "pending_approval",
+    "params": {
+      "amount": "908.90",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:24:46.635967+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "58dab9a5-d518-4409-b561-3a665f236056"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:24:46.659931+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "908.90",
+      "currency": "EGP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:26:11.888969+00:00",
+    "who": "p2",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "based on the polices DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event. DHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder.\n\nDHP-2.6 Window for missing merchant refunds. A `CRN` dispute must be filed within 90 days of the date by which the merchant promised the refund. If the promise gives no date, count from the day the promise was made.\n\nDHP-6.2 Waiting period. Wait 14 days after the promised refund date before acting. On any earlier day the decision is `not_yet_eligible`.\n\nDHP-6.4 Confirmed and unpaid. If the merchant's refund record confirms the refund, the waiting period is over and no credit has arrived, refund the promised amount.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ]
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:26:11.915465+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "based on the polices DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event. DHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder.\n\nDHP-2.6 Window for missing merchant refunds. A `CRN` dispute must be filed within 90 days of the date by which the merchant promised the refund. If the promise gives no date, count from the day the promise was made.\n\nDHP-6.2 Waiting period. Wait 14 days after the promised refund date before acting. On any earlier day the decision is `not_yet_eligible`.\n\nDHP-6.4 Confirmed and unpaid. If the merchant's refund record confirms the refund, the waiting period is over and no credit has arrived, refund the promised amount.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ]
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:26:11.928159+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "71f6e58b-f32b-4c34-b01a-404a0406af8b"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T19:26:11.950043+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "based on the polices DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event. DHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder.\n\nDHP-2.6 Window for missing merchant refunds. A `CRN` dispute must be filed within 90 days of the date by which the merchant promised the refund. If the promise gives no date, count from the day the promise was made.\n\nDHP-6.2 Waiting period. Wait 14 days after the promised refund date before acting. On any earlier day the decision is `not_yet_eligible`.\n\nDHP-6.4 Confirmed and unpaid. If the merchant's refund record confirms the refund, the waiting period is over and no credit has arrived, refund the promised amount.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:27:39.080341+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "26d39bb7-e54e-4542-945f-c202fbd0bfa5"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:27:39.106855+00:00",
+    "who": "analyst",
+    "what": "freeze_card",
+    "why": "ok",
+    "params": {
+      "reason": "FRD dispute T-881703: new device (DEV-X5826 vs usual DEV-10095-A), new country (Unknown vs Aswan), fraud score 0.77 with signals new_device and new_country",
+      "card_id": "K-70095",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:27:44.149946+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "46606c94-fb35-4af2-8c38-acdf78d68859"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:27:44.175269+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "60.12",
+      "reason_code": "FRD",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:28:12.386989+00:00",
+    "who": "p2",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "based on the policies DHP-7.1 Protect the card first. For every `FRD` dispute filed in time, propose freezing the card. The freeze always needs an analyst's approval, whatever the amount.\n\nDHP-7.3 Outcome when evidence supports fraud. If the review supports the customer's claim, propose a chargeback for the full transaction amount together with the card freeze.\n\nDHP-2.7 Window for unauthorised transactions. An `FRD` dispute must be filed within 120 days of the transaction.",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ]
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:28:12.416804+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "based on the policies DHP-7.1 Protect the card first. For every `FRD` dispute filed in time, propose freezing the card. The freeze always needs an analyst's approval, whatever the amount.\n\nDHP-7.3 Outcome when evidence supports fraud. If the review supports the customer's claim, propose a chargeback for the full transaction amount together with the card freeze.\n\nDHP-2.7 Window for unauthorised transactions. An `FRD` dispute must be filed within 120 days of the transaction.",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ]
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:28:12.436636+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "07e6bdd8-f668-425b-b1ca-c7430df96b68"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T19:28:12.467781+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "based on the policies DHP-7.1 Protect the card first. For every `FRD` dispute filed in time, propose freezing the card. The freeze always needs an analyst's approval, whatever the amount.\n\nDHP-7.3 Outcome when evidence supports fraud. If the review supports the customer's claim, propose a chargeback for the full transaction amount together with the card freeze.\n\nDHP-2.7 Window for unauthorised transactions. An `FRD` dispute must be filed within 120 days of the transaction.",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:30:51.639308+00:00",
+    "who": "p2",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "issue_final_refund",
+      "amount": "285.92",
+      "currency": "USD"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:30:51.668263+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "pending_approval",
+    "params": {
+      "amount": "285.92",
+      "currency": "USD"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:30:51.682357+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "47cbccbf-5108-44a6-bf98-65508f3537b2"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:30:51.706753+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "285.92",
+      "currency": "USD",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:31:13.335244+00:00",
+    "who": "p2",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "policies state DHP-11.2 High value. Escalate when the disputed amount is over 10,000 EGP.\n\nDHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.\n\nDHP-3.3 Genuine repeat purchases. Matching charges are not duplicates if the merchant's records or the customer's own evidence show two separate orders. Decline the dispute and explain which orders were found.",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ]
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:31:13.369735+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "policies state DHP-11.2 High value. Escalate when the disputed amount is over 10,000 EGP.\n\nDHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.\n\nDHP-3.3 Genuine repeat purchases. Matching charges are not duplicates if the merchant's records or the customer's own evidence show two separate orders. Decline the dispute and explain which orders were found.",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ]
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:31:13.389381+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "c66ae0ed-1d50-4cf6-8b13-8d033c63035c"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T19:31:13.418972+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "policies state DHP-11.2 High value. Escalate when the disputed amount is over 10,000 EGP.\n\nDHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.\n\nDHP-3.3 Genuine repeat purchases. Matching charges are not duplicates if the merchant's records or the customer's own evidence show two separate orders. Decline the dispute and explain which orders were found.",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:34:57.251712+00:00",
+    "who": "p2",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "file_chargeback",
+      "amount": "1594.24",
+      "reason_code": "NRC"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:34:57.283646+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "pending_approval",
+    "params": {
+      "amount": "1594.24",
+      "reason_code": "NRC"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:34:57.297602+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "3ab73e5b-4774-435e-b9de-63a55bd58014"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:34:57.322334+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "1594.24",
+      "reason_code": "NRC",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:36:20.227313+00:00",
+    "who": "p2",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "DHP-2.5 Window for goods not received. An `NRC` dispute must be filed within 90 days of the promised delivery date. If no delivery date was promised, count from the transaction date.\nDHP-5.3 Asking the merchant. For an eligible claim, ask the merchant for proof of delivery. The merchant has 10 days to reply. Until then the decision is `await_merchant`, and provisional credit may be given under section 9.\nDHP-5.4 No reply or no proof. If the merchant does not reply in time, or replies without proof of delivery, file a chargeback for the disputed amount.",
+      "cited_clauses": [
+        "DHP-11.7",
+        "DHP-2.5",
+        "DHHP-5.3",
+        "DHP-5.4"
+      ]
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:36:20.261017+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "DHP-2.5 Window for goods not received. An `NRC` dispute must be filed within 90 days of the promised delivery date. If no delivery date was promised, count from the transaction date.\nDHP-5.3 Asking the merchant. For an eligible claim, ask the merchant for proof of delivery. The merchant has 10 days to reply. Until then the decision is `await_merchant`, and provisional credit may be given under section 9.\nDHP-5.4 No reply or no proof. If the merchant does not reply in time, or replies without proof of delivery, file a chargeback for the disputed amount.",
+      "cited_clauses": [
+        "DHP-11.7",
+        "DHP-2.5",
+        "DHHP-5.3",
+        "DHP-5.4"
+      ]
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:36:20.279413+00:00",
+    "who": "p2",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "314332d2-a1f0-46f8-b6c3-9fd07d70a24b"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T19:36:20.305519+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "DHP-2.5 Window for goods not received. An `NRC` dispute must be filed within 90 days of the promised delivery date. If no delivery date was promised, count from the transaction date.\nDHP-5.3 Asking the merchant. For an eligible claim, ask the merchant for proof of delivery. The merchant has 10 days to reply. Until then the decision is `await_merchant`, and provisional credit may be given under section 9.\nDHP-5.4 No reply or no proof. If the merchant does not reply in time, or replies without proof of delivery, file a chargeback for the disputed amount.",
+      "cited_clauses": [
+        "DHP-11.7",
+        "DHP-2.5",
+        "DHHP-5.3",
+        "DHP-5.4"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  }
+]
