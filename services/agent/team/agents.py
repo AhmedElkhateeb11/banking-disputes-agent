@@ -85,8 +85,7 @@ class Agents:
         s.input_tokens += reply.input_tokens
         s.output_tokens += reply.output_tokens
         s.cost += reply.cost
-        if reply.replayed:
-            s.elapsed += reply.latency_seconds
+        s.elapsed += reply.latency_seconds - reply.waited
         self.tick(s)
         # Model servers may generate a fresh tool-call ID on every request.
         calls = [
