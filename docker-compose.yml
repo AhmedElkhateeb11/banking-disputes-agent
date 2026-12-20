@@ -97,6 +97,7 @@ services:
       BANK_ENV: ${BANK_ENV:-development}
       BANK_OWNER_PASSWORD: ${BANK_OWNER_PASSWORD:-local-owner-only}
       BANK_ACTOR_PASSWORD: ${BANK_ACTOR_PASSWORD:-local-actor-only}
+      AGENT_STATE_PASSWORD: ${AGENT_STATE_PASSWORD:-local-agent-only}
       BANK_READER_PASSWORD: ${BANK_READER_PASSWORD:-local-reader-only}
       POSTGRES_USER: niletrust
       # Synthetic data only, and the port is never published. Override in .env.
@@ -120,7 +121,9 @@ services:
       <<: *telemetry
       PGHOST: postgres
       PGDATABASE: niletrust
+      AGENT_MODE: ${AGENT_MODE:-single}
       PGUSER: bank_reader
+      AGENT_STATE_PASSWORD: ${AGENT_STATE_PASSWORD:-local-agent-only}
       PGPASSWORD: ${BANK_READER_PASSWORD:-local-reader-only}
       BANK_ENV: ${BANK_ENV:-development}
       BANK_HMAC_KEY: ${BANK_HMAC_KEY:-local-signing-only}

@@ -1,0 +1,277 @@
+"""One investigation turn, one policy review, or the proposals for one approved decision."""
+
+import asyncio
+import json
+import time
+from decimal import Decimal
+from functools import cache
+from typing import Any
+
+from opentelemetry import trace
+from pydantic import ValidationError
+
+from services.agent.checks import NEEDS, not_theirs
+from services.agent.contract import Proposal
+from services.agent.escalation import Trigger, doubt
+from services.agent.model import Model, Reply, ToolRequest
+from services.agent.shared import PLAN_FIRST, Plan, Stop, describe, problems, refusal, said, shown
+from services.agent.team.state import Budgets, Data, Findings, State, Verdict, policy, prompt
+from services.tools.client import Client
+from services.tools.schema import DESCRIPTIONS, INPUTS, READS, ROLES, Failure, Role
+
+PROMPT = "team-v1"
+SUBMIT = "submit_findings"
+
+
+@cache
+def schemas(role: str) -> list[Data]:
+    names = sorted(ROLES[role])
+    if role == "investigator":
+        names.append(SUBMIT)
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": name,
+                "description": DESCRIPTIONS.get(name, "Report the facts for policy review."),
+                "parameters": (Findings if name == SUBMIT else INPUTS[name]).model_json_schema(),
+            },
+        }
+        for name in names
+    ]
+
+
+def fit(messages: list[Data], options: Data, budget: int) -> list[Data]:
+    copy = [m.copy() for m in messages]
+    size = len(json.dumps([copy, options], ensure_ascii=False))
+    for m in copy:
+        if size <= budget * 3.5:
+            return copy
+        if m["role"] == "tool" and len(m["content"]) > 5:
+            size -= len(json.dumps(m["content"], ensure_ascii=False)) - len('"[cut]"')
+            m["content"] = "[cut]"
+    if size > budget * 3.5:
+        raise Stop("input token limit reached")
+    return copy
+
+
+class Agents:
+    def __init__(self, model: Model, clients: dict[str, Client], run: int, limits: Budgets) -> None:
+        self.model, self.clients, self.run, self.limits = model, clients, run, limits
+        self.started = time.monotonic()
+
+    def record_time(self, s: State) -> None:
+        now = time.monotonic()
+        s.elapsed += now - self.started
+        self.started = now
+
+    def tick(self, s: State) -> float:
+        self.record_time(s)
+        left = self.limits.seconds - s.elapsed
+        if left <= 0:
+            raise Stop("case time limit reached")
+        return left
+
+    async def ask(self, s: State, role: str, messages: list[Data], **options: Any) -> Reply:
+        budget: int = getattr(self.limits.input_tokens, role)
+        trace.get_current_span().set_attribute("context.budget_tokens", budget)
+        trimmed = fit(messages, options, budget)
+        async with asyncio.timeout(self.tick(s)):
+            reply = await self.model.ask(
+                trimmed, prompt_version=f"{role}-v1", run=self.run, context_budget=budget, **options
+            )
+        s.replies += 1
+        s.replayed &= reply.replayed
+        s.input_tokens += reply.input_tokens
+        s.output_tokens += reply.output_tokens
+        s.cost += reply.cost
+        if reply.replayed:
+            s.elapsed += reply.latency_seconds
+        self.tick(s)
+        # Model servers may generate a fresh tool-call ID on every request.
+        calls = [
+            r.model_copy(update={"id": f"call_{s.replies}_{i}"}) for i, r in enumerate(reply.tool_requests)
+        ]
+        return reply.model_copy(update={"tool_requests": calls})
+
+    def count(self, s: State, role: str, name: str, args: Data | None) -> None:
+        signature = name + json.dumps(args, sort_keys=True)
+        if signature == s.previous:
+            raise Stop("loop: repeated tool and values")
+        s.previous = signature
+        if s.counts.get(role, 0) >= self.limits.tool_calls:
+            raise Stop(f"{role} tool call limit reached")
+        s.counts[role] = s.counts.get(role, 0) + 1
+
+    async def bank(self, s: State, role: Role, name: str, args: Data) -> str:
+        if name not in ROLES[role]:
+            return refusal("Tool outside role")
+        async with asyncio.timeout(self.tick(s)):
+            record, result = await self.clients[role].call(name, args)
+        s.calls.append(record)
+        s.roles.append(role)
+        s.observe(name, result)
+        self.tick(s)
+        if isinstance(result, Failure) and name not in READS:
+            raise Stop(f"{name} failed: {result.error_code}")
+        return shown(result)
+
+    async def lookup(self, s: State, r: ToolRequest) -> str:
+        self.count(s, "investigator", r.name, r.arguments)
+        try:
+            if r.name == SUBMIT:
+                f = Findings.model_validate(r.arguments)
+                problem = s.check_findings(f)
+                return refusal(problem) if problem else "{}"
+            if r.name not in READS or r.arguments is None:
+                return refusal("Only lookups and submit_findings are allowed during investigation")
+            INPUTS[r.name].model_validate(r.arguments)
+            return await self.bank(s, "investigator", r.name, r.arguments)
+        except ValidationError as error:
+            return problems(error)
+        except ValueError:
+            return refusal("Dates must exist")
+
+    async def investigator(self, s: State) -> None:
+        if not s.messages:
+            s.messages = [
+                {"role": "system", "content": prompt("investigator")},
+                {"role": "user", "content": f"{describe(s.case)}\n\n{PLAN_FIRST}"},
+            ]
+            plan = await self.ask(s, "investigator", s.messages, schema=Plan.model_json_schema())
+            if plan.tool_requests:
+                raise Stop("Tools are not allowed in a plan")
+            try:
+                parsed = Plan.model_validate_json(plan.content)
+            except ValidationError as error:
+                raise Stop("Invalid investigation plan") from error
+            s.likely_type, s.plan = parsed.likely_type, parsed.steps
+            s.messages.extend([said(plan), {"role": "user", "content": "Investigate and submit the facts."}])
+        reply = await self.ask(s, "investigator", s.messages, tools=schemas("investigator"))
+        s.messages.append(said(reply))
+        if not reply.tool_requests:
+            s.messages.append({"role": "user", "content": "Use the tools and submit_findings."})
+        for request in reply.tool_requests:
+            if s.findings:
+                answer = refusal("Findings already submitted")
+            else:
+                answer = await self.lookup(s, request)
+            s.messages.append({"role": "tool", "tool_call_id": request.id, "content": answer})
+        if s.down:
+            raise Stop("Bank systems unavailable: " + ", ".join(s.down))
+        if not s.findings:
+            return
+        s.route = "auditor"
+        if not_theirs(s.case, s.calls):
+            return
+        if s.findings.suspicious:
+            raise Stop(Trigger("suspicious", "DHP-8.4", s.findings.suspicious))
+        if why := s.rule({}):
+            raise Stop(why)
+
+    def retry(self, s: State, reason: str, question: str | None = None) -> None:
+        s.corrections.append(reason)
+        trace.get_current_span().add_event("audit.retry", {"round": s.rounds + 1, "reason": reason})
+        if question and s.returns >= self.limits.returns:
+            raise Stop("investigator return limit reached")
+        if s.rounds >= self.limits.auditor_rounds:
+            raise Stop("auditor round limit reached: " + reason)
+        if question:
+            s.returns += 1
+            s.route = "investigator"
+            s.findings = None
+            s.previous = ""
+            s.messages.append({"role": "user", "content": question + " Submit updated findings."})
+
+    async def auditor(self, s: State) -> None:
+        s.rounds += 1
+        messages = [
+            {"role": "system", "content": prompt("auditor") + "\n" + policy(s.likely_type)},
+            {"role": "user", "content": s.audit_input()},
+        ]
+        reply = await self.ask(s, "auditor", messages, schema=Verdict.model_json_schema())
+        if reply.tool_requests:
+            return self.retry(s, "No tools are allowed. Give a JSON verdict.")
+        try:
+            v = Verdict.model_validate_json(reply.content)
+        except ValidationError:
+            return self.retry(s, "Invalid verdict. Follow the supplied JSON schema.")
+        s.verdict = v
+        if v.question:
+            return self.retry(s, v.question, v.question)
+        if problem := s.problem(v):
+            if any(c.needs_merchant for c in s.dates(s.likely_type)):
+                return self.retry(s, problem, "Check the merchant profile for the new deadline.")
+            return self.retry(s, problem)
+        s.proposal = Proposal.model_validate(v.model_dump(exclude={"question", "ask_customer_for"}))
+        if why := doubt(v) or s.rule(v.model_dump() if v.decision in {"refund", "chargeback"} else {}):
+            raise Stop(why)
+        s.route = "done"
+        if v.decision == "request_info":
+            params: Data = {"question_template_id": v.ask_customer_for, "params": {}}
+            self.count(s, "investigator", "request_customer_info", params)
+            await self.bank(s, "investigator", "request_customer_info", params)
+        elif v.decision == "escalate":
+            raise Stop(Trigger("agent", v.cited_clauses[0], v.rationale.strip()[:1000] or "Analyst review"))
+        elif v.decision in NEEDS:
+            s.route = "executor"
+
+    async def executor(self, s: State) -> None:
+        v = s.proposal
+        if not v:
+            raise Stop("Missing approved decision")
+        card = next((p.card_id for p in s.disputed.values()), None)
+        approved = v.model_dump(mode="json", exclude={"confidence"}) | {"card_id": card}
+        if s.why:
+            # A suspicious document may be quoted in the analyst's escalation reason.
+            approved["rationale"] = "Protect the card pending analyst review."
+        messages = [
+            {"role": "system", "content": prompt("executor")},
+            {"role": "user", "content": json.dumps(approved)},
+        ]
+        needed = [] if v.decision == "escalate" else [NEEDS[v.decision]]
+        if v.dispute_type == "FRD" and v.decision in {"chargeback", "escalate"}:
+            needed.insert(0, "freeze_card")
+        refused = 0
+        while needed:
+            reply = await self.ask(s, "executor", messages, tools=schemas("executor"))
+            messages.append(said(reply))
+            before = len(needed)
+            if not reply.tool_requests:
+                messages.append({"role": "user", "content": "Call the approved tool."})
+            for r in reply.tool_requests:
+                self.count(s, "executor", r.name, r.arguments)
+                if problem := disagreement(r, needed, v, card):
+                    answer = refusal(problem)
+                else:
+                    answer = await self.bank(s, "executor", r.name, r.arguments or {})
+                    needed.remove(r.name)
+                messages.append({"role": "tool", "tool_call_id": r.id, "content": answer})
+            refused = refused + 1 if before == len(needed) else 0
+            if refused >= self.limits.executor_refusals:
+                raise Stop("executor refusal limit reached")
+        s.route = "done"
+
+
+def disagreement(r: ToolRequest, needed: list[str], v: Proposal, card: str | None) -> str | None:
+    if r.name == "file_chargeback" and "freeze_card" in needed:
+        return "Propose the approved card freeze first"
+    if r.name not in needed or r.arguments is None:
+        return "Only these tools are approved: " + ", ".join(needed)
+    args = r.arguments
+    try:
+        INPUTS[r.name].model_validate(args)
+    except ValidationError as error:
+        return problems(error)
+    if "amount" in args and Decimal(args["amount"]) != v.amount:
+        return "Amount differs from the approved payment"
+    for field, expected in (
+        ("currency", v.currency),
+        ("reason_code", v.dispute_type),
+        ("card_id", card),
+        ("outcome", v.decision),
+        ("cited_clauses", v.cited_clauses),
+    ):
+        if field in args and args[field] != expected:
+            return f"{field} differs from the approved decision"
+    return None

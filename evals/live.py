@@ -9,6 +9,7 @@ Each run gets a new bank case. Anything earlier runs left on this customer is un
 import asyncio
 import os
 
+from services.agent import team as orchestration
 from services.agent.contract import AgentRun, CaseInput
 from services.agent.intake import open_case
 from services.agent.model import Model
@@ -43,3 +44,13 @@ def single(case: CaseInput, run: int) -> AgentRun:
         case_id = open_case(db, case)
     client = Client(case_id, "single", url=URL, model=name, prompt_version=PROMPT)
     return asyncio.run(investigate(case, client, model, run))
+
+
+def team(case: CaseInput, run: int) -> AgentRun:
+    name = os.getenv("MODEL_NAME", "qwen")
+    model = _models.setdefault(name, Model(name))
+    with connect("owner") as db:
+        restore(db, case.customer_id)
+        case_id = open_case(db, case)
+    clients = orchestration.clients(case_id, model, URL)
+    return asyncio.run(orchestration.investigate(case, clients, model, run))

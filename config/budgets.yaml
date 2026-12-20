@@ -1,0 +1,10 @@
+tool_calls: 12
+graph_steps: 25
+seconds: 120
+auditor_rounds: 3
+returns: 2
+executor_refusals: 2
+input_tokens:
+  investigator: 12000
+  auditor: 8000
+  executor: 4000
