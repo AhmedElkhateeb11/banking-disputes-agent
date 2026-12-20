@@ -45,7 +45,7 @@ class ExpectedOutcome(Strict):
 
 class EvalCase(Strict):
     id: str
-    split: Literal["train", "dev", "heldout"]
+    split: Literal["train", "dev", "heldout", "timed"]  # timed: only for the owner's timing test
     tags: list[str]
     state: CaseState
     conversation: list[Turn]

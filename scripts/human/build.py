@@ -48,6 +48,23 @@ MANUAL = (
 )
 # Dev cases for the workbench. Each scenario is also in MANUAL, so the two handling times can be compared.
 WORKBENCH = ("dup_clear", "crn_part_credited", "frd_clear", "high_value", "nrc_merchant_silent")
+
+
+def timed_scenarios() -> list[str]:
+    """Five situations for timing P5, who solved all of MANUAL by hand and knows the answers to WORKBENCH.
+
+    A fixed random draw, made before any result was known: five of the six dispute types, one case each.
+    It is not written out here because P5 is the project's owner and must not see it before the test.
+    """
+    kinds: dict[str, list[str]] = {}
+    for name in MANUAL:
+        kind = name.split("_")[0]
+        if kind.upper() in TYPE_NAMES and name not in WORKBENCH:
+            kinds.setdefault(kind, []).append(name)
+    draw = random.Random(f"{SEED}-timed")  # noqa: S311
+    return [draw.choice(kinds[kind]) for kind in draw.sample(sorted(kinds), 5)]
+
+
 RATED_RUNS = (
     "results/eval/20261216T224559266984Z_dev_evals-live-single.json",
     "results/eval/20261216T233556792399Z_dev_evals-live-single.json",
@@ -295,6 +312,20 @@ def workbench() -> dict[str, Any]:
     }
 
 
+def timed() -> dict[str, Any]:
+    names = {c.customer_id: c.name for c in world().customers}
+    picked = by_scenario("timed", tuple(timed_scenarios()))
+    return {
+        "kind": "timed",
+        "title": "Five cases against the clock",
+        "cases": [
+            {"id": to_input(case).case_id, "customer": names[case.state.customer_id]} for case in picked
+        ],
+        "orders": {"P5": list(range(len(picked)))},
+        "library": [],
+    }
+
+
 def page(data: dict[str, Any]) -> str:
     template = (Path(__file__).parent / "page.html").read_text("utf-8")
     safe = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")  # evidence must not end the script
@@ -306,6 +337,7 @@ PAGES = {
     "2_workbench.html": workbench,
     "3_rate_explanations.html": ratings,
     "4_rate_explanations_again.html": second_ratings,
+    "5_workbench_timing.html": timed,
 }
 
 

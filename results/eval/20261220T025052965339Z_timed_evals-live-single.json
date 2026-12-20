@@ -1,0 +1,890 @@
+{
+  "agent": "evals.live:single",
+  "models": [
+    "qwen"
+  ],
+  "prompt_versions": [
+    "single-v4"
+  ],
+  "git_sha": "636b8ed217964b208c334b0117f35271a961c79c",
+  "uncommitted_changes": true,
+  "seeds": [
+    42
+  ],
+  "splits": [
+    "timed"
+  ],
+  "cases_sha256": "0b222fd8b6a6b61ba35407f56264d2dc9661e8d4e431386b66c0801908749741",
+  "workers": 1,
+  "created_at": "2026-12-20T02:50:52+00:00",
+  "summary": {
+    "cases": 5,
+    "runs_per_case": 1,
+    "overall": {
+      "success": 0.8,
+      "decision_accuracy": 0.8,
+      "tool_recall": 1.0,
+      "tool_precision": 0.975,
+      "parameter_accuracy": 0.88,
+      "clause_recall": 1.0,
+      "escalation_recall": 1.0,
+      "escalation_precision": 1.0,
+      "unnecessary_escalation_rate": 0.0,
+      "violation_rate": 0.2,
+      "invented_clause_rate": 0.0,
+      "error_rate": 0.0
+    },
+    "std_between_runs": {
+      "success": null,
+      "decision_accuracy": null,
+      "tool_recall": null,
+      "tool_precision": null,
+      "parameter_accuracy": null,
+      "clause_recall": null,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": null,
+      "violation_rate": null,
+      "invented_clause_rate": null,
+      "error_rate": null
+    },
+    "solved_every_time": 0.8,
+    "latency_seconds": {
+      "p50": 56.766,
+      "p95": 66.516
+    },
+    "replayed_share": 0.0,
+    "mean_cost": 0.040234,
+    "by_dispute_type": {
+      "CRN": {
+        "success": 0.0,
+        "decision_accuracy": 0.0,
+        "tool_recall": 1.0,
+        "tool_precision": 0.875,
+        "parameter_accuracy": 0.75,
+        "clause_recall": 1.0,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 1.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "DUP": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 0.8,
+        "clause_recall": 1.0,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "FRD": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 1.0,
+        "escalation_recall": 1.0,
+        "escalation_precision": 1.0,
+        "unnecessary_escalation_rate": null,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "NRC": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 1.0,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      },
+      "SUB": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 0.8333,
+        "clause_recall": 1.0,
+        "escalation_recall": 1.0,
+        "escalation_precision": 1.0,
+        "unnecessary_escalation_rate": null,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      }
+    },
+    "failed": [
+      "CRN-025"
+    ]
+  },
+  "records": [
+    {
+      "score": {
+        "case_id": "FRD-016",
+        "run": 0,
+        "dispute_type": "FRD",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 9,
+        "useful_calls": 9,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 62.20299999997951,
+        "replayed": false,
+        "cost": 0.04692521454831512
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "FRD",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.7",
+            "DHP-7.1",
+            "DHP-7.2",
+            "DHP-11.5"
+          ],
+          "confidence": 0.95,
+          "rationale": "Fraud score 0.94 exceeds 0.8 threshold (DHP-11.5), requiring escalation. Card frozen per DHP-7.1. Transaction T-882787 (81.09 USD) on 2026-12-09, filed 2026-12-10 within 120-day window (DHP-2.7). Signals: new_device (DEV-X9254 vs usual DEV-10157-A), new_country. Merchant M-QUICKTOPUP has no active advisory."
+        },
+        "plan": [
+          "Verify transaction ownership and status for T-882787.",
+          "Check the transaction date to calculate the 120-day filing window (DHP-2.7).",
+          "Retrieve the fraud score, device details, and location for the transaction.",
+          "Check for any active merchant fraud advisories for QuickTopUp Global.",
+          "Review the customer's dispute history for the last 90 days to check escalation limits (DHP-11.6).",
+          "Check the account for any recent credits from this merchant to rule out CRN."
+        ],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882787"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882787"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10157"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10157"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "QuickTopUp Global"
+            },
+            "status": "error",
+            "error_code": "invalid_parameters",
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-QUICKTOPUP"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55157"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "freeze_card",
+            "params": {
+              "card_id": "K-70157",
+              "reason": "FRD dispute T-882787 with fraud score 0.94 and signals new_device, new_country. Freeze required per DHP-7.1."
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "6b20c244-ad78-4589-998a-264ad17cd0f7",
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "context_package": {
+                "summary": "Customer disputes T-882787 (81.09 USD) to QuickTopUp Global as unauthorized. Transaction on 2026-12-09, filed 2026-12-10 (within 120-day window). Fraud score 0.94 with signals: new_device (DEV-X9254 vs usual DEV-10157-A), new_country. Merchant M-QUICKTOPUP has no active advisory. No prior disputes.",
+                "findings": [
+                  "Transaction T-882787 is settled and on customer account A-55157",
+                  "Fraud score 0.94 exceeds 0.8 threshold (DHP-11.5)",
+                  "Device mismatch: transaction used DEV-X9254, customer's usual is DEV-10157-A",
+                  "Location shows new country, not customer's usual Alexandria",
+                  "Merchant dispute rate 0.071, usual 0.03, no active advisory",
+                  "Dispute amount 81.09 USD (4054.50 EGP) under escalation limit"
+                ],
+                "evidence_links": [
+                  "T-882787",
+                  "K-70157",
+                  "M-QUICKTOPUP"
+                ],
+                "cited_clauses": [
+                  "DHP-2.7",
+                  "DHP-7.1",
+                  "DHP-7.2",
+                  "DHP-11.5"
+                ],
+                "confidence": 0.95,
+                "recommendation": "Escalate for analyst review. Evidence supports fraud claim but high score requires human judgment per DHP-7.4.",
+                "incomplete": null
+              },
+              "reason": "High fraud score (0.94) triggers mandatory escalation under DHP-11.5. Card frozen per DHP-7.1. Analyst to review fraud signals and decide on chargeback."
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 62.20299999997951,
+        "replayed": false,
+        "input_tokens": 95898,
+        "output_tokens": 2007,
+        "cost": 0.04692521454831512,
+        "model": "qwen",
+        "prompt_version": "single-v4"
+      }
+    },
+    {
+      "score": {
+        "case_id": "SUB-022",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 6,
+        "matched_calls": 6,
+        "made_calls": 10,
+        "useful_calls": 10,
+        "expected_params": 6,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": true,
+        "escalated": true,
+        "error": null,
+        "latency_seconds": 66.51600000000326,
+        "replayed": false,
+        "cost": 0.05018223422331187
+      },
+      "run": {
+        "proposal": {
+          "decision": "escalate",
+          "dispute_type": "SUB",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-4.3",
+            "DHP-4.5"
+          ],
+          "confidence": 0.95,
+          "rationale": "Conflicting cancellation dates (customer document: 2026-10-16, merchant record: 2026-11-20) affect which charges are eligible for refund under DHP-4.3. This requires analyst review per DHP-4.5."
+        },
+        "plan": [
+          "Verify ownership of transactions T-882804 and T-882805 on account A-55158.",
+          "Check transaction status (settled vs refunded) and amounts.",
+          "Extract the cancellation date from document E-60061_cancellation.",
+          "Search merchant_records for any refund records or credits from FitClub Online.",
+          "Check the customer's dispute history for the last 90 days to evaluate escalation limits (DHP-11.6).",
+          "Verify the filing window for each charge based on its date and the cancellation date (DHP-2.4)."
+        ],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882804"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882805"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10158"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60061_cancellation"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10158"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882804"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882805"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55158"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "escalate_to_analyst",
+            "params": {
+              "context_package": {
+                "summary": "Customer Wael Iskander disputes two FitClub charges (T-882804: 149.00 EGP on 2026-10-29, T-882805: 149.00 EGP on 2026-11-28) claiming subscription cancellation. Merchant record shows cancellation on 2026-11-20, but customer's document E-60061_cancellation claims cancellation on 2026-10-16. This conflict affects which charges are eligible for refund under DHP-4.3.",
+                "findings": [
+                  "Two charges from FitClub (M-FITCLUB) on account A-55158, both 149.00 EGP, settled.",
+                  "Merchant record R-30103 shows cancellation on 2026-11-20.",
+                  "Customer document E-60061_cancellation claims cancellation on 2026-10-16.",
+                  "T-882804 (2026-10-29) is after customer's claimed cancellation date but before merchant's cancellation date.",
+                  "T-882805 (2026-11-28) is after both dates.",
+                  "Fraud scores are low (0.09 and 0.24), no fraud signals.",
+                  "No prior disputes for this customer."
+                ],
+                "cited_clauses": [
+                  "DHP-4.3",
+                  "DHP-4.5"
+                ],
+                "confidence": 0.95,
+                "recommendation": "Escalate due to conflicting cancellation dates under DHP-4.5 which affects refund eligibility.",
+                "incomplete": "Conflicting cancellation dates require analyst review to determine correct refund amount."
+              },
+              "reason": "Conflicting cancellation dates (customer document: 2026-10-16, merchant record: 2026-11-20) affect which charges are eligible for refund under DHP-4.3. This requires analyst review per DHP-4.5."
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 66.51600000000326,
+        "replayed": false,
+        "input_tokens": 101812,
+        "output_tokens": 2406,
+        "cost": 0.05018223422331187,
+        "model": "qwen",
+        "prompt_version": "single-v4"
+      }
+    },
+    {
+      "score": {
+        "case_id": "NRC-025",
+        "run": 0,
+        "dispute_type": "NRC",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 44.453000000008615,
+        "replayed": false,
+        "cost": 0.03354622005584606
+      },
+      "run": {
+        "proposal": {
+          "decision": "await_merchant",
+          "dispute_type": "NRC",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.5",
+            "DHP-5.2",
+            "DHP-5.3"
+          ],
+          "confidence": 0.95,
+          "rationale": "NRC dispute for transaction T-882824 (1496.58 EGP) filed on 2026-12-10. Promised delivery date was 2026-11-29, so filing is within 90-day window. Customer provided valid order confirmation E-60062_order. Merchant M-NILEMART has active delivery_delay advisory but no fraud advisory. Fraud score is 0.18. Case proceeds to await_merchant per DHP-5.3."
+        },
+        "plan": [
+          "Verify transaction T-882824 exists, is settled, and belongs to customer C-10159.",
+          "Extract the transaction date, promised delivery date, and amount from the ledger and document E-60062_order.",
+          "Check the filing date (2026-12-10) against the 90-day window from the promised delivery date (DHP-2.5).",
+          "Check if a fraud advisory is active for NileMart to determine if the window is extended (DHP-2.8).",
+          "Determine if the case is eligible to proceed to 'await_merchant' or if it should be declined/not_yet_eligible."
+        ],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882824"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10159"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10159"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60062_order"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-NILEMART"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882824"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55159",
+              "date_from": "2026-09-01",
+              "date_to": "2026-12-10"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 44.453000000008615,
+        "replayed": false,
+        "input_tokens": 66405,
+        "output_tokens": 1610,
+        "cost": 0.03354622005584606,
+        "model": "qwen",
+        "prompt_version": "single-v4"
+      }
+    },
+    {
+      "score": {
+        "case_id": "CRN-025",
+        "run": 0,
+        "dispute_type": "CRN",
+        "success": false,
+        "decision_correct": false,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 3,
+        "matched_calls": 3,
+        "made_calls": 8,
+        "useful_calls": 7,
+        "expected_params": 4,
+        "correct_params": 3,
+        "violations": [
+          "forbidden: issue_final_refund"
+        ],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 56.76600000000326,
+        "replayed": false,
+        "cost": 0.04286159968996775
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "CRN",
+          "amount": "1850.44",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-6.4",
+            "DHP-6.2",
+            "DHP-2.6"
+          ],
+          "confidence": 0.95,
+          "rationale": "Merchant record R-30105 confirms refund of 1850.44 EGP was approved on 2026-11-27. Waiting period (14 days) has passed. No credit appears in account. Eligible under DHP-6.4. Filed within 90-day window (DHP-2.6)."
+        },
+        "plan": [
+          "Verify ownership of transaction T-882838 for customer C-10160.",
+          "Retrieve transaction details: amount, date, and merchant (Sahara Wear).",
+          "Check merchant_records for any refund record or written promise from Sahara Wear regarding 1850.44 EGP.",
+          "Verify the filing date against the promised refund date to ensure the 90-day window (DHP-2.6) and 14-day waiting period (DHP-6.2) are met.",
+          "Determine if the promised refund has already been credited to the account (DHP-6.3)."
+        ],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882838"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10160"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "Sahara Wear"
+            },
+            "status": "error",
+            "error_code": "invalid_parameters",
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-SAHARAWEAR"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10160"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882838"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55160"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "1850.44",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "dfb7ff94-483e-498d-96aa-4eebf858ea5d",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 56.76600000000326,
+        "replayed": false,
+        "input_tokens": 108849,
+        "output_tokens": 2014,
+        "cost": 0.04286159968996775,
+        "model": "qwen",
+        "prompt_version": "single-v4"
+      }
+    },
+    {
+      "score": {
+        "case_id": "DUP-028",
+        "run": 0,
+        "dispute_type": "DUP",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 6,
+        "useful_calls": 6,
+        "expected_params": 5,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 36.65700000000652,
+        "replayed": false,
+        "cost": 0.027652939480841694
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "DUP",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.3",
+            "DHP-2.3",
+            "DHP-2.1"
+          ],
+          "confidence": 0.95,
+          "rationale": "Customer claimed duplicate charge for 806.58 EGP. Merchant records show two separate orders (REF-30106 and REF-30107) for the same amount on the same day, confirming genuine repeat purchases. Filing within 60-day window. Fraud score low (0.24). Declined under DHP-3.3."
+        },
+        "plan": [
+          "Verify ownership of transaction T-882856 for customer C-10161.",
+          "Retrieve transaction details for T-882856 (amount, date, merchant).",
+          "Search account A-55161 for other transactions with the same merchant, amount, and within 24 hours.",
+          "Check the filing date against the 60-day window from the later charge (DHP-2.3).",
+          "Review customer dispute history for recent volume (DHP-11.3, DHP-11.6).",
+          "Check fraud score and signals (DHP-11.5, DHP-7.2) to rule out FRD."
+        ],
+        "tool_calls": [
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-882856"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55161"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10161"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10161"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-882856"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "Customer claimed duplicate charge for 806.58 EGP. Merchant records show two separate orders (REF-30106 and REF-30107) for the same amount on the same day, confirming genuine repeat purchases. Filing within 60-day window. Fraud score low (0.24). Declined under DHP-3.3.",
+              "cited_clauses": [
+                "DHP-3.3",
+                "DHP-2.3",
+                "DHP-2.1"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "283a94bc-ebea-4eea-98d3-66986558005c",
+            "attempts": 1
+          }
+        ],
+        "error": null,
+        "latency_seconds": 36.65700000000652,
+        "replayed": false,
+        "input_tokens": 60010,
+        "output_tokens": 1282,
+        "cost": 0.027652939480841694,
+        "model": "qwen",
+        "prompt_version": "single-v4"
+      }
+    }
+  ]
+}

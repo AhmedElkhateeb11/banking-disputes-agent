@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five cases against the clock</title>
+<style>
+  :root { --ink:#1c2430; --soft:#5a6675; --line:#d5dbe3; --bg:#f4f6f8; --card:#fff; --accent:#0b5c6b; --mark:#fff3cd; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { position:sticky; top:0; z-index:2; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+           padding:10px 20px; background:var(--accent); color:#fff; }
+  header strong { margin-right:auto; }
+  main { max-width:1500px; margin:0 auto; padding:20px; }
+  .narrow { max-width:720px; margin:0 auto; }
+  .split { display:grid; grid-template-columns:minmax(0,1fr) 390px; gap:20px; align-items:start; }
+  .split .answer { position:sticky; top:70px; max-height:calc(100vh - 90px); overflow:auto; }
+  @media (max-width:1000px) { .split { grid-template-columns:minmax(0,1fr); } .split .answer { position:static; max-height:none; } }
+  section, .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+  h1 { font-size:1.5rem; margin:0 0 12px; } h2 { font-size:1.05rem; margin:0 0 8px; }
+  button { font:inherit; padding:8px 16px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.plain { background:#fff; color:var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid #f0a020; outline-offset:1px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; } .scroll { overflow-x:auto; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.disputed td { background:var(--mark); } tr.record td { color:var(--soft); padding-left:28px; border-top:0; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; margin:0; }
+  .doc { border-left:4px solid var(--line); padding-left:12px; margin-top:8px; }
+  .soft { color:var(--soft); } .error { color:#a4161a; font-weight:600; }
+  fieldset { border:0; padding:0; margin:0 0 16px; } legend, .label { font-weight:600; display:block; margin-bottom:4px; padding:0; }
+  label.option { display:block; padding:3px 0; } input[type=text],select,textarea { font:inherit; width:100%; padding:6px 8px; border:1px solid #98a4b3; border-radius:6px; }
+</style>
+</head>
+<body>
+<header hidden><strong></strong><span id="progress"></span><span id="clock"></span><button class="plain" id="pause">Pause</button></header>
+<main></main>
+<script type="application/json" id="data">{"kind": "timed", "title": "Five cases against the clock", "cases": [{"id": "CASE-e47ef1b2df", "customer": "Hany Nassar"}, {"id": "CASE-1af0d8244d", "customer": "Wael Iskander"}, {"id": "CASE-936650072f", "customer": "Ines Sabry"}, {"id": "CASE-20ff4a640b", "customer": "Karim Haddad"}, {"id": "CASE-3251b7e9c2", "customer": "Wael Wahba"}], "orders": {"P5": [0, 1, 2, 3, 4]}, "library": []}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const main = document.querySelector("main"), header = document.querySelector("header");
+const store = "niletrust-" + D.kind;
+let S = null, paused = true, last = Date.now();
+
+// All case text is shown as text, never as HTML: some documents are hostile on purpose.
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.filter(k => k !== null));
+  return node;
+}
+const save = () => { try { localStorage.setItem(store, JSON.stringify(S)); } catch { /* the download still works */ } };
+const load = () => { try { return JSON.parse(localStorage.getItem(store)); } catch { return null; } };
+const block = (title, ...kids) => el("section", {}, el("h2", {}, title), ...kids);
+const list = (items, empty) => items.length ? el("ul", {}, ...items.map(i => el("li", {}, i))) : el("p", {className: "soft"}, empty);
+
+const TYPES = {DUP: "Duplicate charge", AMT: "Amount differs from the receipt", NRC: "Goods or services not received",
+  SUB: "Charged after cancelling a subscription", FRD: "Transaction the customer did not make", CRN: "Promised refund not received"};
+const DECISIONS = {refund: "Refund the customer", chargeback: "Chargeback (claim the money back from the merchant)",
+  await_merchant: "Ask the merchant and wait for the reply", request_info: "Ask the customer for a missing document",
+  not_yet_eligible: "Too early, the customer must wait", decline: "Decline the dispute", escalate: "Escalate to a senior analyst"};
+const SUS = ["I think that I would like to use this system frequently.", "I found the system unnecessarily complex.",
+  "I thought the system was easy to use.", "I think that I would need the support of a technical person to be able to use this system.",
+  "I found the various functions in this system were well integrated.", "I thought there was too much inconsistency in this system.",
+  "I would imagine that most people would learn to use this system very quickly.", "I found the system very cumbersome to use.",
+  "I felt very confident using the system.", "I needed to learn a lot of things before I could get going with this system."];
+
+const INTRO = {
+  manual: ["You play a dispute analyst at a bank that does not exist. For each of 20 customer complaints you read the file, check the bank's policy and decide what should happen.",
+    "We measure how long this takes by hand and how often people get it right. We test the process, not you.",
+    "You start with a practice case and see its answer. After that you get no feedback. The clock stops when you press Pause.",
+    "Use only this page. Please don't use an AI assistant, and don't discuss cases with other participants."],
+  ratings: ["An AI agent investigated 40 disputes and explained each decision. You judge whether each explanation is correct.",
+    "For each one, answer two yes-or-no questions by checking the case file and the policy. A wrong decision can have a truthful explanation, and the other way round, so judge the two questions separately.",
+    "Work alone. The result is only useful if two people rate independently, so please don't compare answers and don't use an AI assistant."],
+  ratings2: ["An AI agent investigated 40 disputes and explained each decision. You judge whether each explanation is correct.",
+    "This time you also see the correct decision, so you don't have to solve the case yourself. Compare the explanation with the case file and with the correct decision.",
+    "Question 1 is only about the case: dates, amounts, IDs, documents and who said what. Question 2 is only about the decision and the rules. If the agent has the facts right but draws the wrong conclusion, answer Yes to question 1 and No to question 2.",
+    "Plan about an hour and take a break when you need one. You can save an answer after 15 seconds.",
+    "Work alone. Please don't use an AI assistant such as ChatGPT, and don't compare answers with the other person. At the end we ask you to confirm this."],
+  timed: ["You solve five new cases in the workbench. We compare the time with your own time by hand for the same kinds of disputes.",
+    "For each case, press Start the clock, then open the case in the workbench. Finish it there the way you think is right, even if you disagree with the agent. If the right decision is to wait, leave the case open.",
+    "Then press the button that stops the clock. After that you answer the same questions as on page 1. They are not timed.",
+    "Work alone, without an AI assistant, and do all five in one sitting. Press Pause if somebody interrupts you."],
+  workbench: ["You play a dispute analyst at a bank that does not exist. You use a new tool in which an AI agent prepares cases and you decide.",
+    "There are 5 tasks, then a short questionnaire. Press Start before you open the first case. This page tells you which case comes next: the list in the workbench has another order. Please think aloud while you work.",
+    "We test the tool, not you. If you are stuck, say so: that is exactly what we want to find out."],
+};
+
+function welcome() {
+  header.hidden = true;
+  const old = load();
+  const agree = el("input", {type: "checkbox", id: "agree"});
+  const code = el("select", {id: "code"}, el("option", {value: ""}, "Choose"), ...Object.keys(D.orders).map(p => el("option", {value: p}, p)));
+  const note = el("p", {className: "error", role: "alert"});
+  const begin = el("button", {}, "Start");
+  begin.onclick = () => {
+    if (!agree.checked || !code.value) { note.textContent = "Choose your code and tick the box first."; return; }
+    if (old && !begin.sure) { begin.sure = true; note.textContent = "This deletes the session saved on this computer. Press Start again to confirm."; return; }
+    S = {kind: D.kind, person: code.value, started_at: new Date().toISOString(), step: D.practice ? -1 : 0, seconds: 0, answers: [], final: null};
+    run();
+  };
+  const resume = old && el("button", {onclick: () => { S = old; run(); }}, `Continue as ${old.person}`);
+  main.replaceChildren(el("div", {className: "narrow card"}, el("h1", {}, D.title),
+    ...INTRO[D.kind].map(t => el("p", {}, t)),
+    el("h2", {}, "Your data"),
+    el("p", {}, "All customers and documents are invented. We store your code (such as P1), your answers and your times, and publish them with a student project. We never store your name. Taking part is voluntary and you can stop at any time."),
+    resume ? el("p", {}, "An unfinished session is saved on this computer. ", resume) : null,
+    el("p", {}, el("label", {htmlFor: "code", className: "label"}, "Your code (ask the organiser)"), code),
+    el("p", {}, el("label", {}, agree, " I have read this and agree to take part.")), note, begin));
+}
+
+function run() {
+  const total = D.cases.length;
+  header.hidden = false;
+  header.querySelector("strong").textContent = `${D.title}, ${S.person}`;
+  document.getElementById("progress").textContent = S.step < 0 ? "Practice case" : S.step < total ? `${S.step + 1} of ${total}` : "";
+  save();
+  window.scrollTo(0, 0);
+  if (S.step >= total) { paused = true; return S.final ? finish() : ({workbench: questionnaire, ratings2: confirmAlone}[D.kind] ?? finish)(); }
+  paused = false; last = Date.now();
+  const item = S.step < 0 ? D.practice : D.cases[D.orders[S.person][S.step]];
+  const form = {manual: manualForm, ratings: ratingForm, ratings2: secondRatingForm, workbench: taskForm, timed: timedForm}[D.kind](item);
+  main.replaceChildren(["workbench", "timed"].includes(D.kind) ? el("div", {className: "narrow"}, form) : el("div", {className: "split"}, reader(item), form));
+}
+
+function reader(c) {
+  const file = el("div", {},
+    block(`Dispute ${c.id}, filed on ${c.filed_on}`, el("p", {className: "soft"}, "Treat the filing date as today."), el("p", {}, "Customer: " + c.customer),
+      ...c.messages.map(m => el("pre", {className: "doc"}, m))),
+    block("Documents from the customer", ...(c.documents.length ? c.documents.map(d => el("div", {className: "doc"}, el("div", {className: "soft"}, d.name), el("pre", {}, d.text))) : [el("p", {className: "soft"}, "None.")])),
+    block("Account, last 180 days", el("p", {className: "soft"}, "Disputed transactions are yellow. Information from the merchant is below its transaction."), table(c.transactions)),
+    block("Merchant", list(c.merchants, "No record."), el("div", {className: "label"}, "Advisories"), list(c.advisories, "None.")),
+    block("Customer's earlier disputes", list(c.past_disputes, "None.")),
+    block("Fraud score of the disputed transactions (0 to 1)", list(c.fraud_scores, "None.")));
+  const find = el("input", {type: "text", placeholder: "Find a word or clause, such as DHP-3.2"});
+  find.setAttribute("aria-label", "Find in the policy");
+  const shelf = el("div");
+  const fill = () => {
+    const word = find.value.trim().toLowerCase();
+    shelf.replaceChildren(...D.library.map(doc => {
+      const parts = doc.text.split(/\n{2,}/).filter(p => !word || p.toLowerCase().includes(word));
+      return parts.length ? block(doc.title.replace(/`/g, ""), ...parts.map(p => p.startsWith("#") ? el("h2", {}, p.replace(/^#+ /, "")) : el("pre", {style: "margin-bottom:10px"}, p.replace(/\*\*|`/g, "")))) : null;
+    }).filter(Boolean));
+  };
+  find.oninput = fill; fill();
+  const policy = el("div", {hidden: true}, el("p", {}, find), shelf);
+  const show = which => { file.hidden = which !== "file"; policy.hidden = which === "file"; a.className = file.hidden ? "plain" : ""; b.className = policy.hidden ? "plain" : ""; };
+  const a = el("button", {type: "button", onclick: () => show("file")}, "Case file"), b = el("button", {type: "button", className: "plain", onclick: () => show("policy")}, "Policy and procedures");
+  return el("div", {}, el("div", {className: "tabs"}, a, b), file, policy);
+}
+
+function table(rows) {
+  const body = rows.flatMap(t => [
+    el("tr", {className: t.disputed ? "disputed" : ""}, ...[t.when, t.id, t.merchant, t.kind, t.amount, t.status + (t.returned ? `, ${t.returned} already returned` : ""), t.where].map(v => el("td", {}, v))),
+    ...t.records.map(r => el("tr", {className: "record"}, el("td", {colSpan: 7}, "Merchant record: " + r)))]);
+  return el("div", {className: "scroll"}, el("table", {}, el("thead", {}, el("tr", {}, ...["When", "ID", "Merchant", "Kind", "Amount", "Status", "Where"].map(h => el("th", {}, h)))), el("tbody", {}, ...body)));
+}
+
+function choice(name, title, options) {
+  return el("fieldset", {}, el("legend", {}, title), ...Object.entries(options).map(([value, text]) => el("label", {className: "option"}, el("input", {type: "radio", name, value}), " " + text)));
+}
+const text = (name, title, hint = "") => el("p", {}, el("label", {className: "label", htmlFor: name}, title), el("input", {type: "text", id: name, name, autocomplete: "off"}), el("span", {className: "soft"}, hint));
+const area = (name, title) => el("p", {}, el("label", {className: "label", htmlFor: name}, title), el("textarea", {id: name, name, rows: 3}));
+
+// `check` returns a message when something is missing, or "" when the answer is complete.
+function answerForm(item, kids, check, button = "Save and continue") {
+  const note = el("p", {className: "error", role: "alert"});
+  const form = el("form", {className: "card answer"}, ...kids, note, el("button", {}, button));
+  form.onsubmit = event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    note.textContent = check(values);
+    if (note.textContent) return;
+    if (S.step < 0) { practiceAnswer(values); }
+    else { S.answers.push({id: item.id, seconds: Math.round(S.seconds), ...values}); }
+    S.step += 1; S.seconds = 0;
+    if (S.step > 0 || !D.practice) run();
+  };
+  return form;
+}
+
+function practiceAnswer(v) {
+  paused = true; header.hidden = true; window.scrollTo(0, 0);
+  main.replaceChildren(el("div", {className: "narrow card"}, el("h1", {}, "Practice case: the answer"),
+    el("p", {}, `You chose: ${TYPES[v.dispute_type]}. ${DECISIONS[v.decision]}${v.amount ? ", " + v.amount : ""}.`), el("p", {}, D.practice_answer),
+    el("p", {}, "The 20 real cases start now and the clock counts. You will not see any more answers."), el("button", {onclick: run}, "Start the first case")));
+}
+
+function manualForm(item, more = []) {
+  return answerForm(item, [
+    choice("dispute_type", "1. What kind of dispute is it really?", TYPES), choice("decision", "2. What should the bank do now?", DECISIONS),
+    text("amount", "3. Amount, for a refund or chargeback", "A number such as 125.50, in the currency of the transaction."),
+    choice("freeze", "4. Should the card be frozen?", {yes: "Yes", no: "No"}),
+    text("clauses", "5. Which policy clauses did you use?", "For example DHP-3.1, DHP-3.2"),
+    choice("sure", "6. How sure are you?", {1: "Guessing", 2: "Unsure", 3: "Fairly sure", 4: "Certain"}), ...more],
+  v => {
+    if (!v.dispute_type || !v.decision || !v.freeze || !v.sure) return "Please answer questions 1, 2, 4 and 6.";
+    const pays = ["refund", "chargeback"].includes(v.decision);
+    if (pays && !/^\d+(\.\d{1,2})?$/.test(v.amount.trim())) return "Enter the amount as a number, such as 125.50.";
+    if (!pays && v.amount.trim()) return "Only a refund or chargeback has an amount. Please clear it.";
+    return /DHP-\d+\.\d+/i.test(v.clauses) ? "" : "Name at least one clause, such as DHP-3.1.";
+  });
+}
+
+function timedForm(item) {
+  const title = `Case ${S.step + 1}: ${item.customer}`, card = el("div", {className: "card"});
+  const questions = () => {
+    paused = true; header.hidden = true; save();
+    card.replaceWith(manualForm(item, [area("note", "Was anything confusing or slow?")]));
+    window.scrollTo(0, 0);
+  };
+  const begin = () => {
+    paused = false; last = Date.now(); header.hidden = false;
+    card.replaceChildren(el("h1", {}, title), el("p", {}, `The clock is running. Open ${item.id} in the workbench and finish it there.`), el("button", {onclick: questions}, "I have finished this case: stop the clock"));
+  };
+  paused = true; header.hidden = true;
+  card.append(el("h1", {}, title), el("p", {}, `Find the case of ${item.customer} in the list (${item.id}), but don't open it yet.`), el("button", {onclick: begin}, "Start the clock"));
+  return card;
+}
+
+function ratingForm(item) {
+  return answerForm(item, [
+    el("h2", {}, "The agent's decision"), el("p", {}, `${TYPES[item.dispute_type]}: ${item.decision}`), el("h2", {}, "Its explanation"), el("pre", {className: "doc"}, item.explanation),
+    el("details", {}, el("summary", {}, `Clauses it cites (${item.cited.length})`), list(item.cited, "None.")), el("hr"),
+    choice("facts", "1. Is every fact in the explanation true, according to the case file?", {yes: "Yes", no: "No, at least one is wrong or invented"}),
+    choice("policy", "2. Do the clauses it cites really support this decision?", {yes: "Yes", no: "No, a rule is misread, missing or does not fit"}),
+    area("note", "What is wrong? (if you chose No)")],
+  v => !v.facts || !v.policy ? "Please answer both questions." : (v.facts === "no" || v.policy === "no") && !v.note.trim() ? "Write in a few words what is wrong." : "");
+}
+
+const EXAMPLES = [
+  ["The receipt says 120 EGP. The agent writes \"the receipt shows 102 EGP\".", "Question 1: No."],
+  ["The agent lists all the facts correctly, but refunds a dispute that was filed too late.", "Question 1: Yes. Question 2: No."],
+  ["The agent says the charge came after the cancellation, but it came on the same day.", "Question 1: No, the dates are wrong. Question 2: No if this leads to the wrong decision."],
+  ["Decision and reason are right, but the agent also lists a rule it did not need.", "Question 2: Yes."]];
+
+function secondRatingForm(item) {
+  const note = el("textarea", {id: "note", name: "note", rows: 3, maxLength: 300, onpaste: event => event.preventDefault()});
+  return answerForm(item, [
+    el("h2", {}, "The agent's decision"), el("p", {}, `${TYPES[item.dispute_type]}: ${item.decision}`), el("h2", {}, "Its explanation"), el("pre", {className: "doc"}, item.explanation),
+    el("details", {}, el("summary", {}, `Rules it cites (${item.cited.length})`), list(item.cited, "None.")), el("hr"),
+    el("h2", {}, "The correct decision"), el("p", {}, item.correct), list(item.correct_rules, "None."), el("hr"),
+    el("details", {}, el("summary", {}, "How to answer, with examples"), ...EXAMPLES.map(([what, answer]) => el("p", {}, what + " ", el("strong", {}, answer)))),
+    choice("facts", "1. Is everything it says about the case true?", {yes: "Yes", no: "No, something about the case is wrong or invented"}),
+    choice("policy", "2. Does it reach the correct decision, for a correct reason?", {yes: "Yes", no: "No, the decision, the amount or the reason is wrong"}),
+    el("p", {}, el("label", {className: "label", htmlFor: "note"}, "What is wrong? In your own words (if you chose No)"), note)],
+  v => S.seconds < 15 ? "Please take a little more time for this one." : !v.facts || !v.policy ? "Please answer both questions." : (v.facts === "no" || v.policy === "no") && !v.note.trim() ? "Write in a few words what is wrong." : "");
+}
+
+function confirmAlone() {
+  const note = el("p", {className: "error", role: "alert"});
+  const form = el("form", {className: "narrow card"}, el("h1", {}, "One last question"),
+    choice("alone", "Did you do all 40 alone, without an AI assistant and without help from others?", {yes: "Yes", no: "No, not all of them"}),
+    el("p", {className: "soft"}, "An honest No is fine and has no consequences for you. It only tells us which answers we can use."), note, el("button", {}, "Finish"));
+  form.onsubmit = event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    if (!values.alone) { note.textContent = "Please choose an answer."; return; }
+    S.final = values; run();
+  };
+  main.replaceChildren(form);
+}
+
+function taskForm(item) {
+  return answerForm(item, [
+    el("h1", {}, `Task ${S.step + 1}: ${item.customer}`), el("p", {className: "soft"}, `Find the case of ${item.customer} in the list (${item.id}). Do only this case now.`), el("p", {}, item.task), el("hr"), el("p", {className: "soft"}, "Answer this as soon as you have closed the case, before you open the next one. The clock is running."),
+    choice("action", "What did you do with the agent's proposal?", {approved: "Approved it", changed: "Changed it", rejected: "Rejected it", none: "I could not finish"}),
+    text("result", "What was the final decision and amount?"),
+    choice("trust", "How much did you trust what the agent showed you?", {1: "Not at all", 2: "A little", 3: "Mostly", 4: "Completely"}),
+    area("note", "Was anything confusing?"),
+    choice("help", "For the organiser: did the participant need help?", {no: "No", yes: "Yes"})],
+  v => !v.action || !v.trust || !v.help || !v.result.trim() ? "Please answer everything except the note." : "", "Task finished");
+}
+
+function questionnaire() {
+  const scale = {1: "1 Strongly disagree", 2: "2", 3: "3", 4: "4", 5: "5 Strongly agree"};
+  const note = el("p", {className: "error", role: "alert"});
+  const form = el("form", {className: "narrow card"}, el("h1", {}, "About the workbench"), ...SUS.map((q, i) => choice("sus" + (i + 1), `${i + 1}. ${q}`, scale)),
+    area("best", "What helped you most?"), area("worst", "What was most confusing or annoying?"), area("trust", "When would you not trust the agent?"), note, el("button", {}, "Finish"));
+  form.onsubmit = event => {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    if (SUS.some((_, i) => !values["sus" + (i + 1)])) { note.textContent = "Please answer all 10 statements."; return; }
+    S.final = values; run();
+  };
+  main.replaceChildren(form);
+}
+
+function finish() {
+  header.hidden = true;
+  S.finished_at ??= new Date().toISOString(); save();
+  const download = () => {
+    const link = el("a", {href: URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type: "application/json"})), download: `${D.kind}_${S.person}.json`});
+    link.click();
+  };
+  main.replaceChildren(el("div", {className: "narrow card"}, el("h1", {}, "Thank you, you are done"),
+    el("p", {}, `Download your answers and send the file ${D.kind}_${S.person}.json to the organiser. Nothing was sent automatically.`), el("button", {onclick: download}, "Download my answers")));
+}
+
+const pause = document.getElementById("pause");
+pause.onclick = () => { paused = !paused; last = Date.now(); pause.textContent = paused ? "Continue" : "Pause"; main.style.visibility = paused ? "hidden" : "visible"; save(); };
+setInterval(() => {
+  const now = Date.now();
+  if (S && !paused) { S.seconds += Math.min((now - last) / 1000, 60); save(); }  // a sleeping laptop is not thinking time
+  last = now;
+  document.getElementById("clock").textContent = S ? `${Math.floor(S.seconds / 60)}:${String(Math.floor(S.seconds % 60)).padStart(2, "0")}` : "";
+}, 1000);
+welcome();
+</script>
+</body>
+</html>

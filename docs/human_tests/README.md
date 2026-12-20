@@ -8,6 +8,7 @@ Do not send this file to participants. It gives away what some tasks test.
 | `3_rate_explanations.html` | Do two people agree on what a good explanation is? The AI judge is then checked against them. (C9) | 2 people, the same 40 explanations | yes |
 | `4_rate_explanations_again.html` | The same question as page 3, with clearer questions. Page 3 is finished and stays as a record. | P1 and P5, the same 40 explanations | yes |
 | `2_workbench.html` | Can people use the workbench, and what confuses them? (C3) | 5 people, 5 tasks and a questionnaire | yes |
+| `5_workbench_timing.html` | Does the workbench save time? (C1) | P5, five new cases | yes |
 
 ## Who does what
 
@@ -60,6 +61,18 @@ It starts the bank and the workbench, puts back the five cases as new, and check
 | 5 Silent merchant | does a failure stay understandable? | the script breaks the fraud score of this one purchase |
 
 Every scenario is also in page 1 with other customers and amounts, so handling time by hand and with the workbench can be compared. This comparison is rough: the people differ, learning helps the later test, and a shared screen adds delay.
+
+## Page 5: P5 against the clock
+
+P5 is the project's owner. Only P5 can use the workbench without a shared screen, whose delay adds time. P5 had seen no case before solving page 1.
+
+1. Run `.\scripts\human\session.ps1 -Timed`, wait for "Ready" and sign in as `P5`.
+2. Open page 5 next to the workbench. It shows one customer at a time, with a button that starts the clock and one that stops it.
+3. The same questions as on page 1 come after the clock has stopped, so both ways are marked alike.
+
+The five cases are new customers. Their kinds were drawn at random from the kinds P5 solved by hand on page 1, without the five workbench tasks. The draw was fixed before the agent ran, and the agent ran once. P5 must not look at `evals/cases/timed.jsonl`, the results file of the agent's run or the model answers before finishing.
+
+Limits: one person and five cases. The workbench comes second, so practice may help it. On page 1 the clock also ran while the questions were answered; here it runs while the case is finished in the workbench. The agent has already worked on the cases, so its own time is not included.
 
 ## Scoring
 
