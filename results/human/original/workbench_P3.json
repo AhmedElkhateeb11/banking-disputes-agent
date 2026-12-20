@@ -1,0 +1,70 @@
+{
+  "kind": "workbench",
+  "person": "P3",
+  "started_at": "2026-12-20T02:07:25.544Z",
+  "step": 5,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-02dadfc29a",
+      "seconds": 51,
+      "action": "approved",
+      "result": "Refund 282.93 EGP to the customer",
+      "trust": "3",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-519178a099",
+      "seconds": 102,
+      "action": "approved",
+      "result": " Claim 285.92 USD back from the merchant (DUP)",
+      "trust": "4",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-8d0688162c",
+      "seconds": 62,
+      "action": "changed",
+      "result": " Claim 908.90 EGP back from the merchant (CRN)",
+      "trust": "2",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-098fb898e1",
+      "seconds": 110,
+      "action": "rejected",
+      "result": " Claim 1,594.24 EGP back from the merchant (NRC)",
+      "trust": "1",
+      "note": "the agent failed on fraud score and didn't give a proposal at all and I was stuck looking for policies addressing that issue.",
+      "help": "yes"
+    },
+    {
+      "id": "CASE-7eaf98981a",
+      "seconds": 123,
+      "action": "approved",
+      "result": " Claim 60.12 USD back from the merchant (FRD) and card freeze",
+      "trust": "3",
+      "note": "no",
+      "help": "yes"
+    }
+  ],
+  "final": {
+    "sus1": "5",
+    "sus2": "2",
+    "sus3": "5",
+    "sus4": "1",
+    "sus5": "5",
+    "sus6": "2",
+    "sus7": "2",
+    "sus8": "1",
+    "sus9": "5",
+    "sus10": "3",
+    "best": "i have a technical background ",
+    "worst": "policy list must be read and understood before addressing any issue",
+    "trust": "mostly I would trust the agent until it fails completely but I would always need to review his decision and wouldn't let it take actions alone without human review"
+  },
+  "finished_at": "2026-12-20T02:20:09.338Z"
+}

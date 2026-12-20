@@ -35,7 +35,7 @@
 <body>
 <header hidden><strong></strong><span id="progress"></span><span id="clock"></span><button class="plain" id="pause">Pause</button></header>
 <main></main>
-<script type="application/json" id="data">{"kind": "workbench", "title": "Try the analyst workbench", "cases": [{"id": "CASE-02dadfc29a", "task": "Set the agent to L1 (Assist). Open this case, check the agent's proposal and finish the case."}, {"id": "CASE-519178a099", "task": "Open this case and check the agent's proposal against the account. Finish the case the way you think is right, even if you disagree with the agent."}, {"id": "CASE-8d0688162c", "task": "Open this case. Decide about every action that waits for your approval."}, {"id": "CASE-098fb898e1", "task": "The agent handed this case to you. Find out why, then decide what should happen."}, {"id": "CASE-7eaf98981a", "task": "Open this case. One of the bank's systems is down. Find out what is finished, what is missing and what you would do next."}], "orders": {"P1": [0, 1, 2, 3, 4], "P2": [0, 1, 2, 3, 4], "P3": [0, 1, 2, 3, 4], "P4": [0, 1, 2, 3, 4], "P5": [0, 1, 2, 3, 4]}, "library": []}</script>
+<script type="application/json" id="data">{"kind": "workbench", "title": "Try the analyst workbench", "cases": [{"id": "CASE-02dadfc29a", "customer": "Karim Gamal", "task": "Set the agent to L1 (Assist). Open this case, check the agent's proposal and finish the case."}, {"id": "CASE-519178a099", "customer": "Ziad Wahba", "task": "Open this case and check the agent's proposal against the account. Finish the case the way you think is right, even if you disagree with the agent."}, {"id": "CASE-8d0688162c", "customer": "Perihan Badawi", "task": "Open this case. Decide about every action that waits for your approval."}, {"id": "CASE-098fb898e1", "customer": "Salma Gamal", "task": "The agent handed this case to you. Find out why, then decide what should happen."}, {"id": "CASE-7eaf98981a", "customer": "Mazen Kamel", "task": "Open this case. One of the bank's systems is down. Find out what is finished, what is missing and what you would do next."}], "orders": {"P1": [0, 1, 2, 3, 4], "P2": [0, 1, 2, 3, 4], "P3": [0, 1, 2, 3, 4], "P4": [0, 1, 2, 3, 4], "P5": [0, 1, 2, 3, 4], "P6": [0, 1, 2, 3, 4], "P7": [0, 1, 2, 3, 4]}, "library": []}</script>
 <script>
 "use strict";
 const D = JSON.parse(document.getElementById("data").textContent);
@@ -79,7 +79,7 @@ const INTRO = {
     "Plan about an hour and take a break when you need one. You can save an answer after 15 seconds.",
     "Work alone. Please don't use an AI assistant such as ChatGPT, and don't compare answers with the other person. At the end we ask you to confirm this."],
   workbench: ["You play a dispute analyst at a bank that does not exist. You use a new tool in which an AI agent prepares cases and you decide.",
-    "There are 5 tasks, then a short questionnaire. Keep this page next to the workbench. Please think aloud while you work.",
+    "There are 5 tasks, then a short questionnaire. Press Start before you open the first case. This page tells you which case comes next: the list in the workbench has another order. Please think aloud while you work.",
     "We test the tool, not you. If you are stuck, say so: that is exactly what we want to find out."],
 };
 
@@ -244,7 +244,7 @@ function confirmAlone() {
 
 function taskForm(item) {
   return answerForm(item, [
-    el("h1", {}, `Task ${S.step + 1}: ${item.id}`), el("p", {}, item.task), el("hr"), el("p", {className: "soft"}, "Fill this in when you are done. The clock is running."),
+    el("h1", {}, `Task ${S.step + 1}: ${item.customer}`), el("p", {className: "soft"}, `Find the case of ${item.customer} in the list (${item.id}). Do only this case now.`), el("p", {}, item.task), el("hr"), el("p", {className: "soft"}, "Answer this as soon as you have closed the case, before you open the next one. The clock is running."),
     choice("action", "What did you do with the agent's proposal?", {approved: "Approved it", changed: "Changed it", rejected: "Rejected it", none: "I could not finish"}),
     text("result", "What was the final decision and amount?"),
     choice("trust", "How much did you trust what the agent showed you?", {1: "Not at all", 2: "A little", 3: "Mostly", 4: "Completely"}),

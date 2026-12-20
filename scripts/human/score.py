@@ -18,6 +18,7 @@ from scripts.human.build import MANUAL, RATED, WORKBENCH, by_scenario, rated_rec
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "results" / "human"
+LOGS = FOLDER / "workbench_logs"
 KAPPA_TARGET = 0.6
 type Session = dict[str, Any]
 
@@ -116,23 +117,78 @@ def sus(answers: dict[str, str]) -> float:
     return sum(p - 1 if i % 2 == 0 else 5 - p for i, p in enumerate(points)) * 2.5
 
 
+PAYMENTS = ("issue_final_refund", "file_chargeback")
+
+
+def right_actions(scenario: str, case: EvalCase) -> dict[str, str | None]:
+    """What the person should have done: the action and, for a payment, its amount."""
+    if scenario == "high_value":
+        # The agent must hand this one over. The person then refunds the duplicate (DHP-3.1 and DHP-3.2):
+        # same card, shop and amount, three minutes apart, and the shop has one order on file.
+        return {"issue_final_refund": "285.92"}
+    gated = [call for call in case.expected_tool_calls if call.tool in (*PAYMENTS, "freeze_card")]
+    return {call.tool: call.params.get("amount") for call in gated}
+
+
+def from_log(session: Session) -> dict[str, dict[str, Any]]:
+    """What the audit log says about each case: the actions that ran, if they were right, and the minutes.
+
+    A case lasts from the end of the previous one until it is closed. The first one starts with the form, so
+    its time is unknown if the form was only started later.
+    """
+    ran = [e for e in session["log"] if e["why"] == "ok" and e["who"] == "analyst"]
+    closed = {e["case"]: datetime.fromisoformat(e["at"]) for e in ran if e["what"] == "close_case"}
+    began: datetime | None = datetime.fromisoformat(session["started_at"])
+    if closed and began and began > min(closed.values()):
+        began = None
+    minutes = {}
+    for case_id, at in sorted(closed.items(), key=lambda item: item[1]):
+        minutes[case_id] = round((at - began).total_seconds() / 60, 2) if began else None
+        began = at
+    result = {}
+    for scenario, case in zip(WORKBENCH, by_scenario("dev", WORKBENCH), strict=True):
+        case_id = to_input(case).case_id
+        did = {
+            e["what"]: e["params"].get("amount")
+            for e in ran
+            if e["case"] == case_id and e["what"] in (*PAYMENTS, "freeze_card")
+        }
+        right = right_actions(scenario, case)
+        money = [[v for v in side.values() if v is not None] for side in (did, right)]
+        result[case_id] = {
+            "did": did,
+            "closed": case_id in closed,
+            "right_amount": money[0] == money[1],
+            "solved": case_id in closed and did == right,
+            "minutes": minutes.get(case_id),
+        }
+    return result
+
+
 def workbench(sessions: Sequence[Session]) -> dict[str, Any]:
     order = [to_input(c).case_id for c in by_scenario("dev", WORKBENCH)]
+    logs = {s["person"]: from_log(s) for s in sessions}
     tasks = {}
     for number, case_id in enumerate(order, 1):
         answers = [a for s in sessions for a in s["answers"] if a["id"] == case_id]
+        facts = [log[case_id] for log in logs.values()]
+        timed = [f["minutes"] for f in facts if f["minutes"] is not None]
         tasks[f"{number}_{WORKBENCH[number - 1]}"] = {
-            "finished": share([a["action"] != "none" for a in answers]),
-            "without_help": share([a["action"] != "none" and a["help"] == "no" for a in answers]),
-            "median_minutes": round(statistics.median(a["seconds"] / 60 for a in answers), 2),
-            "actions": sorted(a["action"] for a in answers),
-            "results": [a["result"] for a in answers],  # a person judges these against the answer key
+            "finished": share([f["closed"] for f in facts]),
+            "solved": share([f["solved"] for f in facts]),
+            "right_amount": share([f["right_amount"] for f in facts]),
+            "without_help": share([a["help"] == "no" for a in answers]),
+            "trust": [int(a["trust"]) for a in answers],
+            "median_minutes": round(statistics.median(timed), 2) if timed else None,
+            "did": {person: log[case_id]["did"] for person, log in logs.items()},
         }
     scores = {s["person"]: sus(s["final"]) for s in sessions}
     return {
         "people": len(sessions),
         "sus_mean": statistics.fmean(scores.values()),
         "sus": scores,
+        "solved": share([f["solved"] for log in logs.values() for f in log.values()]),
+        "minutes": {person: {k: f["minutes"] for k, f in log.items()} for person, log in logs.items()},
         "tasks": tasks,
     }
 
@@ -162,7 +218,14 @@ def main() -> None:
     files = sorted(p for p in FOLDER.glob("*.json") if p.name != "summary.json")
     if not files:
         raise SystemExit(f"No answer files in {FOLDER}")
-    report = summarise([json.loads(p.read_text("utf-8")) for p in files])
+    sessions = [json.loads(p.read_text("utf-8")) for p in files]
+    for session in sessions:
+        if session["kind"] == "workbench":
+            log = LOGS / f"{session['person']}.json"
+            if not log.exists():
+                raise SystemExit(f"Run this first: python -m scripts.human.log {session['person']}")
+            session["log"] = json.loads(log.read_text("utf-8"))
+    report = summarise(sessions)
     report |= {
         "files": [p.name for p in files],
         "git_sha": _git("rev-parse", "HEAD"),

@@ -20,7 +20,7 @@ from scripts.human.build import (
 )
 from scripts.human.build import ratings as ratings_page
 from scripts.human.build import second_ratings as second_ratings_page
-from scripts.human.score import kappa, manual, mark, ratings, summarise, sus
+from scripts.human.score import from_log, kappa, manual, mark, ratings, summarise, sus
 
 
 @pytest.mark.parametrize("name", PAGES)
@@ -118,6 +118,44 @@ def test_second_round_counts_only_people_who_worked_alone() -> None:
     assert summarise([one, two])["ratings2"]["facts"]["kappa"] == 1
     report = summarise([one, two | {"final": {"alone": "no"}}])["ratings2"]
     assert "error" in report and report["not_alone"] == ["P5"]
+
+
+def workbench_session(started: str) -> dict[str, Any]:
+    """Two cases: the wrong kind of payment at 10:10, then the right refund at 10:25."""
+    part, clear = (
+        to_input(by_scenario("dev", (name,))[0]).case_id for name in ("crn_part_credited", "dup_clear")
+    )
+    steps = [
+        (part, "10:08", "issue_final_refund", "failed", "1211.86"),  # did not run, so it does not count
+        (part, "10:09", "file_chargeback", "ok", "908.90"),
+        (part, "10:10", "close_case", "ok", None),
+        (clear, "10:24", "issue_final_refund", "ok", "282.93"),
+        (clear, "10:25", "close_case", "ok", None),
+    ]
+    log = [
+        {
+            "case": c,
+            "at": f"2026-12-20T{t}:00+00:00",
+            "who": "analyst",
+            "what": w,
+            "why": y,
+            "params": {"amount": a},
+        }
+        for c, t, w, y, a in steps
+    ]
+    return {"started_at": f"2026-12-20T{started}:00.000Z", "log": log}
+
+
+def test_workbench_results_come_from_the_audit_log() -> None:
+    clear, part, *untouched = from_log(workbench_session("10:00")).values()
+    assert clear["solved"] and clear["minutes"] == 15
+    assert part["right_amount"] and not part["solved"] and part["minutes"] == 10
+    assert not any(case["closed"] or case["solved"] for case in untouched)
+
+
+def test_first_time_is_unknown_if_the_form_was_started_after_the_work() -> None:
+    clear, part, *_ = from_log(workbench_session("10:30")).values()
+    assert part["minutes"] is None and clear["minutes"] == 15
 
 
 def test_sus_runs_from_0_to_100() -> None:

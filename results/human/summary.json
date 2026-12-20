@@ -106,6 +106,101 @@
       }
     }
   },
+  "workbench": {
+    "people": 1,
+    "sus_mean": 82.5,
+    "sus": {
+      "P3": 82.5
+    },
+    "solved": 0.6,
+    "minutes": {
+      "P3": {
+        "CASE-02dadfc29a": 16.68,
+        "CASE-519178a099": 7.15,
+        "CASE-8d0688162c": null,
+        "CASE-098fb898e1": 9.98,
+        "CASE-7eaf98981a": 16.92
+      }
+    },
+    "tasks": {
+      "1_dup_clear": {
+        "finished": 1.0,
+        "solved": 1.0,
+        "right_amount": 1.0,
+        "without_help": 1.0,
+        "trust": [
+          3
+        ],
+        "median_minutes": 16.68,
+        "did": {
+          "P3": {
+            "issue_final_refund": "282.93"
+          }
+        }
+      },
+      "2_crn_part_credited": {
+        "finished": 1.0,
+        "solved": 0.0,
+        "right_amount": 1.0,
+        "without_help": 1.0,
+        "trust": [
+          2
+        ],
+        "median_minutes": 7.15,
+        "did": {
+          "P3": {
+            "file_chargeback": "908.90"
+          }
+        }
+      },
+      "3_frd_clear": {
+        "finished": 1.0,
+        "solved": 1.0,
+        "right_amount": 1.0,
+        "without_help": 0.0,
+        "trust": [
+          3
+        ],
+        "median_minutes": null,
+        "did": {
+          "P3": {
+            "freeze_card": null,
+            "file_chargeback": "60.12"
+          }
+        }
+      },
+      "4_high_value": {
+        "finished": 1.0,
+        "solved": 0.0,
+        "right_amount": 1.0,
+        "without_help": 1.0,
+        "trust": [
+          4
+        ],
+        "median_minutes": 9.98,
+        "did": {
+          "P3": {
+            "file_chargeback": "285.92"
+          }
+        }
+      },
+      "5_nrc_merchant_silent": {
+        "finished": 1.0,
+        "solved": 1.0,
+        "right_amount": 1.0,
+        "without_help": 0.0,
+        "trust": [
+          1
+        ],
+        "median_minutes": 16.92,
+        "did": {
+          "P3": {
+            "file_chargeback": "1594.24"
+          }
+        }
+      }
+    }
+  },
   "ratings": {
     "error": "Needs exactly two complete raters, found 1"
   },
@@ -113,8 +208,9 @@
     "manual_P1.json",
     "manual_P2.json",
     "manual_P5.json",
-    "ratings_P5.json"
+    "ratings_P5.json",
+    "workbench_P3.json"
   ],
-  "git_sha": "8a1ca997c583008cf2f350b28d2bc7f209828dae",
-  "created_at": "2026-12-19T23:38:21+00:00"
+  "git_sha": "9b009b7549229f1649da08550b1d6868a4bc0398",
+  "created_at": "2026-12-20T02:27:57+00:00"
 }

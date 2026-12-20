@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "human_tests"
 SEED = 42
 PEOPLE = ("P1", "P2", "P3", "P4", "P5")
+TESTERS = (*PEOPLE, "P6", "P7")  # only for the workbench, so the other pages keep their orders
 
 # Held-out cases, picked by scenario name only. The same cases are later scored for the rules and the agent.
 MANUAL = (
@@ -279,12 +280,17 @@ def workbench() -> dict[str, Any]:
         "Open this case. One of the bank's systems is down. Find out what is finished, what is missing and "
         "what you would do next.",
     )
-    names = [to_input(case).case_id for case in by_scenario("dev", WORKBENCH)]
+    names = {c.customer_id: c.name for c in world().customers}
+    items = [
+        # The workbench sorts its list differently, so the form names the customer and not only the case.
+        {"id": to_input(case).case_id, "customer": names[case.state.customer_id], "task": task}
+        for case, task in zip(by_scenario("dev", WORKBENCH), tasks, strict=True)
+    ]
     return {
         "kind": "workbench",
         "title": "Try the analyst workbench",
-        "cases": [{"id": name, "task": task} for name, task in zip(names, tasks, strict=True)],
-        "orders": {person: list(range(len(tasks))) for person in PEOPLE},
+        "cases": items,
+        "orders": {person: list(range(len(tasks))) for person in TESTERS},
         "library": [],
     }
 
