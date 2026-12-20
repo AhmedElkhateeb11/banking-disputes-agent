@@ -1,0 +1,291 @@
+{
+  "kind": "ratings",
+  "person": "P5",
+  "started_at": "2026-12-19T15:02:33.347Z",
+  "step": 40,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-e8bb5b49fd",
+      "seconds": 96,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-60433505d2",
+      "seconds": 35,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-ee941d9883",
+      "seconds": 44,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-99d3f2c7f9",
+      "seconds": 96,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-844e46b28a",
+      "seconds": 61,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-b6718bfaae",
+      "seconds": 118,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-2f30a0ffad",
+      "seconds": 32,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-61430e4231",
+      "seconds": 85,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-7973adb066",
+      "seconds": 25,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-26dacac6ad",
+      "seconds": 153,
+      "facts": "no",
+      "policy": "yes",
+      "note": "it is a duplicate charge not a genuine repeat order since one order on file not 2 but it did pass the 60 days window"
+    },
+    {
+      "id": "CASE-a64d0b6c96",
+      "seconds": 54,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a33a4109fe",
+      "seconds": 71,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-86973bf983",
+      "seconds": 20,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-0ac2a8bc6a",
+      "seconds": 73,
+      "facts": "no",
+      "policy": "yes",
+      "note": "it should refund 2 purchases of 192.83 not one"
+    },
+    {
+      "id": "CASE-e4d3b04fb8",
+      "seconds": 53,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-7bfb7e75f2",
+      "seconds": 117,
+      "facts": "no",
+      "policy": "yes",
+      "note": "one order on file means only one order was made with 2 payments which means it was a duplicate charge not a genuine repeat purchase"
+    },
+    {
+      "id": "CASE-cef740f7c9",
+      "seconds": 24,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-24b46c1396",
+      "seconds": 75,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-625e3ae766",
+      "seconds": 12,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-d1a6ddb50d",
+      "seconds": 13,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-15593a7222",
+      "seconds": 97,
+      "facts": "no",
+      "policy": "no",
+      "note": "the agent escalated with the time limit reached and did not make a decision although the right decision was to decline since it was made from the same device and country"
+    },
+    {
+      "id": "CASE-cb25077484",
+      "seconds": 39,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-36ae94f031",
+      "seconds": 18,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-e9985949de",
+      "seconds": 14,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-39659f8b61",
+      "seconds": 16,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-2ac7539c38",
+      "seconds": 23,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-d0b576b722",
+      "seconds": 33,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-f000d14b1b",
+      "seconds": 19,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-f2f1750bad",
+      "seconds": 84,
+      "facts": "yes",
+      "policy": "yes",
+      "note": "agent should've escalated since the amount is 10000"
+    },
+    {
+      "id": "CASE-b510d7bcce",
+      "seconds": 9,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-e08ee1887b",
+      "seconds": 48,
+      "facts": "no",
+      "policy": "yes",
+      "note": "agent should've escalated the dispute since it passes the 10000 mark\n"
+    },
+    {
+      "id": "CASE-6b46fdabb7",
+      "seconds": 51,
+      "facts": "no",
+      "policy": "no",
+      "note": "charges made on the same day of cancellation should not be refunded"
+    },
+    {
+      "id": "CASE-b6291a6fee",
+      "seconds": 58,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a7fcfab36d",
+      "seconds": 71,
+      "facts": "no",
+      "policy": "no",
+      "note": "agent reached tool call limit and escalated a easy decision which should be refund all charges after the cancellation date"
+    },
+    {
+      "id": "CASE-90ee8b6673",
+      "seconds": 64,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-46630910e8",
+      "seconds": 36,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-ac30c3de85",
+      "seconds": 14,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-ef00310bf4",
+      "seconds": 13,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-4499dba3a1",
+      "seconds": 12,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-f0cacb436e",
+      "seconds": 6,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    }
+  ],
+  "final": null,
+  "finished_at": "2026-12-19T15:59:16.359Z"
+}
