@@ -13,15 +13,16 @@ Do not send this file to participants. It gives away what some tasks test.
 
 | Code | First, at home | Then, with you |
 |---|---|---|
-| P1, P5 | pages 1 and 3 (done), then page 4 | page 2 |
+| P1 | pages 1 and 3 (done), then page 4 | page 2 |
+| P5, the owner | pages 1 and 3 (done), then page 4 | no page 2: knows the right answers |
 | P2 | page 1 (done) | page 2 |
-| P3, P4 | nothing | page 2 |
+| P3, P4, P6, P7 | nothing | page 2 |
 
 Everybody uses the same code on every page. No case is on more than one page. Page 4 must be finished before the same person sees the workbench. Write down who has which code on paper, not in the repo.
 
 **Why page 4.** In round one the two raters agreed too little (kappa 0.41 and 0.13), the questions were unclear, one rater was very fast and the other seems to have used an AI assistant. Page 4 separates facts from rules, gives examples and shows the correct decision. Answers can only be saved after 15 seconds, notes cannot be pasted, and people confirm at the end that they worked alone. If possible, sit in the same room while they rate.
 
-Participants need a computer with Chrome or Edge and good enough English to read a bank policy. No banking knowledge is needed. You should not be a participant, because you know the project.
+Participants need a computer with Chrome or Edge and good enough English to read a bank policy. No banking knowledge is needed. P5 is the project's owner. Those answers are reported as such, and P5 is not one of the five workbench users.
 
 ## Pages 1, 3 and 4: people work alone
 
@@ -58,7 +59,7 @@ It starts the bank and the workbench, puts back the five cases as new, and check
 | 4 High value | is the escalation understandable? | nothing |
 | 5 Silent merchant | does a failure stay understandable? | the script breaks the fraud score of this one purchase |
 
-Every scenario is also in page 1 with other customers and amounts, so handling time by hand and with the workbench can be compared.
+Every scenario is also in page 1 with other customers and amounts, so handling time by hand and with the workbench can be compared. This comparison is rough: the people differ, learning helps the later test, and a shared screen adds delay.
 
 ## Scoring
 
@@ -79,6 +80,6 @@ It writes `results/human/summary.json`: accuracy and minutes by person and dispu
 - **The 40 explanations** come from 40 different development cases: 20 from failed runs and 20 from solved ones. With almost only good ones, two people could agree by luck. They come from the single agent, so they show that the judge can rate explanations, not how good the final system is.
 - **Kappa is reported whatever it is.** If people disagree below 0.6, the questions are unclear: rewrite them and rate a new set. Raters never discuss an item before both have finished.
 - **Round two shows the correct decision**, so it measures whether people agree when they compare an explanation with the answer, which is easier than solving the case. The AI judge gets the same information. Both rounds are reported. Its 40 explanations are all usable ones from one run on the training cases, 10 of them from failed runs. They must not be used as examples in the judge's prompt.
-- **The two raters also solved 20 disputes by hand first**, so they know the policy better than a new reader would. P1, P2 and P5 have seen the policy before the workbench, and P3 and P4 have not.
+- **The two raters also solved 20 disputes by hand first**, so they know the policy better than a new reader would. P1 and P2 have seen the policy before the workbench, and P3, P4, P6 and P7 have not.
 - Participants are not bank staff, and five is a small group. We report this as a limit.
 - Files contain a code, answers and times. They contain no names, and all customers are invented.

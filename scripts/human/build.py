@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "human_tests"
 SEED = 42
 PEOPLE = ("P1", "P2", "P3", "P4", "P5")
+TESTERS = (*PEOPLE, "P6", "P7")  # only for the workbench, so the other pages keep their orders
 
 # Held-out cases, picked by scenario name only. The same cases are later scored for the rules and the agent.
 MANUAL = (
@@ -289,7 +290,7 @@ def workbench() -> dict[str, Any]:
         "kind": "workbench",
         "title": "Try the analyst workbench",
         "cases": items,
-        "orders": {person: list(range(len(tasks))) for person in PEOPLE},
+        "orders": {person: list(range(len(tasks))) for person in TESTERS},
         "library": [],
     }
 
