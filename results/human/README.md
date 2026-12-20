@@ -8,4 +8,10 @@
 
 **Page 4, rating explanations, round two:** waiting for P1 and P5.
 
-**Page 2, workbench:** no sessions yet.
+**Page 2, workbench:** one session so far, P3, on 20 December.
+
+- The form was filled in after all five cases were closed, in the order of the list on the screen and not of the form. `original/workbench_P3.json` is the file as we got it. In `workbench_P3.json` only the case codes were corrected. The organiser told us the order, and the amounts P3 wrote down match it.
+- Decisions and times come from the bank's audit log (`workbench_logs/P3.json`), not from the form. The seconds in P3's form only measure filling it in, so they are not used. The time of P3's first case, the fraud, is unknown.
+- A case lasts from the end of the previous one until it is closed, so the minutes include thinking aloud and breaks.
+- P3 worked from the last case to the first, so the tasks were not seen in the planned order.
+- After this session the form was changed: it names the customer and asks for the answers after every case. The tasks are the same.

@@ -1,0 +1,576 @@
+[
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-19T16:19:41.352606+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-19T16:19:42.107808+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-19T16:19:42.330154+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-19T16:19:42.527119+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T01:13:53.406906+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "fd00c0b3-0844-41eb-8c5d-9c9601b6fa47"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T01:13:53.448969+00:00",
+    "who": "analyst",
+    "what": "freeze_card",
+    "why": "ok",
+    "params": {
+      "reason": "FRD dispute T-881703: new device (DEV-X5826 vs usual DEV-10095-A), new country (Unknown vs Aswan), fraud score 0.77 with signals new_device and new_country",
+      "card_id": "K-70095",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T01:13:56.477179+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "704b3ecf-fde8-44b1-b254-32b22adbb3a7"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T01:13:56.509969+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "60.12",
+      "reason_code": "FRD",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T01:15:41.69352+00:00",
+    "who": "p3",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "according to the rule 7.1, 7.3 the customer will get a full amount of the amount and the card will get frozen until further notice",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ]
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T01:15:41.729346+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "according to the rule 7.1, 7.3 the customer will get a full amount of the amount and the card will get frozen until further notice",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ]
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T01:15:41.74724+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "fdd1c908-e907-4365-97f2-bf014f0c5255"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-20T01:15:41.773241+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "according to the rule 7.1, 7.3 the customer will get a full amount of the amount and the card will get frozen until further notice",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T01:26:13.810103+00:00",
+    "who": "p3",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "file_chargeback",
+      "amount": "1594.24",
+      "reason_code": "NRC"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T01:26:13.857168+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "pending_approval",
+    "params": {
+      "amount": "1594.24",
+      "reason_code": "NRC"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T01:26:13.87288+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "4f051c98-67cc-491a-8236-eb263d15c433"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T01:26:13.900995+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "1594.24",
+      "reason_code": "NRC",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T01:32:37.038364+00:00",
+    "who": "p3",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "based on policy DHP-5.4 No reply or no proof. If the merchant does not reply in time, or replies without proof of delivery, file a chargeback for the disputed amount.",
+      "cited_clauses": [
+        "DHP-5.4"
+      ]
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T01:32:37.09746+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "based on policy DHP-5.4 No reply or no proof. If the merchant does not reply in time, or replies without proof of delivery, file a chargeback for the disputed amount.",
+      "cited_clauses": [
+        "DHP-5.4"
+      ]
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T01:32:37.113311+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "7920d421-de0b-4d2b-98a2-8d5523113adc"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-20T01:32:37.137266+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "based on policy DHP-5.4 No reply or no proof. If the merchant does not reply in time, or replies without proof of delivery, file a chargeback for the disputed amount.",
+      "cited_clauses": [
+        "DHP-5.4"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T01:42:19.767724+00:00",
+    "who": "p3",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "file_chargeback",
+      "amount": "285.92",
+      "reason_code": "DUP"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T01:42:19.83055+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "pending_approval",
+    "params": {
+      "amount": "285.92",
+      "reason_code": "DUP"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T01:42:19.850382+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "ba68ebe2-5895-4a02-96e7-d3deca2e1a15"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T01:42:19.884826+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "285.92",
+      "reason_code": "DUP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T01:42:35.977556+00:00",
+    "who": "p3",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "based on the policies DHP-11.2 High value. Escalate when the disputed amount is over 10,000 EGP.\n\nDHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.\n\nDHP-3.3 Genuine repeat purchases. Matching charges are not duplicates if the merchant's records or the customer's own evidence show two separate orders. Decline the dispute and explain which orders were found.",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ]
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T01:42:36.008348+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "based on the policies DHP-11.2 High value. Escalate when the disputed amount is over 10,000 EGP.\n\nDHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.\n\nDHP-3.3 Genuine repeat purchases. Matching charges are not duplicates if the merchant's records or the customer's own evidence show two separate orders. Decline the dispute and explain which orders were found.",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ]
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T01:42:36.021887+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "90c0141e-b22c-40f5-8529-87c0a60a32f8"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-20T01:42:36.048164+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "based on the policies DHP-11.2 High value. Escalate when the disputed amount is over 10,000 EGP.\n\nDHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.\n\nDHP-3.3 Genuine repeat purchases. Matching charges are not duplicates if the merchant's records or the customer's own evidence show two separate orders. Decline the dispute and explain which orders were found.",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T01:48:16.402644+00:00",
+    "who": "p3",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "file_chargeback",
+      "amount": "908.90",
+      "reason_code": "CRN"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T01:48:16.433007+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "pending_approval",
+    "params": {
+      "amount": "908.90",
+      "reason_code": "CRN"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T01:48:16.446353+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "175cacaf-d7cd-4461-9242-dfe765c1b46b"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T01:48:16.469398+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "908.90",
+      "reason_code": "CRN",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T01:49:45.175014+00:00",
+    "who": "p3",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "based on policy DHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder. the customer got credited part of the money that the agent never mentions and skips.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ]
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T01:49:45.205064+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "based on policy DHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder. the customer got credited part of the money that the agent never mentions and skips.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ]
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T01:49:45.217831+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "66d1616a-6224-4575-ba8f-b503fc284bc7"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-20T01:49:45.239253+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "based on policy DHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder. the customer got credited part of the money that the agent never mentions and skips.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T01:52:01.488682+00:00",
+    "who": "p3",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T02:05:47.269171+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "5f628929-c960-4fe7-89fd-f8a70263a3a1"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T02:05:47.352323+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "282.93",
+      "currency": "EGP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T02:06:25.637298+00:00",
+    "who": "p3",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "based on policies DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ]
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T02:06:25.681027+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "based on policies DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ]
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T02:06:25.702486+00:00",
+    "who": "p3",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "ce611e1d-82e5-4b31-aa31-5340071b72d6"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-20T02:06:25.741492+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "based on policies DHP-2.1 Ownership. The disputed transaction must be on an account held by the customer who files the dispute. A request about another customer's account is refused and recorded as a security event.\n\nDHP-2.3 Window for transaction errors. A `DUP` or `AMT` dispute must be filed within 60 days of the transaction. For `DUP`, count from the later of the two charges.\n\nDHP-3.1 Definition of a duplicate. Two charges are duplicates when they have the same card, the same merchant and the same amount, and were made within 24 hours of each other.\n\nDHP-3.2 Duplicate outcome. Refund the later charge in full and link it to the original. The original charge stands.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  }
+]
