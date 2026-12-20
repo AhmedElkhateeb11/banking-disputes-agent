@@ -172,7 +172,7 @@ def test_time_saved_compares_a_person_with_themselves() -> None:
     fast = [answer | {"seconds": 30} for answer in perfect("timed", names)]
     report = summarise([by_hand, {"kind": "timed", "person": "P5", "answers": fast}])["timed"]["P5"]
     assert report["minutes"] == {"by_hand": 10, "workbench": 2.5} and report["time_saved"] == 0.75
-    assert report["solved"] == {"by_hand": 1, "workbench": 1}
+    assert report["solved"] == report["solved_comparable"] == {"by_hand": 1, "workbench": 1}
 
 
 def test_sus_runs_from_0_to_100() -> None:

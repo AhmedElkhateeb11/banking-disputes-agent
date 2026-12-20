@@ -15,7 +15,7 @@ Do not send this file to participants. It gives away what some tasks test.
 | Code | First, at home | Then, with you |
 |---|---|---|
 | P1 | pages 1 and 3 (done), then page 4 | page 2 |
-| P5, the owner | pages 1 and 3 (done), then page 4 | no page 2: knows the right answers |
+| P5, the owner | pages 1 and 3 (done), then page 4 | page 5 (done), not page 2 |
 | P2 | page 1 (done) | page 2 |
 | P3, P4, P6, P7 | nothing | page 2 |
 
@@ -23,7 +23,7 @@ Everybody uses the same code on every page. No case is on more than one page. Pa
 
 **Why page 4.** In round one the two raters agreed too little (kappa 0.41 and 0.13), the questions were unclear, one rater was very fast and the other seems to have used an AI assistant. Page 4 separates facts from rules, gives examples and shows the correct decision. Answers can only be saved after 15 seconds, notes cannot be pasted, and people confirm at the end that they worked alone. If possible, sit in the same room while they rate.
 
-Participants need a computer with Chrome or Edge and good enough English to read a bank policy. No banking knowledge is needed. P5 is the project's owner. Those answers are reported as such, and P5 is not one of the five workbench users.
+Participants need a computer with Chrome or Edge and good enough English to read a bank policy. No banking knowledge is needed. P5 is the project's owner and had seen no case before solving page 1. P5 had read the right answers to the five page 2 cases, so P5 does page 5 instead.
 
 ## Pages 1, 3 and 4: people work alone
 
