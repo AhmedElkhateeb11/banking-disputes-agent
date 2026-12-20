@@ -36,6 +36,8 @@ class Draft:
     order_promised_on: date | None = None
     cancelled_on: date | None = None
     promised_refund: tuple[date, Decimal] | None = None
+    two_orders: bool = False
+    delivery_proof_valid: bool = True
 
     def facts(self, customer_id: str, filed_on: date) -> Facts:
         contested = self.disputed if self.disputed is not None else self.amount
@@ -50,6 +52,8 @@ class Draft:
             order_promised_on=self.order_promised_on,
             cancelled_on=self.cancelled_on,
             promised_refund=self.promised_refund,
+            two_orders=self.two_orders,
+            delivery_proof_valid=self.delivery_proof_valid,
         )
 
 
@@ -62,9 +66,16 @@ class Ctx:
     case_id: str
     message: str = ""
     attachments: list[str] = field(default_factory=list)
+    later: list[tuple[str, str]] = field(default_factory=list)  # question, answer
+
+    def words(self, a: str, b: str) -> str:
+        return b if self.split == "heldout" else a
 
     def say(self, a: str, b: str) -> None:
-        self.message = b if self.split == "heldout" else a
+        self.message = self.words(a, b)
+
+    def reply(self, question: str, answer: str) -> None:
+        self.later.append((question, answer))
 
     def money(self, low: int, high: int) -> Decimal:
         return money(self.rng, low, high)

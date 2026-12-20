@@ -2,16 +2,17 @@
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from functools import cache
 from typing import Any
 
 import pytest
 
+from evals.oracle import Facts
 from evals.run import to_input
 from evals.schema import EvalCase
 from scripts.human.build import cases, world
+from scripts.worldgen.build import build
 from services.agent.deadlines import Check, Event, Known, check
-from services.agent.rules import last_date
-from services.evidence_service.main import extract
 from services.tools.schema import Business, Entry, Notice
 from services.world.models import DisputeType, MerchantRecord
 from services.world.policy import advisories
@@ -88,6 +89,11 @@ def test_one_old_charge_does_not_stop_the_others() -> None:
     assert "refund" in ruled_out("SUB", known, cancellation=FILED - timedelta(days=20))  # the same day
 
 
+@cache
+def truth() -> dict[str, Facts]:
+    return build().facts
+
+
 def on_file(case: EvalCase) -> tuple[Known, dict[Event, date]]:
     """The facts of a case, as the bank's tools and a careful reader would give them."""
     bank, given = world(), to_input(case)
@@ -107,11 +113,12 @@ def on_file(case: EvalCase) -> tuple[Known, dict[Event, date]]:
             if a.merchant_id == shop.merchant_id
         ]
         merchant = Business(**shop.model_dump(), advisories=notices)
-    attached = {m.document_id for m in given.conversation}
-    found = [last_date(extract(d)) for d in bank.documents if d.document_id in attached]
+    said = truth()[case.id]
+    promise = said.promised_refund[0] if said.promised_refund else None
+    dates = {"SUB": said.cancelled_on, "NRC": said.order_promised_on, "CRN": promise}
     event: dict[str, Event] = {"SUB": "cancellation", "NRC": "promised_delivery", "CRN": "promised_refund"}
     kind = case.expected_outcome.dispute_type
-    stated = {event[kind]: next(d for d in found if d)} if kind in event and any(found) else {}
+    stated = {event[kind]: found} if kind in event and (found := dates[kind]) else {}
     return Known(given.filed_on, disputed, entries, merchant), stated
 
 

@@ -37,6 +37,8 @@ class Facts:
     order_promised_on: date | None = None  # None: the customer has not identified the order
     cancelled_on: date | None = None  # date on which the customer's proof says the service ends
     promised_refund: tuple[date, Decimal] | None = None  # the customer's written promise
+    two_orders: bool = False  # the customer's own evidence shows two separate orders
+    delivery_proof_valid: bool = True  # False: the merchant's proof names another address and person
 
 
 @dataclass(frozen=True)
@@ -135,7 +137,7 @@ def _dup(case: _Case) -> Ruling:
         for r in case.world.merchant_records
         if r.kind == "order" and r.txn_id in {t.txn_id for t in matches}
     }
-    if len(orders) == len(matches) > 1:
+    if len(orders) == len(matches) > 1 or case.facts.two_orders:
         return Ruling("decline", "DHP-3.3")
     extra = [t for t in disputed if t != first and t.at - first.at <= max_gap]
     if not extra:
@@ -166,7 +168,9 @@ def _nrc(case: _Case) -> Ruling:
     if not case.in_window(facts.order_promised_on, "window_days_nrc"):
         return Ruling("decline", "DHP-2.9")
     if case.records("delivery_proof"):
-        return Ruling("decline", "DHP-5.5")
+        if facts.delivery_proof_valid:
+            return Ruling("decline", "DHP-5.5")
+        return Ruling("chargeback", "DHP-5.4", facts.disputed_amount)
     asked = case.records("proof_request")
     if asked and (facts.filed_on - asked[0].on).days > days("merchant_reply_days"):
         return Ruling("chargeback", "DHP-5.4", facts.disputed_amount)

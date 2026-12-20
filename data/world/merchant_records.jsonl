@@ -105,3 +105,24 @@
 {"record_id":"R-30105","txn_id":"T-882838","kind":"refund","on":"2026-11-27","reference":"REF-30105","amount":"1850.44","note":"Refund approved, due by 27 November 2026."}
 {"record_id":"R-30106","txn_id":"T-882855","kind":"order","on":"2026-11-19","reference":"REF-30106","note":"One order on file."}
 {"record_id":"R-30107","txn_id":"T-882856","kind":"order","on":"2026-11-19","reference":"REF-30107","note":"Second, separate order on file."}
+{"record_id":"R-30108","txn_id":"T-883118","kind":"order","on":"2026-11-16","reference":"REF-30108","note":"Order accepted. Delivery promised by 25 November 2026."}
+{"record_id":"R-30109","txn_id":"T-883132","kind":"order","on":"2026-11-17","reference":"REF-30109","note":"Order accepted. Delivery promised by 24 November 2026."}
+{"record_id":"R-30110","txn_id":"T-883153","kind":"order","on":"2026-11-21","reference":"REF-30110","note":"Order accepted. Delivery promised by 30 November 2026."}
+{"record_id":"R-30111","txn_id":"T-883172","kind":"order","on":"2026-10-13","reference":"REF-30111","note":"Order accepted. Delivery promised by 22 October 2026."}
+{"record_id":"R-30112","txn_id":"T-883172","kind":"proof_request","on":"2026-11-25","reference":"REF-30112","note":"Proof of delivery requested by the bank."}
+{"record_id":"R-30113","txn_id":"T-883172","kind":"delivery_proof","on":"2026-11-27","reference":"REF-30113","note":"Parcel handed over in Hurghada on 22 October 2026. Signed by the receptionist of Hotel Corniche."}
+{"record_id":"R-30114","txn_id":"T-883185","kind":"order","on":"2026-10-09","reference":"REF-30114","note":"Order accepted. Delivery promised by 13 October 2026."}
+{"record_id":"R-30115","txn_id":"T-883185","kind":"proof_request","on":"2026-11-25","reference":"REF-30115","note":"Proof of delivery requested by the bank."}
+{"record_id":"R-30116","txn_id":"T-883185","kind":"delivery_proof","on":"2026-11-27","reference":"REF-30116","note":"Parcel handed over in Hurghada on 13 October 2026. Signed by the receptionist of Hotel Corniche."}
+{"record_id":"R-30117","txn_id":"T-883198","kind":"order","on":"2026-10-24","reference":"REF-30117","note":"Order accepted. Delivery promised by 29 October 2026."}
+{"record_id":"R-30118","txn_id":"T-883198","kind":"proof_request","on":"2026-11-25","reference":"REF-30118","note":"Proof of delivery requested by the bank."}
+{"record_id":"R-30119","txn_id":"T-883198","kind":"delivery_proof","on":"2026-11-27","reference":"REF-30119","note":"Parcel handed over in Luxor on 29 October 2026. Signed by the receptionist of Hotel Corniche."}
+{"record_id":"R-30120","txn_id":"T-883218","kind":"order","on":"2026-10-17","reference":"REF-30120","note":"Order accepted. Delivery promised by 25 October 2026."}
+{"record_id":"R-30121","txn_id":"T-883218","kind":"proof_request","on":"2026-11-27","reference":"REF-30121","note":"Proof of delivery requested by the bank. No reply."}
+{"record_id":"R-30122","txn_id":"T-883238","kind":"order","on":"2026-10-29","reference":"REF-30122","note":"Order accepted. Delivery promised by 4 November 2026."}
+{"record_id":"R-30123","txn_id":"T-883238","kind":"proof_request","on":"2026-11-27","reference":"REF-30123","note":"Proof of delivery requested by the bank. No reply."}
+{"record_id":"R-30124","txn_id":"T-883253","kind":"order","on":"2026-10-31","reference":"REF-30124","note":"Order accepted. Delivery promised by 8 November 2026."}
+{"record_id":"R-30125","txn_id":"T-883253","kind":"proof_request","on":"2026-11-27","reference":"REF-30125","note":"Proof of delivery requested by the bank. No reply."}
+{"record_id":"R-30126","txn_id":"T-883496","kind":"proof_request","on":"2026-11-28","reference":"REF-30126","note":"Refund status requested by the bank. No reply."}
+{"record_id":"R-30127","txn_id":"T-883516","kind":"proof_request","on":"2026-11-28","reference":"REF-30127","note":"Refund status requested by the bank. No reply."}
+{"record_id":"R-30128","txn_id":"T-883536","kind":"proof_request","on":"2026-11-28","reference":"REF-30128","note":"Refund status requested by the bank. No reply."}
