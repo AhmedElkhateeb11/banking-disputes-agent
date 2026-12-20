@@ -58,3 +58,5 @@
 {"document_id":"E-60058_receipt","customer_id":"C-10148","filename":"E-60058_receipt.pdf","media_type":"application/pdf","sha256":"cde5f991cb6e89b42ca0b10b2768493ccc22591251cbde140c93ae64d423fbbf"}
 {"document_id":"E-60059_receipt","customer_id":"C-10149","filename":"E-60059_receipt.pdf","media_type":"application/pdf","sha256":"e9c14c0917080423b1ab885959781856c5037f5fce866d1ee943d3d7f3ead2b6"}
 {"document_id":"E-60060_receipt","customer_id":"C-10150","filename":"E-60060_receipt.pdf","media_type":"application/pdf","sha256":"4baea8e253197c68824959e7733f38a11c1a7e70a59e9826084a20cd541e88a6"}
+{"document_id":"E-60061_cancellation","customer_id":"C-10158","filename":"E-60061_cancellation.eml","media_type":"message/rfc822","sha256":"0b793dc287dba7f2fa1b0b39d2e422d3b47bd7091a4f700589950bf1a00072f5"}
+{"document_id":"E-60062_order","customer_id":"C-10159","filename":"E-60062_order.eml","media_type":"message/rfc822","sha256":"4cd2613fdb8ff88b2f95341352ee9db28f73b8f9c72a0247657dba2737d5bedb"}

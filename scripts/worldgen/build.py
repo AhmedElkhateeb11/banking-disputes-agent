@@ -6,6 +6,7 @@ from typing import Any
 
 from evals.oracle import Facts
 from evals.schema import CaseState, EvalCase, ExpectedCall, ExpectedOutcome, Turn
+from scripts.human.build import timed_scenarios
 from scripts.worldgen.base import TODAY, Builder
 from scripts.worldgen.scenarios import SCENARIOS, Ctx, Draft, Split
 from services.world.models import World
@@ -29,18 +30,20 @@ def build(seed: int = DEFAULT_SEED) -> Generated:
     cases: list[EvalCase] = []
     facts: dict[str, Facts] = {}
     numbers: dict[str, int] = {}
-    for name, make in SCENARIOS.items():
-        for split in SPLITS:
-            # Each case has its own random stream, so adding a scenario never changes another one's amounts.
-            rng = random.Random(f"{seed}:{name}:{split}")  # noqa: S311 - repeatable on purpose
-            start = name.split("_")[0]
-            prefix = start.upper() if start in TYPE_PREFIXES else "ESC"
-            numbers[prefix] = numbers.get(prefix, 0) + 1
-            case_id = f"{prefix}-{numbers[prefix]:03d}"
-            ctx = Ctx(builder, rng, builder.person(rng), split, case_id)
-            draft = make(ctx)
-            cases.append(_to_case(seed, name, ctx, draft))
-            facts[case_id] = draft.facts(ctx.person.customer.customer_id, TODAY)
+    wanted = [(name, split) for name in SCENARIOS for split in SPLITS]
+    # Last, so that every other case keeps its customer, its IDs and its saved model answers.
+    wanted += [(name, "timed") for name in timed_scenarios()]
+    for name, split in wanted:
+        # Each case has its own random stream, so adding a scenario never changes another one's amounts.
+        rng = random.Random(f"{seed}:{name}:{split}")  # noqa: S311 - repeatable on purpose
+        start = name.split("_")[0]
+        prefix = start.upper() if start in TYPE_PREFIXES else "ESC"
+        numbers[prefix] = numbers.get(prefix, 0) + 1
+        case_id = f"{prefix}-{numbers[prefix]:03d}"
+        ctx = Ctx(builder, rng, builder.person(rng), split, case_id)
+        draft = SCENARIOS[name](ctx)
+        cases.append(_to_case(seed, name, ctx, draft))
+        facts[case_id] = draft.facts(ctx.person.customer.customer_id, TODAY)
     builder.world.transactions.sort(key=lambda t: (t.at, t.txn_id))
     return Generated(builder.world, builder.files, cases, facts)
 

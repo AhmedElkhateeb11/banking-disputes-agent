@@ -16,7 +16,7 @@ from scripts.worldgen import evidence
 from scripts.worldgen.base import Builder, Person, day, moment, money
 from services.world.models import Currency, Decision, DisputeType, Transaction
 
-Split = Literal["train", "dev", "heldout"]
+Split = Literal["train", "dev", "heldout", "timed"]
 
 
 @dataclass

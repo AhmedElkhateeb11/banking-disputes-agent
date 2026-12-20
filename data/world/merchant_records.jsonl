@@ -100,3 +100,8 @@
 {"record_id":"R-30100","txn_id":"T-882571","kind":"order","on":"2026-11-15","reference":"REF-30100","note":"One order on file."}
 {"record_id":"R-30101","txn_id":"T-882588","kind":"order","on":"2026-11-29","reference":"REF-30101","note":"One order on file."}
 {"record_id":"R-30102","txn_id":"T-882610","kind":"order","on":"2026-11-16","reference":"REF-30102","note":"One order on file."}
+{"record_id":"R-30103","txn_id":"T-882805","kind":"cancellation","on":"2026-11-20","reference":"REF-30103","note":"Customer cancelled on 20 November 2026."}
+{"record_id":"R-30104","txn_id":"T-882824","kind":"order","on":"2026-11-20","reference":"REF-30104","note":"Order accepted. Delivery promised by 29 November 2026."}
+{"record_id":"R-30105","txn_id":"T-882838","kind":"refund","on":"2026-11-27","reference":"REF-30105","amount":"1850.44","note":"Refund approved, due by 27 November 2026."}
+{"record_id":"R-30106","txn_id":"T-882855","kind":"order","on":"2026-11-19","reference":"REF-30106","note":"One order on file."}
+{"record_id":"R-30107","txn_id":"T-882856","kind":"order","on":"2026-11-19","reference":"REF-30107","note":"Second, separate order on file."}

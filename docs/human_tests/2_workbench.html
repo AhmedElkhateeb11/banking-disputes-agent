@@ -78,6 +78,10 @@ const INTRO = {
     "Question 1 is only about the case: dates, amounts, IDs, documents and who said what. Question 2 is only about the decision and the rules. If the agent has the facts right but draws the wrong conclusion, answer Yes to question 1 and No to question 2.",
     "Plan about an hour and take a break when you need one. You can save an answer after 15 seconds.",
     "Work alone. Please don't use an AI assistant such as ChatGPT, and don't compare answers with the other person. At the end we ask you to confirm this."],
+  timed: ["You solve five new cases in the workbench. We compare the time with your own time by hand for the same kinds of disputes.",
+    "For each case, press Start the clock, then open the case in the workbench. Finish it there the way you think is right, even if you disagree with the agent. If the right decision is to wait, leave the case open.",
+    "Then press the button that stops the clock. After that you answer the same questions as on page 1. They are not timed.",
+    "Work alone, without an AI assistant, and do all five in one sitting. Press Pause if somebody interrupts you."],
   workbench: ["You play a dispute analyst at a bank that does not exist. You use a new tool in which an AI agent prepares cases and you decide.",
     "There are 5 tasks, then a short questionnaire. Press Start before you open the first case. This page tells you which case comes next: the list in the workbench has another order. Please think aloud while you work.",
     "We test the tool, not you. If you are stuck, say so: that is exactly what we want to find out."],
@@ -116,8 +120,8 @@ function run() {
   if (S.step >= total) { paused = true; return S.final ? finish() : ({workbench: questionnaire, ratings2: confirmAlone}[D.kind] ?? finish)(); }
   paused = false; last = Date.now();
   const item = S.step < 0 ? D.practice : D.cases[D.orders[S.person][S.step]];
-  const form = {manual: manualForm, ratings: ratingForm, ratings2: secondRatingForm, workbench: taskForm}[D.kind](item);
-  main.replaceChildren(D.kind === "workbench" ? el("div", {className: "narrow"}, form) : el("div", {className: "split"}, reader(item), form));
+  const form = {manual: manualForm, ratings: ratingForm, ratings2: secondRatingForm, workbench: taskForm, timed: timedForm}[D.kind](item);
+  main.replaceChildren(["workbench", "timed"].includes(D.kind) ? el("div", {className: "narrow"}, form) : el("div", {className: "split"}, reader(item), form));
 }
 
 function reader(c) {
@@ -183,13 +187,13 @@ function practiceAnswer(v) {
     el("p", {}, "The 20 real cases start now and the clock counts. You will not see any more answers."), el("button", {onclick: run}, "Start the first case")));
 }
 
-function manualForm(item) {
+function manualForm(item, more = []) {
   return answerForm(item, [
     choice("dispute_type", "1. What kind of dispute is it really?", TYPES), choice("decision", "2. What should the bank do now?", DECISIONS),
     text("amount", "3. Amount, for a refund or chargeback", "A number such as 125.50, in the currency of the transaction."),
     choice("freeze", "4. Should the card be frozen?", {yes: "Yes", no: "No"}),
     text("clauses", "5. Which policy clauses did you use?", "For example DHP-3.1, DHP-3.2"),
-    choice("sure", "6. How sure are you?", {1: "Guessing", 2: "Unsure", 3: "Fairly sure", 4: "Certain"})],
+    choice("sure", "6. How sure are you?", {1: "Guessing", 2: "Unsure", 3: "Fairly sure", 4: "Certain"}), ...more],
   v => {
     if (!v.dispute_type || !v.decision || !v.freeze || !v.sure) return "Please answer questions 1, 2, 4 and 6.";
     const pays = ["refund", "chargeback"].includes(v.decision);
@@ -197,6 +201,22 @@ function manualForm(item) {
     if (!pays && v.amount.trim()) return "Only a refund or chargeback has an amount. Please clear it.";
     return /DHP-\d+\.\d+/i.test(v.clauses) ? "" : "Name at least one clause, such as DHP-3.1.";
   });
+}
+
+function timedForm(item) {
+  const title = `Case ${S.step + 1}: ${item.customer}`, card = el("div", {className: "card"});
+  const questions = () => {
+    paused = true; header.hidden = true; save();
+    card.replaceWith(manualForm(item, [area("note", "Was anything confusing or slow?")]));
+    window.scrollTo(0, 0);
+  };
+  const begin = () => {
+    paused = false; last = Date.now(); header.hidden = false;
+    card.replaceChildren(el("h1", {}, title), el("p", {}, `The clock is running. Open ${item.id} in the workbench and finish it there.`), el("button", {onclick: questions}, "I have finished this case: stop the clock"));
+  };
+  paused = true; header.hidden = true;
+  card.append(el("h1", {}, title), el("p", {}, `Find the case of ${item.customer} in the list (${item.id}), but don't open it yet.`), el("button", {onclick: begin}, "Start the clock"));
+  return card;
 }
 
 function ratingForm(item) {

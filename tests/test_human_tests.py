@@ -16,6 +16,7 @@ from scripts.human.build import (
     page,
     rated_records,
     second_records,
+    timed_scenarios,
     world,
 )
 from scripts.human.build import ratings as ratings_page
@@ -33,7 +34,7 @@ def test_pages_do_not_give_the_answers_away(name: str) -> None:
     text = (OUT / name).read_text("utf-8")
     assert "expected_" not in text and "must_not_call" not in text
     assert not [tool for tool in GATED if tool in text]
-    for split in ("train", "dev", "heldout"):
+    for split in ("train", "dev", "heldout", "timed"):
         for case in cases(split):
             assert case.id not in text  # an ID such as ESC-002 tells the answer
             assert not [tag for tag in case.tags if "_" in tag and f'"{tag}"' in text]
@@ -156,6 +157,22 @@ def test_workbench_results_come_from_the_audit_log() -> None:
 def test_first_time_is_unknown_if_the_form_was_started_after_the_work() -> None:
     clear, part, *_ = from_log(workbench_session("10:30")).values()
     assert part["minutes"] is None and clear["minutes"] == 15
+
+
+def test_timed_cases_are_new_and_comparable() -> None:
+    names = tuple(timed_scenarios())
+    assert len({*names}) == 5 and {*names} <= {*MANUAL} - {*WORKBENCH}
+    customers = {case.state.customer_id for split in ("train", "dev", "heldout") for case in cases(split)}
+    assert not customers & {case.state.customer_id for case in by_scenario("timed", names)}
+
+
+def test_time_saved_compares_a_person_with_themselves() -> None:
+    names = tuple(timed_scenarios())
+    by_hand = {"kind": "manual", "person": "P5", "answers": perfect("heldout", MANUAL)}  # two minutes each
+    fast = [answer | {"seconds": 30} for answer in perfect("timed", names)]
+    report = summarise([by_hand, {"kind": "timed", "person": "P5", "answers": fast}])["timed"]["P5"]
+    assert report["minutes"] == {"by_hand": 10, "workbench": 2.5} and report["time_saved"] == 0.75
+    assert report["solved"] == {"by_hand": 1, "workbench": 1}
 
 
 def test_sus_runs_from_0_to_100() -> None:

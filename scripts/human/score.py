@@ -14,7 +14,15 @@ from typing import Any
 from evals.run import _git, to_input
 from evals.schema import EvalCase
 from evals.score import same_value
-from scripts.human.build import MANUAL, RATED, WORKBENCH, by_scenario, rated_records, second_records
+from scripts.human.build import (
+    MANUAL,
+    RATED,
+    WORKBENCH,
+    by_scenario,
+    rated_records,
+    second_records,
+    timed_scenarios,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "results" / "human"
@@ -193,6 +201,35 @@ def workbench(sessions: Sequence[Session]) -> dict[str, Any]:
     }
 
 
+def timed(sessions: Sequence[Session], by_hand: Sequence[Session]) -> dict[str, Any]:
+    """The same person, by hand and with the workbench, on the same kinds of disputes."""
+    result = {}
+    old = {to_input(c).case_id: c for c in by_scenario("heldout", MANUAL)}
+    new = {to_input(c).case_id: c for c in by_scenario("timed", tuple(timed_scenarios()))}
+    for session in sessions:
+        page_1 = next((s for s in by_hand if s["person"] == session["person"]), None)
+        if not page_1:
+            raise ValueError(f"{session['person']} has no page 1 to compare with")
+        before = {scenario(old[a["id"]]): mark(old[a["id"]], a) for a in page_1["answers"]}
+        pairs: list[dict[str, Any]] = []
+        for answer in session["answers"]:
+            case = new[answer["id"]]
+            name = scenario(case)
+            pairs.append({"scenario": name, "workbench": mark(case, answer), "by_hand": before[name]})
+        total = {way: sum(p[way]["minutes"] for p in pairs) for way in ("by_hand", "workbench")}
+        result[session["person"]] = {
+            "minutes": {way: round(value, 2) for way, value in total.items()},
+            "time_saved": round(1 - total["workbench"] / total["by_hand"], 4),
+            "solved": {way: share([p[way]["success"] for p in pairs]) for way in total},
+            "cases": pairs,
+        }
+    return result
+
+
+def scenario(case: EvalCase) -> str:
+    return next(name for name in MANUAL if name in case.tags)
+
+
 KINDS = {
     "manual": (manual, len(MANUAL)),
     "workbench": (workbench, len(WORKBENCH)),
@@ -211,6 +248,8 @@ def summarise(sessions: Sequence[Session]) -> dict[str, Any]:
             raise ValueError(f"Two {kind} files have the same participant code")
         if done:
             report[kind] = analyse(done)
+    if owner := [s for s in sessions if s["kind"] == "timed" and len(s["answers"]) == len(timed_scenarios())]:
+        report["timed"] = timed(owner, [s for s in sessions if s["kind"] == "manual"])
     return report
 
 

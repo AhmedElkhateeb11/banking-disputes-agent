@@ -4,6 +4,8 @@
 
 **P5 is the project's owner.** The other participants are not. P5 knows the project, so P5 is not an independent user and does not count towards the five workbench users.
 
+P5 is the project's owner, and had seen no case before solving page 1. The other participants are not involved in the project.
+
 **Page 1, disputes by hand:** P1, P2 and P5, 20 disputes each. P1 told the organiser that they used no AI assistant here. We asked because of their page 3 answers, and we cannot verify it. The share solved is 60% with or without P1. It is also 60% without P5, and the median time is then 2.29 minutes instead of 2.33.
 
 **Page 3, rating explanations:** one valid rater, P5, so there is no agreement score. `excluded/ratings_P1.json` is left out. The page forbids AI assistants, and eight of P1's notes look written by one: they are long and polished, unlike the later ones, and one describes another case. With that file included, kappa was 0.41 for facts and 0.13 for policy, below our target of 0.6. P5 also rated 11 of the 40 explanations in under 20 seconds.
