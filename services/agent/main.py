@@ -10,25 +10,45 @@ from typing import Annotated, Literal
 
 import psycopg
 from fastapi import FastAPI, Header, HTTPException, Response, status
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from psycopg.rows import dict_row
 from pydantic import BaseModel
 
+from services.agent import team
 from services.agent.contract import AgentRun, CaseInput
 from services.agent.escalation import limits
 from services.agent.model import Model
 from services.agent.single import PROMPT, investigate
+from services.agent.team.state import budgets
 from services.common.telemetry import setup_telemetry
 from services.core_banking_mcp.bank import connect, scope
-from services.tools.auth import sign, valid_id
+from services.tools.auth import secret, sign, valid_id
 from services.tools.client import Client
+
+
+@asynccontextmanager
+async def checkpoints() -> AsyncIterator[AsyncPostgresSaver]:
+    async with await psycopg.AsyncConnection.connect(
+        user="bank_agent", password=secret("AGENT_STATE_PASSWORD"), autocommit=True, row_factory=dict_row
+    ) as db:
+        yield AsyncPostgresSaver(db, serde=JsonPlusSerializer(allowed_msgpack_modules=[]))
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     limits()  # a limit looser than the policy must stop the service, not one case
     setup_telemetry("agent")
+    if MODE == "team":
+        budgets()
+        async with checkpoints() as saver:
+            await saver.setup()
     yield
 
 
+MODE = os.getenv("AGENT_MODE", "single")
+if MODE not in {"single", "team"}:
+    raise ValueError("AGENT_MODE must be single or team")
 BANKING_URL = os.getenv("BANKING_URL", "http://banking:8000/mcp/")
 app = FastAPI(lifespan=lifespan, title="NileTrust dispute agent")
 
@@ -81,6 +101,19 @@ async def start(case_id: str, x_signature: Annotated[str, Header()] = "") -> Age
     expected = sign("investigate:" + case_id) if valid_id(case_id) else ""
     if not expected or not hmac.compare_digest(expected.encode(), x_signature.encode()):
         raise HTTPException(status.HTTP_403_FORBIDDEN)
+    if MODE == "team":
+        chosen = model()
+        bank = team.clients(case_id, chosen, BANKING_URL)
+        async with checkpoints() as saver:
+            case = await asyncio.to_thread(load_case, case_id)
+            if not case:
+                # An info request or escalation may have changed bank status just before a crash.
+                graph = team.Team(chosen, bank, 0, budgets()).graph(saver)
+                saved = await graph.aget_state({"configurable": {"thread_id": case_id}})
+                if not saved.next or "data" not in saved.values:
+                    raise HTTPException(status.HTTP_404_NOT_FOUND)
+                case = CaseInput.model_validate(saved.values["data"]["case"])
+            return await team.investigate(case, bank, chosen, saver=saver)
     case = await asyncio.to_thread(load_case, case_id)
     if not case:
         raise HTTPException(status.HTTP_404_NOT_FOUND)

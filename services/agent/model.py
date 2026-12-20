@@ -145,6 +145,7 @@ class Model:
         tools: list[dict[str, Any]] | None = None,
         schema: dict[str, Any] | None = None,
         timeout: float = 60,
+        context_budget: int | None = None,
     ) -> Reply:
         body = self.body(messages, tools, schema, run)
         key = self.key(body, prompt_version, run)
@@ -156,6 +157,8 @@ class Model:
             context_used=known.input_tokens if known else 0,
             original_latency_seconds=known.latency_seconds if known else None,
         ) as usage:
+            if context_budget is not None:
+                usage.span.set_attribute("context.budget_tokens", context_budget)
             reply = known.model_copy(update={"replayed": True}) if known else await self.live(body, timeout)
             usage.input_tokens, usage.output_tokens = reply.input_tokens, reply.output_tokens
             usage.cost = reply.cost

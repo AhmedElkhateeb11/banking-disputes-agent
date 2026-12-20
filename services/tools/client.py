@@ -1,6 +1,7 @@
 """Typed client for the server's stateless JSON response mode."""
 
 import asyncio
+import hashlib
 import json
 import secrets
 from typing import Any, cast
@@ -65,9 +66,11 @@ class Client:
         model: str = "unknown",
         prompt_version: str = "unknown",
         retries: int = 2,
+        stable_writes: bool = False,
     ) -> None:
         self.case_id = case_id
         self.role = role
+        self.stable_writes = stable_writes
         self.url = url
         self.model = model
         self.prompt = prompt_version
@@ -120,6 +123,9 @@ class Client:
     async def call(
         self, tool: str, params: dict[str, Any], *, idempotency_key: str | None = None, approval: str = ""
     ) -> tuple[ToolCall, Result]:
+        if self.stable_writes and tool in WRITES and idempotency_key is None:
+            identity = json.dumps([self.case_id, tool, params], sort_keys=True)
+            idempotency_key = hashlib.sha256(identity.encode()).hexdigest()
         key = (idempotency_key or str(uuid4())) if tool in WRITES else ""
         ctx = Identity(self.case_id, self.role, key, approval, self.prompt, self.model)
         result: Result = failure(Code.INVALID)

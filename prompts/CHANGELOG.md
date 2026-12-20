@@ -7,3 +7,15 @@
 - **v3** (2026-12-17): v2 still proposed a refund over the escalation limit, so the code now refuses it. Spells out the order of the `CRN` rules and when DHP-7.4 applies, which v2 misread. Training sample: v1 15 of 26, v2 21 of 26.
 - **v4** (2026-12-17): v3 fell to 18 of 26. It skipped lookups, and passed the amount limit by leaving the calculator empty. The code now demands the mandatory lookups and checks the payment itself. The prompt says what "one order on file" means and that a late case is declined.
 - **v5** (2026-12-20): v4 took day 13 of a 14-day wait for day 14 and proposed the refund. The same kind of mistake, comparing a date with a limit, was behind about a third of its failures on training and dev. `work_out` now compares every date with the policy in code (`services/agent/deadlines.py`), and the code refuses a decision that the dates rule out. The prompt no longer explains deadlines.
+
+## team-v3
+
+- **investigator-v3** and **auditor-v3** (2026-12-20): version 2 solved 41 of 67 training cases. The investigator spent its lookups on one transaction at a time and wrote "None" where no document was missing. The auditor did not see the earlier charge next to a duplicate, changed amounts and dates that code had worked out, and escalated for limits that code had already checked.
+
+## team-v2
+
+- **investigator-v2** and **auditor-v2** (2026-12-20): version 1 solved 18 of 67 training cases. The auditor never gave an amount, because the answer format left the field optional, and the investigator wrote "None" as the problem with a good document. Every field is required now, the reasons come before the decision, only clauses that were shown can be cited, and document problems come from a fixed list.
+
+## team-v1
+
+- **investigator-v1**, **auditor-v1** and **executor-v1** (2026-12-20) split evidence collection, policy review and action proposals. The router controls handoffs and limits.
