@@ -5,13 +5,14 @@ groups:
     interval: 15s
     rules:
       - alert: ToolErrorRateHigh
+        # Only service failures (timeout, unavailable, bad response). A wrong ID from the agent is not an outage.
         expr: |
-          sum(rate(nile_tool_calls_total{outcome="error"}[5m]))
+          sum(rate(nile_tool_calls_total{outcome="error",cause="service"}[5m]))
             / sum(rate(nile_tool_calls_total[5m])) > 0.05
         for: 1m
         labels: {severity: warning}
         annotations:
-          summary: More than 5% of tool calls failed over 5 minutes.
+          summary: More than 5% of tool calls failed over 5 minutes because a tool was down or broken.
           runbook: docs/runbooks/alerts.md#toolerrorratehigh
 
       - alert: EscalationSpike

@@ -239,6 +239,11 @@ def graph_node(node: str, agent: str) -> Iterator[Span]:
 class _Tool:
     span: Span
     outcome: str = "success"
+    cause: str = "none"  # on errors: "service" when the tool broke, "request" when the call was wrong
+
+
+# Errors that mean the tool itself is unhealthy. The others (not found, forbidden, invalid) answer a bad call.
+SERVICE_ERRORS = frozenset({"unavailable", "timeout", "invalid_response"})
 
 
 _tool: ContextVar[_Tool | None] = ContextVar("tool", default=None)
@@ -250,6 +255,7 @@ def report_tool_error(error_code: str) -> None:
     if active is None:
         raise RuntimeError("report_tool_error requires an active tool_call")
     active.outcome = "error"
+    active.cause = "service" if error_code in SERVICE_ERRORS else "request"
     # Codes such as CUSTOMER_NOT_FOUND are valid span attributes. They never become labels.
     code = error_code if re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", error_code) else "other"
     active.span.set_attribute("error.type", code)
@@ -267,12 +273,12 @@ def tool_call(tool: str) -> Iterator[Span]:
         try:
             yield span
         except (Exception, asyncio.CancelledError):
-            active.outcome = "error"
+            active.outcome, active.cause = "error", "service"
             raise
         finally:
             _tool.reset(token)
             labels = {"tool": _category(tool), "outcome": active.outcome}
-            _signals.tools.add(1, labels)
+            _signals.tools.add(1, {**labels, "cause": active.cause})
             _signals.latency["tool"].record(time.perf_counter() - start, labels)
 
 

@@ -5,9 +5,9 @@ tests:
   - interval: 15s
     input_series:
       # 10 calls every 15 s, 1 of them failing: 10% errors.
-      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="success"}'
+      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="success",cause="none"}'
         values: '0+9x60'
-      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="error"}'
+      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="error",cause="service"}'
         values: '0+1x60'
     alert_rule_test:
       - eval_time: 10m
@@ -15,15 +15,18 @@ tests:
         exp_alerts:
           - exp_labels: {severity: warning}
             exp_annotations:
-              summary: More than 5% of tool calls failed over 5 minutes.
+              summary: More than 5% of tool calls failed over 5 minutes because a tool was down or broken.
               runbook: docs/runbooks/alerts.md#toolerrorratehigh
 
   - interval: 15s
     input_series:
-      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="success"}'
+      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="success",cause="none"}'
         values: '0+100x60'
-      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="error"}'
+      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="error",cause="service"}'
         values: '0+1x60'
+      # Wrong calls by the agent are not an outage.
+      - series: 'nile_tool_calls_total{tool="get_merchant_profile",outcome="error",cause="request"}'
+        values: '0+20x60'
     alert_rule_test:
       - eval_time: 10m
         alertname: ToolErrorRateHigh

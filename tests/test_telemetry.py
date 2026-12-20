@@ -113,7 +113,7 @@ def test_exception_and_logs(monkeypatch: pytest.MonkeyPatch) -> None:
     smoke.scan("log", str((record.body, record.attributes)))
     assert evidence in str(record.body)
     points = metrics(reader)
-    assert points["nile_tool_calls"].attributes == {"tool": "lookup", "outcome": "error"}
+    assert points["nile_tool_calls"].attributes == {"tool": "lookup", "outcome": "error", "cause": "service"}
     assert points["nile_cases"].attributes == {"outcome": "error", "source": "live"}
 
 
@@ -272,8 +272,15 @@ def test_structured_error(monkeypatch: pytest.MonkeyPatch) -> None:
     assert span.status.status_code == StatusCode.ERROR
     assert span.attributes and span.attributes["error.type"] == "CUSTOMER_NOT_FOUND"
     points = metrics(reader)
-    for name in ("nile_tool_calls", "nile_tool_latency_seconds"):
-        assert points[name].attributes == {"tool": "lookup", "outcome": "error"}
+    assert points["nile_tool_calls"].attributes == {"tool": "lookup", "outcome": "error", "cause": "request"}
+    assert points["nile_tool_latency_seconds"].attributes == {"tool": "lookup", "outcome": "error"}
+
+
+def test_a_broken_tool_counts_as_a_service_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    _, _, reader = capture(monkeypatch)
+    with ot.tool_call("lookup"):
+        ot.report_tool_error("timeout")
+    assert metrics(reader)["nile_tool_calls"].attributes["cause"] == "service"
 
 
 @pytest.mark.parametrize("failure", [TimeoutError, asyncio.CancelledError])

@@ -34,7 +34,7 @@ Without a GPU (`MODEL_URL` unset) the agent answers from saved answers. A fault 
 ## The alerts
 
 ### ToolErrorRateHigh
-More than 5% of tool calls failed over 5 minutes, for 1 minute. The "Tool errors" panel on *Agent internals* shows which tool. To clear a stuck fault, run `docker compose exec banking python -m scripts.inject_fault banking clear`.
+More than 5% of tool calls failed over 5 minutes, for 1 minute, because a tool timed out, was unavailable or sent a bad response. Calls the agent got wrong, such as an unknown merchant ID, count as `cause="request"` and do not trigger it: in steady traffic they are about 5% of calls. The "Tool errors" panel on *Agent internals* shows which tool. To clear a stuck fault, run `docker compose exec banking python -m scripts.inject_fault banking clear`.
 
 ### EscalationSpike
 The share of cases escalated over 5 minutes is more than twice the share over the last hour, with at least 5 cases. A tool outage or a wave of unusual claims causes this. Check the escalation reasons on the *Cases* dashboard.
