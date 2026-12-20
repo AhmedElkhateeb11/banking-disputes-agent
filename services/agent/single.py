@@ -158,8 +158,8 @@ class Investigation:
 
     def seconds(self) -> float:
         """Time spent. A replayed answer comes at once, so count the model's original waiting time instead."""
-        waited = sum(reply.latency_seconds for reply in self.replies if reply.replayed)
-        return time.monotonic() - self.started + waited
+        unseen = sum(reply.latency_seconds - reply.waited for reply in self.replies)
+        return time.monotonic() - self.started + unseen
 
     async def ask(self, **options: Any) -> Reply:
         if len(self.replies) >= MAX_MODEL_CALLS:
