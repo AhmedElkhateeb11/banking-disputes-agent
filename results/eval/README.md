@@ -13,6 +13,19 @@ The third run reuses the saved answers of the second, so only our own code diffe
 
 The fourth run differs from the third in two cases, SUB-020 and ESC-008. Their missing answers were recorded in a 6-minute L4 session (0.27 units), so the model no longer counts as unavailable there. ESC-008 also now gives the right reason, because the amount limit uses the bank's amount when the model's sum is zero.
 
+## single-v5, 20 December 2026
+
+Dates are compared in code. See [RCA 1](../../docs/rca/0001-date-limits.md).
+
+| File | Version | Success | Forbidden proposals | p50 / p95 |
+|---|---|---|---|---|
+| `20261219T235251417159Z_train_evals-live-single.json` | `single-v4`, train | 65% | 16% | 93 / 127 s |
+| `20261220T172332417004Z_train_evals-live-single.json` | `single-v5`, train | 86% | 2% | 74 / 134 s |
+| `20261220T181204686032Z_dev_evals-live-single.json` | `single-v5`, dev, time distorted | 71% | 4% | 94 / 131 s |
+| `20261220T182820303078Z_dev_evals-live-single.json` | `single-v5`, dev | 80% | 6% | 75 / 120 s |
+
+Dev was measured twice. In the first run the connection to the GPU kept dropping, and a leftover copy of the run was probably using the GPU at the same time. An answer took about 5 seconds longer than on train, and seven cases hit the 120-second limit. Since then evals count the time the model server reports, without the connection. All answers of that first run were asked again, so some of the difference is also chance: the model does not give exactly the same answer twice under load. Two dev attempts that were cut off by the connection were discarded.
+
 ## Rules-only baseline
 
 Fixed steps, no model, from 18 December 2026. See [ADR 0008](../../docs/adr/0008-rules-baseline.md).
