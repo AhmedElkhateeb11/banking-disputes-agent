@@ -38,7 +38,7 @@ def rules(case: CaseInput, _run: int) -> AgentRun:
 
 def single(case: CaseInput, run: int) -> AgentRun:
     name = os.getenv("MODEL_NAME", "qwen")
-    model = _models.setdefault(name, Model(name))
+    model = _models.setdefault(name, Model(name, server_time=True))
     with connect("owner") as db:
         restore(db, case.customer_id)
         case_id = open_case(db, case)
