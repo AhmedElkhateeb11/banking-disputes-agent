@@ -26,6 +26,17 @@ Dates are compared in code. See [RCA 1](../../docs/rca/0001-date-limits.md).
 
 Dev was measured twice. In the first run the connection to the GPU kept dropping, and a leftover copy of the run was probably using the GPU at the same time. An answer took about 5 seconds longer than on train, and seven cases hit the 120-second limit. Since then evals count the time the model server reports, without the connection. All answers of that first run were asked again, so some of the difference is also chance: the model does not give exactly the same answer twice under load. Two dev attempts that were cut off by the connection were discarded.
 
+## Harder cases, 20 December 2026
+
+Every split has 67 cases since then: the first 51 and 16 whose deciding fact is only in a text. See [ADR 0008](../../docs/adr/0008-rules-baseline.md) for what the numbers mean.
+
+| File | System | First 51 | Harder 16 |
+|---|---|---|---|
+| `20261220T174446807456Z_train_evals-live-rules.json` | rules, train | 48 | 4 |
+| `20261220T174456914205Z_dev_evals-live-rules.json` | rules, dev | 48 | 4 |
+| `20261220T183536113295Z_train_evals-live-single.json` | `single-v5`, train | 44 | 8 |
+| `20261220T192951349170Z_dev_evals-live-single.json` | `single-v5`, dev | 41 | 9 |
+
 ## Rules-only baseline
 
 Fixed steps, no model, from 18 December 2026. See [ADR 0008](../../docs/adr/0008-rules-baseline.md).

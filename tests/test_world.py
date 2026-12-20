@@ -12,6 +12,7 @@ from evals.oracle import rule
 from scripts.generate_disputes import write_disputes
 from scripts.generate_world import ROOT, write_world
 from scripts.worldgen.build import Generated, build
+from scripts.worldgen.harder import HARDER
 from scripts.worldgen.scenarios import SCENARIOS
 
 
@@ -59,7 +60,7 @@ def test_cited_clauses_exist(generated: Generated) -> None:
 def test_every_type_and_decision_is_covered_in_every_split(generated: Generated) -> None:
     for split in ("train", "dev", "heldout"):
         cases = [c for c in generated.cases if c.split == split]
-        assert len(cases) == len(SCENARIOS)
+        assert len(cases) == len(SCENARIOS | HARDER)
         assert {c.expected_outcome.dispute_type for c in cases} == {"DUP", "AMT", "NRC", "SUB", "FRD", "CRN"}
         assert len({c.expected_outcome.decision for c in cases}) == 7
 

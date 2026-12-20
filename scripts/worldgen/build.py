@@ -8,6 +8,7 @@ from evals.oracle import Facts
 from evals.schema import CaseState, EvalCase, ExpectedCall, ExpectedOutcome, Turn
 from scripts.human.build import timed_scenarios
 from scripts.worldgen.base import TODAY, Builder
+from scripts.worldgen.harder import HARDER
 from scripts.worldgen.scenarios import SCENARIOS, Ctx, Draft, Split
 from services.world.models import World
 
@@ -33,6 +34,7 @@ def build(seed: int = DEFAULT_SEED) -> Generated:
     wanted = [(name, split) for name in SCENARIOS for split in SPLITS]
     # Last, so that every other case keeps its customer, its IDs and its saved model answers.
     wanted += [(name, "timed") for name in timed_scenarios()]
+    wanted += [(name, split) for name in HARDER for split in SPLITS]
     for name, split in wanted:
         # Each case has its own random stream, so adding a scenario never changes another one's amounts.
         rng = random.Random(f"{seed}:{name}:{split}")  # noqa: S311 - repeatable on purpose
@@ -41,7 +43,7 @@ def build(seed: int = DEFAULT_SEED) -> Generated:
         numbers[prefix] = numbers.get(prefix, 0) + 1
         case_id = f"{prefix}-{numbers[prefix]:03d}"
         ctx = Ctx(builder, rng, builder.person(rng), split, case_id)
-        draft = SCENARIOS[name](ctx)
+        draft = (SCENARIOS | HARDER)[name](ctx)
         cases.append(_to_case(seed, name, ctx, draft))
         facts[case_id] = draft.facts(ctx.person.customer.customer_id, TODAY)
     builder.world.transactions.sort(key=lambda t: (t.at, t.txn_id))
@@ -50,6 +52,8 @@ def build(seed: int = DEFAULT_SEED) -> Generated:
 
 def _to_case(seed: int, name: str, ctx: Ctx, draft: Draft) -> EvalCase:
     turns = [Turn(role="customer", content=ctx.message)]
+    for question, answer in ctx.later:
+        turns += [Turn(role="agent", content=question), Turn(role="customer", content=answer)]
     turns += [Turn(role="customer", attachment=f"evidence/{f}") for f in ctx.attachments]
     actions = _actions(draft)
     allowed: list[str] = []

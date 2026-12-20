@@ -1,0 +1,5 @@
+StreamMax support: Hello, how can I help?
+Customer: I want to cancel.
+StreamMax support: Done, I registered that today, 19 October 2026.
+StreamMax support: You have already paid, so your plan runs until 15 November 2026 and then ends.
+StreamMax support: If you change your mind, you can come back at the old price until 8 December 2026.

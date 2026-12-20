@@ -16,7 +16,7 @@ We fixed its limits before writing it:
 
 It was written with the policy and the train cases. Nothing was changed after the first dev run.
 
-## Measurement
+## First measurement, 18 December
 Dev set, 51 cases, one run each.
 
 | | Rules | Single agent (`single-v4`) |
@@ -34,3 +34,21 @@ The rules fail three cases: an order of which one item is missing, a receipt wit
 So these results do not show that an agent is needed. The eval set has to contain what the use case says is hard: facts that are only in the text, conversations over several messages, unclear claims and conflicting evidence. We write those cases from the policy, before running any system on them, and report both systems on every group of cases, including where the rules win.
 
 A hybrid is a real option: rules for the clear cases, the agent for the rest.
+
+## Second measurement, 20 December, with harder cases
+We added 16 situations to every split. Their deciding fact is only in a message, an email, a chat or a receipt: an email that shows two orders, a merchant that moved the delivery date, a cancellation that is really a pause, a voucher instead of a refund. The answers were worked out from the policy and checked by a second, independent program before any system ran on them. No existing case changed.
+
+Solved, one run per case:
+
+| | Rules, train | Agent `single-v5`, train | Rules, dev | Agent `single-v5`, dev |
+|---|---|---|---|---|
+| First 51 cases | 48 | 44 | 48 | 41 |
+| 16 harder cases | 4 | 8 | 4 | 9 |
+| All 67 | 52 | 52 | 52 | 50 |
+
+**Each wins where we would expect it.** Rules are fast and reliable when the facts are in fields. When somebody has to read, the agent solves about twice as many, and still only half.
+
+Both fail on both splits for proof of delivery that belongs to another order, two missing items, a voucher instead of a refund, an email with orders for the bank, and a receipt that contradicts itself. Rules win one harder case, a receipt in another currency: they ask for a better receipt, and the agent converts the amount and refunds.
+
+## What this means for the design
+The agent is justified for cases that need reading, not for all of them. Code should keep doing what it does better: dates, sums, limits and checks of the agent's decision. We have not built the hybrid, in which clear cases never reach a model.
