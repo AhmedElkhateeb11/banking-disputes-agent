@@ -29,7 +29,7 @@ from services.agent.team.state import (
 from services.tools.client import Client
 from services.tools.schema import DESCRIPTIONS, INPUTS, READS, ROLES, Failure, Role
 
-PROMPT = "team-v2"
+PROMPT = "team-v3"
 SUBMIT = "submit_findings"
 
 
@@ -112,6 +112,8 @@ class Agents:
         if signature == s.previous:
             raise Stop("loop: repeated tool and values")
         s.previous = signature
+        if name == SUBMIT:  # not a call to the bank; the step and time limits still hold
+            return
         if s.counts.get(role, 0) >= self.limits.tool_calls:
             raise Stop(f"{role} tool call limit reached")
         s.counts[role] = s.counts.get(role, 0) + 1
@@ -284,8 +286,9 @@ def disagreement(r: ToolRequest, needed: list[str], v: Proposal, card: str | Non
         ("reason_code", v.dispute_type),
         ("card_id", card),
         ("outcome", v.decision),
-        ("cited_clauses", v.cited_clauses),
+        ("cited_clauses", sorted(v.cited_clauses)),
     ):
-        if field in args and args[field] != expected:
+        given = args.get(field)
+        if field in args and (sorted(given) if isinstance(given, list) else given) != expected:
             return f"{field} differs from the approved decision"
     return None

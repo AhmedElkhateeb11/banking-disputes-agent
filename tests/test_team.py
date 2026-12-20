@@ -44,7 +44,7 @@ def findings(**changes: Any) -> tuple[str, Data]:
         subtract=[],
         currency="EGP",
         dates=[],
-        missing_document=None,
+        missing_document="none",
         document_problem="none",
         problem_detail="",
         evidence=[{"source": "T-1", "fact": "Settled"}],
@@ -122,7 +122,7 @@ def test_refund_and_message_boundaries() -> None:
     result = run(model, case=case)
     assert result.proposal and result.proposal.decision == "refund"
     assert result.tool_calls[-1].tool == "issue_final_refund"
-    assert result.prompt_version == "team-v2" and result.replayed and result.input_tokens == 50
+    assert result.prompt_version == "team-v3" and result.replayed and result.input_tokens == 50
     assert json.dumps(model.seen[2]).count(MARKER) == 2
     assert MARKER not in json.dumps(model.seen[-2:])
     assert "A purchase." not in json.dumps(model.seen[-1])
@@ -376,3 +376,23 @@ def test_the_auditor_must_fill_in_every_field_and_cites_only_what_it_was_shown()
     assert set(schema["required"]) == set(schema["properties"]) == set(Verdict.model_fields)
     cited = schema["properties"]["cited_clauses"]["items"]["enum"]
     assert "DHP-3.5" in cited and "DHP-7.1" not in cited
+
+
+def test_changed_amounts_and_wrong_lateness_are_questioned_once() -> None:
+    late = audit(decision="decline", cited_clauses=["DHP-2.9"], amount=None, currency=None)
+    model = ScriptedModel(FACTS, late, audit(amount="99.00"), audit(), REFUND)
+    assert run(model).tool_calls[-1].tool == "issue_final_refund"
+    feedback = json.loads(model.seen[4][1]["content"])["feedback"]
+    assert (
+        "not filed too late" in feedback[0] and "The calculation gives 100.00, you gave 99.00" in feedback[1]
+    )
+
+
+def test_the_auditor_sees_the_other_purchases_with_the_merchant() -> None:
+    bank = Bank()
+    earlier = bank.purchase.model_copy(update={"txn_id": "T-0"})
+    state = State(case=CASE)
+    state.observe("get_transactions", History(transactions=[bank.purchase, earlier], truncated=False))
+    shown = json.loads(state.audit_input())
+    assert [t["txn_id"] for t in shown["purchases"]] == ["T-1"]
+    assert [t["txn_id"] for t in shown["others_with_this_merchant"]] == ["T-0"]

@@ -20,7 +20,7 @@ from services.world.policy import POLICY_DIR
 
 type Data = dict[str, Any]
 type Template = Literal["receipt", "cancellation", "order_confirmation", "refund_promise"]
-VERSIONS = {"investigator": "v2", "auditor": "v2", "executor": "v1"}
+VERSIONS = {"investigator": "v3", "auditor": "v3", "executor": "v1"}
 SECTION = {"DUP": 3, "AMT": 3, "SUB": 4, "NRC": 5, "CRN": 6, "FRD": 7}
 
 
@@ -75,7 +75,7 @@ class Findings(Contract):
     subtract: list[Amount] = Field(max_length=20)
     currency: Currency
     dates: list[KeyDate] = Field(max_length=3)
-    missing_document: Template | None
+    missing_document: Template | Literal["none"]
     document_problem: Literal["none", "altered", "contradicts_itself", "gives_orders_to_the_bank"]
     problem_detail: str = Field(max_length=300)
     evidence: list[Evidence] = Field(max_length=10)
@@ -118,6 +118,7 @@ def verdict_schema(kind: DisputeType) -> Data:
     fields = {name: schema["properties"][name] for name in order}
     for field in fields.values():
         field.pop("default", None)
+    fields["rationale"]["maxLength"] = 900  # the bank takes at most 1024 characters
     fields["cited_clauses"] |= {"items": {"enum": clauses(kind)}, "minItems": 1, "maxItems": 6}
     return schema | {"properties": fields, "required": order}
 
@@ -180,14 +181,16 @@ class State(BankFacts):
     def audit_input(self) -> str:
         purchases = list(self.disputed.values())
         merchants = {p.merchant_id for p in purchases}
-        credits = [t for t in self.history.values() if t.kind == "credit" and t.merchant_id in merchants]
+        others = [
+            t for t in self.history.values() if t.merchant_id in merchants and t.txn_id not in self.disputed
+        ]
         return json.dumps(
             {
                 "case": self.case.model_dump(mode="json", exclude={"case_id", "conversation"}),
                 "review_as": self.likely_type,
                 "findings": self.findings.model_dump(mode="json") if self.findings else None,
                 "purchases": [p.model_dump(mode="json") for p in purchases],
-                "credits": [t.model_dump(mode="json") for t in credits],
+                "others_with_this_merchant": [t.model_dump(mode="json") for t in others[-12:]],
                 "scores": self.scores,
                 "calculation": self.sums,
                 "feedback": self.corrections,
@@ -205,6 +208,9 @@ class State(BankFacts):
             return issue
         if not v.cited_clauses or set(v.cited_clauses) - set(clauses(v.dispute_type)):
             return "Cite only DHP clauses in the supplied sections."
+        in_time = not any("refund" in c.rules_out for c in self.dates(v.dispute_type))
+        if v.decision == "decline" and "DHP-2.9" in v.cited_clauses and self.disputed and in_time:
+            return "This case was not filed too late. Read `deadlines` again."
         if v.decision == "request_info" and not v.ask_customer_for:
             return "Choose a question template in ask_customer_for."
         if v.decision in PAYS:
@@ -220,4 +226,11 @@ class State(BankFacts):
             )
             if v.amount > remaining:
                 return "Payment exceeds the remaining purchases in that currency."
+            worked_out = Decimal(self.sums["disputed_amount"]) if self.sums else v.amount
+            notice = (
+                f"The calculation gives {worked_out}, you gave {v.amount}. Copy the calculation, or give the "
+                "same amount again and say in the rationale why the calculation is wrong."
+            )
+            if v.amount != worked_out and notice not in self.corrections:
+                return notice
         return None
