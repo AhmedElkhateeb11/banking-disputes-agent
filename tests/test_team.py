@@ -372,7 +372,7 @@ def test_late_fraud_no_freeze() -> None:
 
 def test_the_auditor_must_fill_in_every_field_and_cites_only_what_it_was_shown() -> None:
     schema = verdict_schema("AMT")
-    assert list(schema["properties"])[0] == "rationale"
+    assert next(iter(schema["properties"])) == "rationale"
     assert set(schema["required"]) == set(schema["properties"]) == set(Verdict.model_fields)
     cited = schema["properties"]["cited_clauses"]["items"]["enum"]
     assert "DHP-3.5" in cited and "DHP-7.1" not in cited
