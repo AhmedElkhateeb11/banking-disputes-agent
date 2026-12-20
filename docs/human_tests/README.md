@@ -45,9 +45,10 @@ It starts the bank and the workbench, puts back the five cases as new, and check
 
 1. Read this aloud: "We test the tool, not you. Please say what you are thinking. I will stay quiet, and you can stop at any time."
 2. Show them where the case list is and nothing else.
-3. They open page 2 next to the workbench, and do the five tasks.
+3. They open page 2 next to the workbench and press Start **before** the first case. The page names the customer of each task. After closing a case they answer its questions, and only then open the next one.
 4. Stay quiet. After about two minutes of being stuck, give one hint and mark "needed help".
 5. They fill in the questionnaire alone. Then ask: "What would you change first?" and write down the answer in their words.
+6. Save what they did from the bank's audit log, with their code: `uv run python -m scripts.human.log P4`. Decisions and times are taken from this log, not from the form.
 
 | Task | What it tests | Prepare |
 |---|---|---|
@@ -67,7 +68,7 @@ Put the JSON files in `results/human/` and run:
 uv run python -m scripts.human.score
 ```
 
-It writes `results/human/summary.json`: accuracy and minutes by person and dispute type, kappa for the two raters, and the questionnaire score (SUS, 0 to 100). Unfinished files are listed and not counted. A person checks the workbench results in words against the answer key.
+It writes `results/human/summary.json`: accuracy and minutes by person and dispute type, kappa for the two raters, and the questionnaire score (SUS, 0 to 100). Unfinished files are listed and not counted. For the workbench it compares the actions in the audit log with the right ones.
 
 `uv run python -m scripts.human.build` rebuilds the pages. Do not change what a page shows after its first answers are in: a test fails if a page changes by accident. Pages 1 to 3 were rebuilt once when page 4 was added. Only code they do not use changed.
 

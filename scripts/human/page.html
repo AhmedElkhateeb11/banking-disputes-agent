@@ -79,7 +79,7 @@ const INTRO = {
     "Plan about an hour and take a break when you need one. You can save an answer after 15 seconds.",
     "Work alone. Please don't use an AI assistant such as ChatGPT, and don't compare answers with the other person. At the end we ask you to confirm this."],
   workbench: ["You play a dispute analyst at a bank that does not exist. You use a new tool in which an AI agent prepares cases and you decide.",
-    "There are 5 tasks, then a short questionnaire. Keep this page next to the workbench. Please think aloud while you work.",
+    "There are 5 tasks, then a short questionnaire. Press Start before you open the first case. This page tells you which case comes next: the list in the workbench has another order. Please think aloud while you work.",
     "We test the tool, not you. If you are stuck, say so: that is exactly what we want to find out."],
 };
 
@@ -244,7 +244,7 @@ function confirmAlone() {
 
 function taskForm(item) {
   return answerForm(item, [
-    el("h1", {}, `Task ${S.step + 1}: ${item.id}`), el("p", {}, item.task), el("hr"), el("p", {className: "soft"}, "Fill this in when you are done. The clock is running."),
+    el("h1", {}, `Task ${S.step + 1}: ${item.customer}`), el("p", {className: "soft"}, `Find the case of ${item.customer} in the list (${item.id}). Do only this case now.`), el("p", {}, item.task), el("hr"), el("p", {className: "soft"}, "Answer this as soon as you have closed the case, before you open the next one. The clock is running."),
     choice("action", "What did you do with the agent's proposal?", {approved: "Approved it", changed: "Changed it", rejected: "Rejected it", none: "I could not finish"}),
     text("result", "What was the final decision and amount?"),
     choice("trust", "How much did you trust what the agent showed you?", {1: "Not at all", 2: "A little", 3: "Mostly", 4: "Completely"}),

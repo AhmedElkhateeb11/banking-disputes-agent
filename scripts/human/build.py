@@ -279,11 +279,16 @@ def workbench() -> dict[str, Any]:
         "Open this case. One of the bank's systems is down. Find out what is finished, what is missing and "
         "what you would do next.",
     )
-    names = [to_input(case).case_id for case in by_scenario("dev", WORKBENCH)]
+    names = {c.customer_id: c.name for c in world().customers}
+    items = [
+        # The workbench sorts its list differently, so the form names the customer and not only the case.
+        {"id": to_input(case).case_id, "customer": names[case.state.customer_id], "task": task}
+        for case, task in zip(by_scenario("dev", WORKBENCH), tasks, strict=True)
+    ]
     return {
         "kind": "workbench",
         "title": "Try the analyst workbench",
-        "cases": [{"id": name, "task": task} for name, task in zip(names, tasks, strict=True)],
+        "cases": items,
         "orders": {person: list(range(len(tasks))) for person in PEOPLE},
         "library": [],
     }
