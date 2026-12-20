@@ -15,12 +15,14 @@ groups:
           runbook: docs/runbooks/alerts.md#toolerrorratehigh
 
       - alert: EscalationSpike
-        # Share of cases escalated in the last 5 minutes, against the last hour. At least 5 cases, so
-        # one escalation in a quiet minute does not page anyone.
+        # Share of cases escalated in the last 5 minutes, against the hour before them, so the spike
+        # itself does not raise its own baseline. At least 5 cases, so one escalation in a quiet minute
+        # does not page anyone.
         expr: |
           (
             sum(rate(nile_escalations_total[5m])) / sum(rate(nile_cases_total[5m]))
-              > 2 * sum(rate(nile_escalations_total[1h])) / sum(rate(nile_cases_total[1h]))
+              > 2 * sum(rate(nile_escalations_total[1h] offset 5m))
+                  / sum(rate(nile_cases_total[1h] offset 5m))
           )
           and sum(increase(nile_cases_total[5m])) >= 5
         for: 1m
