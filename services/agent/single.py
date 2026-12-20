@@ -3,14 +3,16 @@
 import json
 import time
 from contextlib import suppress
+from datetime import date
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
-from typing import Any, get_args
+from typing import Any, cast, get_args
 
 from pydantic import BaseModel, ValidationError
 
-from services.agent.checks import PAYS, WorkOut, mismatch, missing_lookups, not_theirs, work_out
+from services.agent import deadlines
+from services.agent.checks import NEEDS, PAYS, WorkOut, mismatch, missing_lookups, not_theirs, work_out
 from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
 from services.agent.escalation import Trigger, context_package, doubt, in_egp, limits, over_limit, trigger
 from services.agent.model import Model, ModelError, Reply, ToolRequest
@@ -22,6 +24,7 @@ from services.tools.schema import (
     READS,
     ROLES,
     WRITES,
+    Business,
     Code,
     Disputes,
     Entry,
@@ -32,7 +35,7 @@ from services.tools.schema import (
 )
 from services.world.models import DisputeType, FraudScore, PastDispute
 
-VERSION = "v4"
+VERSION = "v5"
 PROMPT = f"single-{VERSION}"
 MAX_TOOL_CALLS = 12
 MAX_MODEL_CALLS = 14
@@ -149,6 +152,9 @@ class Investigation:
         self.sums: dict[str, Any] | None = None
         self.currency = "EGP"
         self.disputed: dict[str, Entry] = {}  # the disputed purchases, as the bank has them
+        self.history: dict[str, Entry] = {}
+        self.merchants: dict[str, Business] = {}
+        self.stated: dict[deadlines.Event, date] = {}
 
     def seconds(self) -> float:
         """Time spent. A replayed answer comes at once, so count the model's original waiting time instead."""
@@ -190,6 +196,8 @@ class Investigation:
         judged = WRITES.keys() - {"escalate_to_analyst", "freeze_card"}
         if request.name in judged and (why := self.rule(request.arguments)):
             raise Stop(why, attempted=ToolCall(tool=request.name, params=request.arguments))
+        if problem := self.against_dates(request.name, request.arguments):
+            return refusal(problem)
         signature = request.name + json.dumps(request.arguments, sort_keys=True)
         if signature == self.previous:
             raise Stop("loop: the same tool was called twice in a row with the same values")
@@ -199,8 +207,12 @@ class Investigation:
         record, result = await self.client.call(request.name, request.arguments)
         self.calls.append(record)
         for entry in result.transactions if isinstance(result, History) else [result]:
-            if isinstance(entry, Entry) and entry.txn_id in self.case.disputed_txn_ids:
-                self.disputed[entry.txn_id] = entry
+            if isinstance(entry, Entry):
+                self.history[entry.txn_id] = entry
+                if entry.txn_id in self.case.disputed_txn_ids:
+                    self.disputed[entry.txn_id] = entry
+        if isinstance(result, Business):
+            self.merchants[result.merchant_id] = result
         if isinstance(result, Disputes):
             self.past = result.disputes
         elif isinstance(result, FraudScore) and result.txn_id in self.case.disputed_txn_ids:
@@ -231,6 +243,25 @@ class Investigation:
                 amount = max(amount, in_egp(paid, currency))
         return trigger(amount, self.past, self.scores, self.case.filed_on)
 
+    def dates(self, kind: DisputeType) -> list[deadlines.Check]:
+        purchases = list(self.disputed.values())
+        merchant = self.merchants.get(purchases[0].merchant_id) if purchases else None
+        known = deadlines.Known(self.case.filed_on, purchases, list(self.history.values()), merchant)
+        return deadlines.check(kind, known, self.stated)
+
+    def against_dates(self, tool: str, params: dict[str, Any]) -> str | None:
+        """Why the dates do not allow this action. The model cannot overrule them."""
+        decision = next((d for d, name in NEEDS.items() if name == tool), None)
+        if tool == "close_case":
+            decision = params.get("outcome")
+        named = params.get("reason_code")
+        kind = cast(DisputeType, named) if named in get_args(DisputeType) else self.likely_type
+        return self.ruled_out(decision, kind)
+
+    def ruled_out(self, decision: str | None, kind: DisputeType) -> str | None:
+        wrong = [c.text for c in self.dates(kind) if decision in c.rules_out]
+        return f"The dates do not allow '{decision}' for {kind}. {' '.join(wrong)}" if wrong else None
+
     def too_high(self, payment: dict[str, Any]) -> bool:
         """Check the payment as well as the sums: the model may have left the amount out of the sums."""
         with suppress(ArithmeticError):
@@ -244,11 +275,19 @@ class Investigation:
             return refusal(f"Look these up first: {', '.join(missing)}")
         try:
             sums = WorkOut.model_validate(request.arguments)
-            answer = work_out(sums, self.case.filed_on)
+            self.stated = sums.stated()
         except ValidationError as error:
             return problems(error)
         except ValueError:
             return refusal("Dates must exist")
+        checks = self.dates(sums.dispute_type)
+        if any(c.needs_merchant for c in checks):
+            merchant = next(iter(self.disputed.values())).merchant_id
+            if any(c.tool == "get_merchant_profile" and c.error_code in DOWN for c in self.calls):
+                raise Stop("get_merchant_profile did not answer, and an advisory could extend the deadline")
+            return refusal(f"Look these up first: get_merchant_profile({merchant})")
+        self.likely_type = sums.dispute_type
+        answer = work_out(sums, checks)
         self.sums, self.currency, self.facts = answer, sums.currency, sums.facts
         return json.dumps(answer)
 
@@ -266,6 +305,8 @@ class Investigation:
             return proposal.model_copy(update={"decision": "escalate"}), "{}"
         if why := self.rule(request.arguments or {}) or doubt(proposal):
             raise Stop(why, proposal)
+        if problem := self.ruled_out(proposal.decision, proposal.dispute_type):
+            return None, refusal(problem)
         return proposal, "{}"
 
     async def investigate(self) -> Proposal:

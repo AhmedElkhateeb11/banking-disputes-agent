@@ -1,34 +1,28 @@
 """The calculator and the rule that a decision must match the actions taken."""
 
-from datetime import date
 from decimal import Decimal
 
 import pytest
 
 from services.agent.checks import WorkOut, mismatch, work_out
 from services.agent.contract import Proposal, ToolCall
-
-FILED = date(2026, 12, 10)
+from services.agent.deadlines import Check
 
 
 def sums(**changes: object) -> WorkOut:
     base = {"facts": "x", "add": ["1563.31"], "subtract": ["963.61"], "currency": "EGP", "dates": []}
+    base["dispute_type"] = "AMT"
     return WorkOut.model_validate(base | changes)
 
 
 def test_the_calculator() -> None:
-    dates = [{"what": "delivery", "day": "2026-12-11"}, {"what": "charge", "day": "2026-11-30"}]
-    answer = work_out(sums(dates=dates), FILED)
-    assert answer["disputed_amount"] == "599.70"
-    assert [d["result"] for d in answer["dates"]] == [
-        "1 days AFTER filing, not reached yet",
-        "10 days before filing",
-    ]
+    answer = work_out(sums(), [Check("In time.")])
+    assert answer["disputed_amount"] == "599.70" and answer["deadlines"] == ["In time."]
 
 
 @pytest.mark.parametrize(("amount", "over"), [("200.00", False), ("200.01", True)])
 def test_the_limit_is_inclusive_and_in_egp(amount: str, over: bool) -> None:
-    answer = work_out(sums(add=[amount], subtract=[], currency="USD"), FILED)
+    answer = work_out(sums(add=[amount], subtract=[], currency="USD"), [])
     assert answer["over_escalation_limit"] is over
 
 

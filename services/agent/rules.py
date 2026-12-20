@@ -11,9 +11,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
+from services.agent.deadlines import day, same_purchase, window
 from services.agent.escalation import Trigger, context_package, in_egp, trigger
 from services.common.telemetry import case_request
 from services.tools.client import Client
@@ -23,7 +23,6 @@ from services.world.policy import days, policy_values
 
 VERSION = "rules-v1"
 ZERO = Decimal(0)
-CAIRO = ZoneInfo("Africa/Cairo")
 WORDS: list[tuple[DisputeType, tuple[str, ...]]] = [  # the first match wins
     ("FRD", ("did not make", "didn't make", "not me", "recogni", "unauthori", "stolen")),
     ("SUB", ("cancel", "subscription")),
@@ -62,10 +61,7 @@ class Facts:
         return max(found, key=lambda r: r.on) if found else None
 
     def in_time(self, kind: DisputeType, start: date) -> bool:
-        limit = days(f"window_days_{kind.lower()}")
-        if self.merchant and any(a.active and a.kind == "fraud" for a in self.merchant.advisories):
-            limit += days("advisory_extension_days")
-        return (self.case.filed_on - start).days <= limit
+        return (self.case.filed_on - start).days <= window(kind, self.merchant)
 
     def merchant_is_silent(self) -> bool:
         asked = self.record("proof_request")
@@ -75,10 +71,6 @@ class Facts:
 def dispute_type(case: CaseInput) -> DisputeType | None:
     said = " ".join(m.content for m in case.conversation if m.role == "customer").lower()
     return next((kind for kind, words in WORDS if any(w in said for w in words)), None)
-
-
-def day(entry: Entry) -> date:
-    return entry.at.astimezone(CAIRO).date()
 
 
 def last_date(document: Evidence) -> date | None:
@@ -103,17 +95,9 @@ def late(clause: str) -> Ruling:
 
 
 def duplicate(f: Facts) -> Ruling:
-    def twin(a: Entry, b: Entry) -> bool:
-        return (a.card_id, a.merchant_id, a.amount, a.currency) == (
-            b.card_id,
-            b.merchant_id,
-            b.amount,
-            b.currency,
-        )
-
     if not f.in_time("DUP", max(map(day, f.disputed))):
         return late("DHP-2.3")
-    charges = [t for t in f.history if t.kind == "purchase" and twin(t, f.first)]
+    charges = [t for t in f.history if t.kind == "purchase" and same_purchase(t, f.first)]
     gap = timedelta(hours=days("dup_max_gap_hours"))
     extra = []
     for charge in f.disputed:
