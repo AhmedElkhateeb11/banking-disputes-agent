@@ -144,7 +144,7 @@ def workbench_session(started: str) -> dict[str, Any]:
         }
         for c, t, w, y, a in steps
     ]
-    return {"started_at": f"2026-12-20T{started}:00.000Z", "log": log}
+    return {"person": "P3", "started_at": f"2026-12-20T{started}:00.000Z", "log": log}
 
 
 def test_workbench_results_come_from_the_audit_log() -> None:
@@ -172,7 +172,7 @@ def test_time_saved_compares_a_person_with_themselves() -> None:
     fast = [answer | {"seconds": 30} for answer in perfect("timed", names)]
     report = summarise([by_hand, {"kind": "timed", "person": "P5", "answers": fast}])["timed"]["P5"]
     assert report["minutes"] == {"by_hand": 10, "workbench": 2.5} and report["time_saved"] == 0.75
-    assert report["solved"] == {"by_hand": 1, "workbench": 1}
+    assert report["solved"] == report["solved_comparable"] == {"by_hand": 1, "workbench": 1}
 
 
 def test_sus_runs_from_0_to_100() -> None:
@@ -208,3 +208,10 @@ def test_raters_can_look_up_every_id_the_agent_mentions() -> None:
         shown = json.dumps({k: v for k, v in item.items() if k not in {"explanation", "cited"}})
         for found in re.findall(r"\b(?:[A-Z]|REF|DEV)-[A-Z0-9]+(?:-[A-Z])?\b", item["explanation"]):
             assert found in shown or found not in everything, (item["id"], found)
+
+
+def test_form_times_count_for_people_who_timed_each_case_with_the_form() -> None:
+    session = workbench_session("10:00")
+    answers = [{"id": case_id, "seconds": 90} for case_id in from_log(session)]
+    timed = from_log(session | {"person": "P2", "answers": answers})
+    assert {case["minutes"] for case in timed.values()} == {1.5}

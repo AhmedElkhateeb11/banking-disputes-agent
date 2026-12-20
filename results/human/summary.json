@@ -107,13 +107,21 @@
     }
   },
   "workbench": {
-    "people": 1,
-    "sus_mean": 82.5,
+    "people": 2,
+    "sus_mean": 85.0,
     "sus": {
+      "P2": 87.5,
       "P3": 82.5
     },
-    "solved": 0.6,
+    "solved": 0.8,
     "minutes": {
+      "P2": {
+        "CASE-02dadfc29a": 1.5,
+        "CASE-519178a099": 2.23,
+        "CASE-8d0688162c": 1.65,
+        "CASE-098fb898e1": 2.43,
+        "CASE-7eaf98981a": 5.88
+      },
       "P3": {
         "CASE-02dadfc29a": 16.68,
         "CASE-519178a099": 7.15,
@@ -129,10 +137,14 @@
         "right_amount": 1.0,
         "without_help": 1.0,
         "trust": [
+          3,
           3
         ],
-        "median_minutes": 16.68,
+        "median_minutes": 9.09,
         "did": {
+          "P2": {
+            "issue_final_refund": "282.93"
+          },
           "P3": {
             "issue_final_refund": "282.93"
           }
@@ -140,14 +152,18 @@
       },
       "2_crn_part_credited": {
         "finished": 1.0,
-        "solved": 0.0,
+        "solved": 0.5,
         "right_amount": 1.0,
         "without_help": 1.0,
         "trust": [
+          2,
           2
         ],
-        "median_minutes": 7.15,
+        "median_minutes": 4.69,
         "did": {
+          "P2": {
+            "issue_final_refund": "908.90"
+          },
           "P3": {
             "file_chargeback": "908.90"
           }
@@ -157,12 +173,17 @@
         "finished": 1.0,
         "solved": 1.0,
         "right_amount": 1.0,
-        "without_help": 0.0,
+        "without_help": 0.5,
         "trust": [
+          4,
           3
         ],
-        "median_minutes": null,
+        "median_minutes": 1.65,
         "did": {
+          "P2": {
+            "freeze_card": null,
+            "file_chargeback": "60.12"
+          },
           "P3": {
             "freeze_card": null,
             "file_chargeback": "60.12"
@@ -171,14 +192,18 @@
       },
       "4_high_value": {
         "finished": 1.0,
-        "solved": 0.0,
+        "solved": 0.5,
         "right_amount": 1.0,
         "without_help": 1.0,
         "trust": [
+          3,
           4
         ],
-        "median_minutes": 9.98,
+        "median_minutes": 6.21,
         "did": {
+          "P2": {
+            "issue_final_refund": "285.92"
+          },
           "P3": {
             "file_chargeback": "285.92"
           }
@@ -188,12 +213,16 @@
         "finished": 1.0,
         "solved": 1.0,
         "right_amount": 1.0,
-        "without_help": 0.0,
+        "without_help": 0.5,
         "trust": [
+          2,
           1
         ],
-        "median_minutes": 16.92,
+        "median_minutes": 11.4,
         "did": {
+          "P2": {
+            "file_chargeback": "1594.24"
+          },
           "P3": {
             "file_chargeback": "1594.24"
           }
@@ -204,13 +233,145 @@
   "ratings": {
     "error": "Needs exactly two complete raters, found 1"
   },
+  "timed": {
+    "P5": {
+      "minutes": {
+        "by_hand": 12.0,
+        "workbench": 8.05
+      },
+      "time_saved": 0.3292,
+      "solved": {
+        "by_hand": 0.6,
+        "workbench": 0.4
+      },
+      "solved_comparable": {
+        "by_hand": 1.0,
+        "workbench": 1.0
+      },
+      "comparable_cases": 2,
+      "cases": [
+        {
+          "scenario": "frd_high_score",
+          "comparable": false,
+          "workbench": {
+            "type": "FRD",
+            "success": false,
+            "decision": false,
+            "amount": null,
+            "clause": true,
+            "fraud_missed": false,
+            "minutes": 2.566666666666667
+          },
+          "by_hand": {
+            "type": "FRD",
+            "success": true,
+            "decision": true,
+            "amount": null,
+            "clause": true,
+            "fraud_missed": false,
+            "minutes": 1.85
+          }
+        },
+        {
+          "scenario": "sub_dates_conflict",
+          "comparable": false,
+          "workbench": {
+            "type": "SUB",
+            "success": false,
+            "decision": false,
+            "amount": null,
+            "clause": false,
+            "fraud_missed": null,
+            "minutes": 2.35
+          },
+          "by_hand": {
+            "type": "SUB",
+            "success": false,
+            "decision": false,
+            "amount": null,
+            "clause": false,
+            "fraud_missed": null,
+            "minutes": 2.25
+          }
+        },
+        {
+          "scenario": "nrc_ask_merchant",
+          "comparable": true,
+          "workbench": {
+            "type": "NRC",
+            "success": true,
+            "decision": true,
+            "amount": null,
+            "clause": true,
+            "fraud_missed": null,
+            "minutes": 1.8666666666666667
+          },
+          "by_hand": {
+            "type": "NRC",
+            "success": true,
+            "decision": true,
+            "amount": null,
+            "clause": true,
+            "fraud_missed": null,
+            "minutes": 1.7333333333333334
+          }
+        },
+        {
+          "scenario": "crn_still_waiting",
+          "comparable": false,
+          "workbench": {
+            "type": "CRN",
+            "success": false,
+            "decision": false,
+            "amount": null,
+            "clause": true,
+            "fraud_missed": null,
+            "minutes": 0.8333333333333334
+          },
+          "by_hand": {
+            "type": "CRN",
+            "success": false,
+            "decision": false,
+            "amount": null,
+            "clause": false,
+            "fraud_missed": null,
+            "minutes": 2.8333333333333335
+          }
+        },
+        {
+          "scenario": "dup_two_real_orders",
+          "comparable": true,
+          "workbench": {
+            "type": "DUP",
+            "success": true,
+            "decision": true,
+            "amount": null,
+            "clause": true,
+            "fraud_missed": null,
+            "minutes": 0.43333333333333335
+          },
+          "by_hand": {
+            "type": "DUP",
+            "success": true,
+            "decision": true,
+            "amount": null,
+            "clause": true,
+            "fraud_missed": null,
+            "minutes": 3.3333333333333335
+          }
+        }
+      ]
+    }
+  },
   "files": [
     "manual_P1.json",
     "manual_P2.json",
     "manual_P5.json",
     "ratings_P5.json",
+    "timed_P5.json",
+    "workbench_P2.json",
     "workbench_P3.json"
   ],
-  "git_sha": "9b009b7549229f1649da08550b1d6868a4bc0398",
-  "created_at": "2026-12-20T02:27:57+00:00"
+  "git_sha": "b4d9353b2026c945c583ff7103b7fbb788e33c1b",
+  "created_at": "2026-12-20T19:52:05+00:00"
 }

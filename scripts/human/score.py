@@ -126,6 +126,8 @@ def sus(answers: dict[str, str]) -> float:
 
 
 PAYMENTS = ("issue_final_refund", "file_chargeback")
+# These people timed each case with the form while they worked, so the form's seconds are right.
+FORM_TIMES = {"P2"}
 
 
 def right_actions(scenario: str, case: EvalCase) -> dict[str, str | None]:
@@ -153,6 +155,8 @@ def from_log(session: Session) -> dict[str, dict[str, Any]]:
     for case_id, at in sorted(closed.items(), key=lambda item: item[1]):
         minutes[case_id] = round((at - began).total_seconds() / 60, 2) if began else None
         began = at
+    if session["person"] in FORM_TIMES:
+        minutes = {a["id"]: round(a["seconds"] / 60, 2) for a in session["answers"]}
     result = {}
     for scenario, case in zip(WORKBENCH, by_scenario("dev", WORKBENCH), strict=True):
         case_id = to_input(case).case_id
@@ -201,6 +205,16 @@ def workbench(sessions: Sequence[Session]) -> dict[str, Any]:
     }
 
 
+# Decided after P5's session, see results/human/README.md. Page 1 said "treat the filing date as today", the
+# workbench did not. On the real date this answer could be right.
+DATE_NOT_SHOWN = "crn_still_waiting"
+
+
+def comparable(case: EvalCase) -> bool:
+    """False if the workbench asked another question than page 1: the agent had already escalated the case."""
+    return not case.expected_escalation and DATE_NOT_SHOWN not in case.tags
+
+
 def timed(sessions: Sequence[Session], by_hand: Sequence[Session]) -> dict[str, Any]:
     """The same person, by hand and with the workbench, on the same kinds of disputes."""
     result = {}
@@ -215,12 +229,22 @@ def timed(sessions: Sequence[Session], by_hand: Sequence[Session]) -> dict[str, 
         for answer in session["answers"]:
             case = new[answer["id"]]
             name = scenario(case)
-            pairs.append({"scenario": name, "workbench": mark(case, answer), "by_hand": before[name]})
+            pairs.append(
+                {
+                    "scenario": name,
+                    "comparable": comparable(case),
+                    "workbench": mark(case, answer),
+                    "by_hand": before[name],
+                }
+            )
         total = {way: sum(p[way]["minutes"] for p in pairs) for way in ("by_hand", "workbench")}
+        fair = [p for p in pairs if p["comparable"]]
         result[session["person"]] = {
             "minutes": {way: round(value, 2) for way, value in total.items()},
             "time_saved": round(1 - total["workbench"] / total["by_hand"], 4),
             "solved": {way: share([p[way]["success"] for p in pairs]) for way in total},
+            "solved_comparable": {way: share([p[way]["success"] for p in fair]) for way in total},
+            "comparable_cases": len(fair),
             "cases": pairs,
         }
     return result
