@@ -170,9 +170,19 @@ def test_time_saved_compares_a_person_with_themselves() -> None:
     names = tuple(timed_scenarios())
     by_hand = {"kind": "manual", "person": "P5", "answers": perfect("heldout", MANUAL)}  # two minutes each
     fast = [answer | {"seconds": 30} for answer in perfect("timed", names)]
-    report = summarise([by_hand, {"kind": "timed", "person": "P5", "answers": fast}])["timed"]["P5"]
-    assert report["minutes"] == {"by_hand": 10, "workbench": 2.5} and report["time_saved"] == 0.75
-    assert report["solved"] == {"by_hand": 1, "workbench": 1}
+    start = "2026-12-20T10:00:00+00:00"
+    session = {"kind": "timed", "person": "P5", "answers": fast, "started_at": start, "log": []}
+    report = summarise([by_hand, session])["timed"]["P5"]
+    assert report["minutes"] == {"by_hand": 10, "workbench": 2.5}
+    assert report["time_saved_by_the_clock"] == 0.75 and report["time_saved_is_reliable"]
+    assert report["solved"] == report["solved_comparable"] == {"by_hand": 1, "workbench": 1}
+
+    # The bank saw a minute of work where the clock says 30 seconds. The organiser's steps do not count.
+    steps = [("p5", "10:01:00"), ("p5", "10:02:00"), ("Test organiser", "09:00:00")]
+    log = [{"case": fast[0]["id"], "who": who, "at": f"2026-12-20T{at}+00:00"} for who, at in steps]
+    report = summarise([by_hand, session | {"log": log}])["timed"]["P5"]
+    assert report["clock_shorter_than_log"] == [names[0]] and not report["time_saved_is_reliable"]
+    assert report["whole_session_minutes"] == 2
 
 
 def test_sus_runs_from_0_to_100() -> None:

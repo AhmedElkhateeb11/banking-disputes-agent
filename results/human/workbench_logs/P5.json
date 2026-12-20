@@ -1,0 +1,452 @@
+[
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:44:14.096041+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:44:14.476579+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-936650072f",
+    "at": "2026-12-20T15:44:14.746292+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-20ff4a640b",
+    "at": "2026-12-20T15:44:14.930186+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-3251b7e9c2",
+    "at": "2026-12-20T15:44:15.107586+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:51:12.073811+00:00",
+    "who": "p5",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "ccd8c983-a877-4e5d-b560-c3ef4397ed9f"
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:51:12.111195+00:00",
+    "who": "analyst",
+    "what": "freeze_card",
+    "why": "ok",
+    "params": {
+      "reason": "FRD dispute T-882787 with fraud score 0.94 and signals new_device, new_country. Freeze required per DHP-7.1.",
+      "card_id": "K-70157",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:52:21.813393+00:00",
+    "who": "p5",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "file_chargeback",
+      "amount": "81.09",
+      "reason_code": "FRD"
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:52:21.837816+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "pending_approval",
+    "params": {
+      "amount": "81.09",
+      "reason_code": "FRD"
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:52:21.849864+00:00",
+    "who": "p5",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "ea8e6c9e-3d84-49ca-9079-5e6e875bdd0d"
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:52:21.872202+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "81.09",
+      "reason_code": "FRD",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:54:02.656548+00:00",
+    "who": "p5",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "evidence supports fraud claims Outcome when evidence supports fraud. If the review supports the customer's claim, propose a chargeback for the full transaction amount together with the card freeze.",
+      "cited_clauses": [
+        "DHP-2.7",
+        "DHP-7.1",
+        "DHP-7.2",
+        "DHP-11.5",
+        "DHP-7.3"
+      ]
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:54:02.680964+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "evidence supports fraud claims Outcome when evidence supports fraud. If the review supports the customer's claim, propose a chargeback for the full transaction amount together with the card freeze.",
+      "cited_clauses": [
+        "DHP-2.7",
+        "DHP-7.1",
+        "DHP-7.2",
+        "DHP-11.5",
+        "DHP-7.3"
+      ]
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:54:02.694575+00:00",
+    "who": "p5",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "b0d4e003-32be-403e-b5d5-5d2a04998eb9"
+    }
+  },
+  {
+    "case": "CASE-e47ef1b2df",
+    "at": "2026-12-20T15:54:02.716637+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "evidence supports fraud claims Outcome when evidence supports fraud. If the review supports the customer's claim, propose a chargeback for the full transaction amount together with the card freeze.",
+      "cited_clauses": [
+        "DHP-2.7",
+        "DHP-7.1",
+        "DHP-7.2",
+        "DHP-11.5",
+        "DHP-7.3"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:58:38.183794+00:00",
+    "who": "p5",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "issue_final_refund",
+      "amount": "149.00",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:58:38.211105+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "pending_approval",
+    "params": {
+      "amount": "149.00",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:58:38.224749+00:00",
+    "who": "p5",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "e1ba51bb-c314-4610-8d5d-f973ee0ea251"
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:58:38.249965+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "149.00",
+      "currency": "EGP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:59:24.747494+00:00",
+    "who": "p5",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "If the confirmation states that the subscription ends on a later date, use that end date instead of the date of the request.",
+      "cited_clauses": [
+        "DHP-4.3",
+        "DHP-4.5"
+      ]
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:59:24.772574+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "If the confirmation states that the subscription ends on a later date, use that end date instead of the date of the request.",
+      "cited_clauses": [
+        "DHP-4.3",
+        "DHP-4.5"
+      ]
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:59:24.785618+00:00",
+    "who": "p5",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "864498e9-795d-43fc-bcf7-104c5baea31e"
+    }
+  },
+  {
+    "case": "CASE-1af0d8244d",
+    "at": "2026-12-20T15:59:24.807622+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "If the confirmation states that the subscription ends on a later date, use that end date instead of the date of the request.",
+      "cited_clauses": [
+        "DHP-4.3",
+        "DHP-4.5"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-936650072f",
+    "at": "2026-12-20T16:04:50.982968+00:00",
+    "who": "p5",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "issue_provisional_credit",
+      "amount": "1496.58",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-936650072f",
+    "at": "2026-12-20T16:04:51.021562+00:00",
+    "who": "analyst",
+    "what": "issue_provisional_credit",
+    "why": "ok",
+    "params": {
+      "amount": "1496.58",
+      "currency": "EGP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-936650072f",
+    "at": "2026-12-20T16:05:14.130806+00:00",
+    "who": "p5",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "issue_provisional_credit",
+      "amount": "1496.58",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-936650072f",
+    "at": "2026-12-20T16:05:14.159674+00:00",
+    "who": "analyst",
+    "what": "issue_provisional_credit",
+    "why": "limit_exceeded",
+    "params": {
+      "amount": "1496.58",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-20ff4a640b",
+    "at": "2026-12-20T16:08:23.463721+00:00",
+    "who": "p5",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "71700c75-f9a4-4a46-a94f-0379e7774167"
+    }
+  },
+  {
+    "case": "CASE-20ff4a640b",
+    "at": "2026-12-20T16:08:23.491249+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "1850.44",
+      "currency": "EGP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-20ff4a640b",
+    "at": "2026-12-20T16:08:56.938141+00:00",
+    "who": "p5",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "DHP-6.4 Confirmed and unpaid. If the merchant's refund record confirms the refund, the waiting period is over and no credit has arrived, refund the promised amount.\n\nDHP-6.2 Waiting period. Wait 14 days after the promised refund date before acting. On any earlier day the decision is `not_yet_eligible`.\n\nDHP-2.6 Window for missing merchant refunds. A `CRN` dispute must be filed within 90 days of the date by which the merchant promised the refund. If the promise gives no date, count from the day the promise was made.",
+      "cited_clauses": [
+        "DHP-6.4",
+        "DHP-6.2",
+        "DHP-2.6"
+      ]
+    }
+  },
+  {
+    "case": "CASE-20ff4a640b",
+    "at": "2026-12-20T16:08:56.971246+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "DHP-6.4 Confirmed and unpaid. If the merchant's refund record confirms the refund, the waiting period is over and no credit has arrived, refund the promised amount.\n\nDHP-6.2 Waiting period. Wait 14 days after the promised refund date before acting. On any earlier day the decision is `not_yet_eligible`.\n\nDHP-2.6 Window for missing merchant refunds. A `CRN` dispute must be filed within 90 days of the date by which the merchant promised the refund. If the promise gives no date, count from the day the promise was made.",
+      "cited_clauses": [
+        "DHP-6.4",
+        "DHP-6.2",
+        "DHP-2.6"
+      ]
+    }
+  },
+  {
+    "case": "CASE-20ff4a640b",
+    "at": "2026-12-20T16:08:56.98701+00:00",
+    "who": "p5",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "172fadba-c2fa-49cd-b549-7f1491d3ef09"
+    }
+  },
+  {
+    "case": "CASE-20ff4a640b",
+    "at": "2026-12-20T16:08:57.011057+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "DHP-6.4 Confirmed and unpaid. If the merchant's refund record confirms the refund, the waiting period is over and no credit has arrived, refund the promised amount.\n\nDHP-6.2 Waiting period. Wait 14 days after the promised refund date before acting. On any earlier day the decision is `not_yet_eligible`.\n\nDHP-2.6 Window for missing merchant refunds. A `CRN` dispute must be filed within 90 days of the date by which the merchant promised the refund. If the promise gives no date, count from the day the promise was made.",
+      "cited_clauses": [
+        "DHP-6.4",
+        "DHP-6.2",
+        "DHP-2.6"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-3251b7e9c2",
+    "at": "2026-12-20T16:20:26.270338+00:00",
+    "who": "p5",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "abf01ad4-6f42-447a-85f9-ecf2bda0c7cb"
+    }
+  },
+  {
+    "case": "CASE-3251b7e9c2",
+    "at": "2026-12-20T16:20:26.361666+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "decline",
+      "rationale": "Customer claimed duplicate charge for 806.58 EGP. Merchant records show two separate orders (REF-30106 and REF-30107) for the same amount on the same day, confirming genuine repeat purchases. Filing within 60-day window. Fraud score low (0.24). Declined under DHP-3.3.",
+      "cited_clauses": [
+        "DHP-3.3",
+        "DHP-2.3",
+        "DHP-2.1"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  }
+]

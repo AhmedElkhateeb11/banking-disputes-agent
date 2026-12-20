@@ -535,6 +535,7 @@ def show_case(case_id: str, autonomy: Autonomy) -> None:
         f"{badge(view.row.state)} {plain(view.row.customer)}, {money(view.row.amount, view.row.currency)} "
         f"charged, filed {view.row.filed_on:%d %b %Y}"
     )
+    st.caption(f"Deadlines and waiting periods count up to the filing date, {view.row.filed_on:%d %b %Y}.")
     show_notice()
     if view.row.state == "new":
         st.info(f"The agent has not looked at this case yet. It would work at level {autonomy}.")
