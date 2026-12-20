@@ -21,7 +21,7 @@ from services.agent import team
 from services.agent.contract import AgentRun, CaseInput, Message, ToolCall
 from services.agent.model import Model, ModelError, Reply
 from services.agent.team.agents import fit
-from services.agent.team.state import Data, State, budgets
+from services.agent.team.state import Data, State, Verdict, budgets, verdict_schema
 from services.core_banking_mcp.bank import DB, action
 from services.tools.auth import Identity
 from services.tools.client import Client
@@ -45,7 +45,8 @@ def findings(**changes: Any) -> tuple[str, Data]:
         currency="EGP",
         dates=[],
         missing_document=None,
-        suspicious=None,
+        document_problem="none",
+        problem_detail="",
         evidence=[{"source": "T-1", "fact": "Settled"}],
     ) | changes
 
@@ -121,7 +122,7 @@ def test_refund_and_message_boundaries() -> None:
     result = run(model, case=case)
     assert result.proposal and result.proposal.decision == "refund"
     assert result.tool_calls[-1].tool == "issue_final_refund"
-    assert result.prompt_version == "team-v1" and result.replayed and result.input_tokens == 50
+    assert result.prompt_version == "team-v2" and result.replayed and result.input_tokens == 50
     assert json.dumps(model.seen[2]).count(MARKER) == 2
     assert MARKER not in json.dumps(model.seen[-2:])
     assert "A purchase." not in json.dumps(model.seen[-1])
@@ -159,7 +160,9 @@ def test_late_refund_corrected_to_decline() -> None:
 
 
 def test_suspicious_document() -> None:
-    result = run(ScriptedModel(reply(*LOOKUPS, findings(suspicious="altered receipt"))))
+    result = run(
+        ScriptedModel(reply(*LOOKUPS, findings(document_problem="altered", problem_detail="altered receipt")))
+    )
     assert "altered" in escalated(result)
     assert result.proposal and result.proposal.cited_clauses == ["DHP-8.4"]
 
@@ -341,7 +344,8 @@ def test_low_confidence_and_wrong_card() -> None:
 def test_none_owned_goes_to_auditor_before_suspicion() -> None:
     case = CASE.model_copy(update={"disputed_txn_ids": ["T-other"]})
     facts = reply(
-        ("get_transaction", {"txn_id": "T-other"}), findings(add=["0.00"], evidence=[], suspicious="altered")
+        ("get_transaction", {"txn_id": "T-other"}),
+        findings(add=["0.00"], evidence=[], document_problem="altered"),
     )
     model = ScriptedModel(facts, audit(decision="decline", cited_clauses=["DHP-2.9"]), CLOSE)
     result = run(model, case=case)
@@ -364,3 +368,11 @@ def test_late_fraud_no_freeze() -> None:
     result = run(ScriptedModel(reply(*LOOKUPS, findings(dispute_type="FRD"))), bank)
     assert "fraud score" in escalated(result)
     assert not any(c.tool == "freeze_card" for c in result.tool_calls)
+
+
+def test_the_auditor_must_fill_in_every_field_and_cites_only_what_it_was_shown() -> None:
+    schema = verdict_schema("AMT")
+    assert list(schema["properties"])[0] == "rationale"
+    assert set(schema["required"]) == set(schema["properties"]) == set(Verdict.model_fields)
+    cited = schema["properties"]["cited_clauses"]["items"]["enum"]
+    assert "DHP-3.5" in cited and "DHP-7.1" not in cited

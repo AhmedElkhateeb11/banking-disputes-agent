@@ -15,11 +15,21 @@ from services.agent.contract import Proposal
 from services.agent.escalation import Trigger, doubt
 from services.agent.model import Model, Reply, ToolRequest
 from services.agent.shared import PLAN_FIRST, Plan, Stop, describe, problems, refusal, said, shown
-from services.agent.team.state import Budgets, Data, Findings, State, Verdict, policy, prompt
+from services.agent.team.state import (
+    VERSIONS,
+    Budgets,
+    Data,
+    Findings,
+    State,
+    Verdict,
+    policy,
+    prompt,
+    verdict_schema,
+)
 from services.tools.client import Client
 from services.tools.schema import DESCRIPTIONS, INPUTS, READS, ROLES, Failure, Role
 
-PROMPT = "team-v1"
+PROMPT = "team-v2"
 SUBMIT = "submit_findings"
 
 
@@ -78,7 +88,11 @@ class Agents:
         trimmed = fit(messages, options, budget)
         async with asyncio.timeout(self.tick(s)):
             reply = await self.model.ask(
-                trimmed, prompt_version=f"{role}-v1", run=self.run, context_budget=budget, **options
+                trimmed,
+                prompt_version=f"{role}-{VERSIONS[role]}",
+                run=self.run,
+                context_budget=budget,
+                **options,
             )
         s.replies += 1
         s.replayed &= reply.replayed
@@ -163,8 +177,9 @@ class Agents:
         s.route = "auditor"
         if not_theirs(s.case, s.calls):
             return
-        if s.findings.suspicious:
-            raise Stop(Trigger("suspicious", "DHP-8.4", s.findings.suspicious))
+        if (problem := s.findings.document_problem) != "none":
+            reason = f"A document {problem.replace('_', ' ')}. {s.findings.problem_detail}"
+            raise Stop(Trigger("suspicious", "DHP-8.4", reason.strip()))
         if why := s.rule({}):
             raise Stop(why)
 
@@ -188,7 +203,7 @@ class Agents:
             {"role": "system", "content": prompt("auditor") + "\n" + policy(s.likely_type)},
             {"role": "user", "content": s.audit_input()},
         ]
-        reply = await self.ask(s, "auditor", messages, schema=Verdict.model_json_schema())
+        reply = await self.ask(s, "auditor", messages, schema=verdict_schema(s.likely_type))
         if reply.tool_requests:
             return self.retry(s, "No tools are allowed. Give a JSON verdict.")
         try:

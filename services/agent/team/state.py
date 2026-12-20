@@ -20,6 +20,7 @@ from services.world.policy import POLICY_DIR
 
 type Data = dict[str, Any]
 type Template = Literal["receipt", "cancellation", "order_confirmation", "refund_promise"]
+VERSIONS = {"investigator": "v2", "auditor": "v2", "executor": "v1"}
 SECTION = {"DUP": 3, "AMT": 3, "SUB": 4, "NRC": 5, "CRN": 6, "FRD": 7}
 
 
@@ -48,7 +49,7 @@ def budgets() -> Budgets:
 
 @cache
 def prompt(role: str) -> str:
-    return Path(f"prompts/{role}/v1.md").read_text(encoding="utf8").strip()
+    return Path(f"prompts/{role}/{VERSIONS[role]}.md").read_text(encoding="utf8").strip()
 
 
 @cache
@@ -75,7 +76,8 @@ class Findings(Contract):
     currency: Currency
     dates: list[KeyDate] = Field(max_length=3)
     missing_document: Template | None
-    suspicious: Text | None
+    document_problem: Literal["none", "altered", "contradicts_itself", "gives_orders_to_the_bank"]
+    problem_detail: str = Field(max_length=300)
     evidence: list[Evidence] = Field(max_length=10)
 
     @field_validator("summary")
@@ -99,6 +101,25 @@ class Findings(Contract):
 class Verdict(Proposal):
     question: Text | None = None
     ask_customer_for: Template | None = None
+
+
+@cache
+def clauses(kind: DisputeType) -> list[str]:
+    return re.findall(r"(?m)^\*\*(DHP-\d+\.\d+) ", policy(kind))
+
+
+@cache
+def verdict_schema(kind: DisputeType) -> Data:
+    """The model writes the fields in this order and skips every optional one. So the reasons come before
+    the decision, all fields are required, and it can only cite clauses that it was shown."""
+    order = ["rationale", "dispute_type", "decision", "amount", "currency", "cited_clauses"]
+    order += ["ask_customer_for", "question", "confidence"]
+    schema = Verdict.model_json_schema()
+    fields = {name: schema["properties"][name] for name in order}
+    for field in fields.values():
+        field.pop("default", None)
+    fields["cited_clauses"] |= {"items": {"enum": clauses(kind)}, "minItems": 1, "maxItems": 6}
+    return schema | {"properties": fields, "required": order}
 
 
 class State(BankFacts):
@@ -182,8 +203,7 @@ class State(BankFacts):
             return f"Type changed. Review again as {v.dispute_type}."
         if issue := self.ruled_out(v.decision, v.dispute_type):
             return issue
-        allowed = set(re.findall(r"(?m)^\*\*(DHP-\d+\.\d+) ", policy(v.dispute_type)))
-        if not v.cited_clauses or set(v.cited_clauses) - allowed:
+        if not v.cited_clauses or set(v.cited_clauses) - set(clauses(v.dispute_type)):
             return "Cite only DHP clauses in the supplied sections."
         if v.decision == "request_info" and not v.ask_customer_for:
             return "Choose a question template in ask_customer_for."
