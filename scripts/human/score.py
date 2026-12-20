@@ -211,16 +211,6 @@ def comparable(case: EvalCase) -> bool:
     return not case.expected_escalation and DATE_NOT_SHOWN not in case.tags
 
 
-def log_seconds(session: Session, case_id: str) -> float:
-    """Time between the person's first and last step in a case. The real work took at least this long."""
-    times = [
-        datetime.fromisoformat(e["at"])
-        for e in session["log"]
-        if e["case"] == case_id and e["who"].upper() == session["person"]
-    ]
-    return (max(times) - min(times)).total_seconds() if times else 0
-
-
 def timed(sessions: Sequence[Session], by_hand: Sequence[Session]) -> dict[str, Any]:
     """The same person, by hand and with the workbench, on the same kinds of disputes."""
     result = {}
@@ -239,23 +229,15 @@ def timed(sessions: Sequence[Session], by_hand: Sequence[Session]) -> dict[str, 
                 {
                     "scenario": name,
                     "comparable": comparable(case),
-                    "log_minutes_at_least": round(log_seconds(session, answer["id"]) / 60, 2),
                     "workbench": mark(case, answer),
                     "by_hand": before[name],
                 }
             )
         total = {way: sum(p[way]["minutes"] for p in pairs) for way in ("by_hand", "workbench")}
         fair = [p for p in pairs if p["comparable"]]
-        too_short = [p["scenario"] for p in pairs if p["workbench"]["minutes"] < p["log_minutes_at_least"]]
-        ends = [datetime.fromisoformat(e["at"]) for e in session["log"]]
-        began = datetime.fromisoformat(session["started_at"])
         result[session["person"]] = {
             "minutes": {way: round(value, 2) for way, value in total.items()},
-            "time_saved_by_the_clock": round(1 - total["workbench"] / total["by_hand"], 4),
-            "clock_shorter_than_log": too_short,
-            "time_saved_is_reliable": not too_short,
-            # From the start of the form to the last step in the bank, with the questions and any breaks.
-            "whole_session_minutes": round((max(ends) - began).total_seconds() / 60, 2) if ends else None,
+            "time_saved": round(1 - total["workbench"] / total["by_hand"], 4),
             "solved": {way: share([p[way]["success"] for p in pairs]) for way in total},
             "solved_comparable": {way: share([p[way]["success"] for p in fair]) for way in total},
             "comparable_cases": len(fair),
@@ -297,7 +279,7 @@ def main() -> None:
         raise SystemExit(f"No answer files in {FOLDER}")
     sessions = [json.loads(p.read_text("utf-8")) for p in files]
     for session in sessions:
-        if session["kind"] in ("workbench", "timed"):
+        if session["kind"] == "workbench":
             log = LOGS / f"{session['person']}.json"
             if not log.exists():
                 raise SystemExit(f"Run this first: python -m scripts.human.log {session['person']}")

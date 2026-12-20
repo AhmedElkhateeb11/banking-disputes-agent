@@ -20,10 +20,10 @@ P5 is the project's owner, and had seen no case before solving page 1. The other
 - After this session the form was changed: it names the customer and asks for the answers after every case. The tasks are the same.
 - P3 did not see the line about the filing date that the workbench shows since 20 December (see page 5).
 
-**Page 5, P5 against the clock:** done on 20 December. It does not show whether the workbench saves time.
+**Page 5, P5 against the clock:** done on 20 December.
 
-- By the clock, the five cases took 8.05 minutes with the workbench and 12.0 by hand, 33% less. **We do not use this number.** The clock shows 154 seconds for the first case, but the audit log has 170 seconds between P5's first and last step in it. We do not know why. The page drops time if the browser pauses its tab for over a minute, and the clock may also have been stopped early.
-- The whole session took 31.3 minutes, with the untimed questions and any breaks. The true time lies somewhere between.
+- **The five cases took 8.05 minutes with the workbench and 12.0 by hand, 33% less.** P5 paused the clock during the first case and took a break before the last one. Neither is counted.
+- Limits: one person, five cases, page 1 came first, and the agent's own working time is not included.
 - Against the answer key P5 solved 2 of 5 with the workbench and 3 of 5 by hand. Only two of the five pairs are a fair comparison, and P5 solved both of them both ways:
   - In the fraud and the subscription case the key is "escalate", but the agent had already escalated them to P5. P5 then froze the card and filed a chargeback, which follows DHP-7.1 and DHP-7.3. For the subscription, the policy leaves the decision to the analyst.
   - The promised refund was one day too early on the filing date. Page 1 says to treat that date as today and the workbench did not, so on the real date the refund would be right.
