@@ -1,4 +1,4 @@
-.PHONY: up down lint test leaks check data eval simulate alerts-test
+.PHONY: up down lint test leaks check data eval simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry
 
 up:
 	docker compose up --build --wait
@@ -39,3 +39,24 @@ simulate:
 # Checks every alert rule against fixed data.
 alerts-test:
 	docker run --rm -v "$(CURDIR)/monitoring:/m:ro" -w /m --entrypoint promtool prom/prometheus:v3.17.0 test rules alerts.test.yaml
+
+OPS = GIT_SHA=$$(git rev-parse HEAD) docker compose --profile sim run --rm ops
+MINUTES ?= 60
+
+# The team works a copy of every case (start the stack with --profile shadow), then the versions are compared.
+shadow:
+	GIT_SHA=$$(git rev-parse HEAD) docker compose --profile sim --profile shadow run --rm simulator --shadow --mode steady --sessions $(SESSIONS)
+
+# make experiment RUN=results/simulator/<shadow run>.json
+experiment:
+	uv run python -m simulator.experiment $(RUN)
+
+# make drift-test REFERENCE=results/simulator/<normal>.json CURRENT=results/simulator/<new>.json
+drift-test:
+	$(OPS) simulator.drift $(REFERENCE) $(CURRENT) --publish
+
+export-candidates:
+	$(OPS) scripts.export_candidates --minutes $(MINUTES)
+
+scan-telemetry:
+	$(OPS) scripts.scan_telemetry --minutes $(MINUTES)

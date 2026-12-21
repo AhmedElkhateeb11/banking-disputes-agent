@@ -96,3 +96,36 @@ tests:
             exp_annotations:
               summary: The guards blocked more than 5 inputs or outputs in 10 minutes, a possible attack.
               runbook: docs/runbooks/alerts.md#guardblocksurge
+
+  - interval: 1m
+    input_series:
+      # A storm that only the shadow agent sees must stay silent.
+      - series: 'nile_guard_blocks_total{kind="injection",job="agent-shadow"}'
+        values: '0 5 10 15 20'
+      - series: 'nile_cases_total{outcome="error",source="live",job="agent-shadow"}'
+        values: '0+5x10'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: GuardBlockSurge
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: CaseErrorRateHigh
+        exp_alerts: []
+
+  - interval: 1m
+    input_series:
+      - series: 'nile_drift_detected{feature="dispute_type",test="psi",job="drift-test"}'
+        values: '1 _x30'
+      - series: 'nile_drift_detected{feature="confidence",test="ks",job="drift-test"}'
+        values: '0 _x30'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: DriftDetected
+        exp_alerts:
+          - exp_labels: {severity: warning, feature: dispute_type, test: psi}
+            exp_annotations:
+              summary: New traffic no longer looks like normal traffic in dispute_type.
+              runbook: docs/runbooks/alerts.md#driftdetected
+      - eval_time: 20m
+        alertname: DriftDetected
+        exp_alerts: []

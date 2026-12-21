@@ -3,6 +3,7 @@
 docker compose --profile sim run --rm simulator                       # 300 sessions, steady
 docker compose --profile sim run --rm simulator --mode fault_storm
 docker compose --profile sim run --rm simulator --mode drift --sessions 120
+docker compose --profile sim --profile shadow run --rm simulator --shadow   # the team works copies
 
 Every session opens a real bank case from a train or dev eval case, lets the agent service work on it
 over HTTP, and records what came back. The agent's own telemetry goes to the collector, so Grafana shows
@@ -11,6 +12,9 @@ the traffic and the alerts in monitoring/alerts.yaml fire. Held-out cases are ne
 Without MODEL_URL the agent answers from results/model_answers. A fault that the bank's retries absorb leaves
 the agent's questions unchanged, so those sessions still replay. A fault that reaches the model changes its
 question, and the agent then escalates because it has no saved answer. With a GPU it decides for itself.
+
+Each session also records what simulator/drift.py and simulator/experiment.py compare: the claim, its size,
+the merchant category, the agent's confidence, and the score against the answer key.
 """
 
 import argparse
@@ -20,22 +24,28 @@ import random
 import threading
 import time
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any, Literal
 
+import httpx
+
 from evals.live import restore
-from evals.run import load_cases, to_input
+from evals.run import known_clauses, load_cases, to_input
 from evals.schema import EvalCase
+from evals.score import score
 from scripts.inject_fault import configure
-from services.agent.contract import Autonomy
+from services.agent.contract import AgentRun, Autonomy
+from services.agent.escalation import in_egp
 from services.agent.intake import open_case
-from services.core_banking_mcp.bank import connect
+from services.core_banking_mcp.bank import DB, connect
 from services.tools.faults import Fault
-from services.ui import desk
+from services.ui import desk, shadow
 
 ROOT = Path(__file__).resolve().parent.parent
 type Mode = Literal["steady", "fault_storm", "drift"]
@@ -85,6 +95,24 @@ class Session:
 
 
 @dataclass
+class Arm:
+    """What one agent version did with the case."""
+
+    version: str
+    decision: str
+    success: bool  # against the answer key
+    escalated: bool
+    violations: list[str]
+    error: str | None
+    confidence: float | None
+    model_seconds: float | None  # of the original answers, also when replayed
+    input_tokens: int
+    output_tokens: int
+    cost: float  # compute units
+    replayed: bool
+
+
+@dataclass
 class Outcome:
     number: int
     case: str
@@ -94,6 +122,11 @@ class Outcome:
     escalated: bool
     error: str | None
     seconds: float
+    dispute_type: str = ""
+    amount_egp: float | None = None
+    merchant_category: str | None = None
+    live: Arm | None = None
+    shadow: Arm | None = None
 
 
 def kind_of(case: EvalCase) -> Kind:
@@ -171,7 +204,60 @@ def label(fault: PlannedFault | None) -> str:
     return f"{fault.tool}:{fault.mode}:{'lasting' if fault.lasting else 'once'}"
 
 
-def run_session(session: Session, case: EvalCase, gate: Gate, autonomy: Autonomy) -> Outcome:
+@contextmanager
+def broken(fault: PlannedFault | None) -> Iterator[None]:
+    """Break the planned tool, and always repair it afterwards."""
+    if not fault:
+        yield
+        return
+    configure(
+        "banking",
+        Fault(
+            tool=fault.tool,
+            mode=fault.mode,
+            only=fault.only,
+            count=None if fault.lasting else 1,
+            duration=None if fault.lasting else 120,
+        ),
+    )
+    try:
+        yield
+    finally:
+        configure("banking", Fault(tool=fault.tool, mode="clear"))
+
+
+def judged(case: EvalCase, run: AgentRun) -> Arm:
+    result = score(case, run, 0, known_clauses())
+    return Arm(
+        version=run.prompt_version,
+        decision=run.proposal.decision if run.proposal else "none",
+        success=result.success,
+        escalated=result.escalated,
+        violations=result.violations,
+        error=run.error,
+        confidence=run.proposal.confidence if run.proposal else None,
+        model_seconds=run.latency_seconds,
+        input_tokens=run.input_tokens,
+        output_tokens=run.output_tokens,
+        cost=run.cost,
+        replayed=run.replayed,
+    )
+
+
+def claim(db: DB, case_id: str) -> tuple[float | None, str | None]:
+    """The size of the claim and the kind of shop. None if the purchase belongs to someone else."""
+    row = db.execute(
+        """SELECT c.disputed_amount, t.data->>'currency' AS currency, m.data->>'category' AS category
+        FROM cases c JOIN transactions t ON t.id=c.disputed_txn_ids[1] AND t.customer_id=c.customer_id
+        JOIN merchants m ON m.id=t.data->>'merchant_id' WHERE c.case_id=%s""",
+        (case_id,),
+    ).fetchone()
+    return (float(in_egp(row["disputed_amount"], row["currency"])), row["category"]) if row else (None, None)
+
+
+def run_session(
+    session: Session, case: EvalCase, gate: Gate, autonomy: Autonomy, *, mirrored: bool = False
+) -> Outcome:
     """Open the case, break a tool if planned, let the agent work over HTTP, then repair the tool."""
     names = [f"customer:{session.customer}"]
     if session.fault:
@@ -181,25 +267,19 @@ def run_session(session: Session, case: EvalCase, gate: Gate, autonomy: Autonomy
     try:
         with connect("owner") as db:
             restore(db, case.state.customer_id)
+        copy = None
+        if mirrored:
+            # The copy goes first: it changes nothing, while the live agent may already give credit.
+            with broken(session.fault):
+                copy = judged(case, shadow.mirror(to_input(case)))
+            started = time.perf_counter()
+        with connect("owner") as db:
             case_id = open_case(db, to_input(case), queued=True)
-        if fault := session.fault:
-            configure(
-                "banking",
-                Fault(
-                    tool=fault.tool,
-                    mode=fault.mode,
-                    only=fault.only,
-                    count=None if fault.lasting else 1,
-                    duration=None if fault.lasting else 120,
-                ),
-            )
-        try:
+            amount, category = claim(db, case_id)
+        with broken(session.fault):
             run = desk.investigate(case_id, autonomy, "Traffic simulator")
-        finally:
-            if session.fault:
-                configure("banking", Fault(tool=session.fault.tool, mode="clear"))
-        proposal = run.proposal
-        decision = proposal.decision if proposal else "none"
+        live = judged(case, run)
+        decision = live.decision
         return Outcome(
             session.number,
             session.case,
@@ -209,6 +289,11 @@ def run_session(session: Session, case: EvalCase, gate: Gate, autonomy: Autonomy
             decision == "escalate",
             run.error,
             round(time.perf_counter() - started, 2),
+            session.dispute_type,
+            amount,
+            category,
+            live,
+            copy,
         )
     except Exception as error:  # one broken session must not stop the traffic; it is counted instead
         return Outcome(
@@ -220,6 +305,7 @@ def run_session(session: Session, case: EvalCase, gate: Gate, autonomy: Autonomy
             False,
             f"simulator: {type(error).__name__}",
             round(time.perf_counter() - started, 2),
+            session.dispute_type,
         )
     finally:
         gate.release(names)
@@ -277,15 +363,24 @@ def main(argv: Sequence[str] | None = None) -> Path:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--splits", default="train,dev")
+    parser.add_argument(
+        "--shadow", action="store_true", help="also give a copy of each case to the shadow agent"
+    )
     args = parser.parse_args(argv)
     splits = args.splits.split(",")
     if "heldout" in splits:
         parser.error("held-out cases are only for reported numbers")
     cases = [case for split in splits for case in load_cases(ROOT / "evals" / "cases" / f"{split}.jsonl")]
+    if args.shadow:  # find out now, not after 300 sessions without a copy
+        httpx.get(f"{shadow.SHADOW_URL}/healthz", timeout=10, trust_env=False).raise_for_status()
     sessions = plan(cases, args.sessions, args.mode, args.seed)
     started = datetime.now(UTC)
     outcomes = simulate(
-        sessions, {case.id: case for case in cases}, per_minute=args.per_minute, workers=args.workers
+        sessions,
+        {case.id: case for case in cases},
+        per_minute=args.per_minute,
+        workers=args.workers,
+        runner=partial(run_session, mirrored=args.shadow),
     )
     report = {
         "mode": args.mode,
@@ -295,6 +390,7 @@ def main(argv: Sequence[str] | None = None) -> Path:
         "workers": args.workers,
         "git_sha": os.getenv("GIT_SHA", "unknown"),
         "agent_mode": os.getenv("AGENT_MODE", "unknown"),
+        "shadow": args.shadow,
         "model_url_set": bool(os.getenv("MODEL_URL")),
         "started_at": started.isoformat(timespec="seconds"),
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),

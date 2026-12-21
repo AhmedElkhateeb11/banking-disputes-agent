@@ -38,7 +38,7 @@ async def checkpoints() -> AsyncIterator[AsyncPostgresSaver]:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     limits()  # a limit looser than the policy must stop the service, not one case
-    setup_telemetry("agent")
+    setup_telemetry(os.getenv("SERVICE_NAME", "agent"))
     if MODE == "team":
         budgets()
         async with checkpoints() as saver:

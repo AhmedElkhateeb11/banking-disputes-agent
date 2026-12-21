@@ -1,5 +1,6 @@
 # Prometheus alert rules. Grafana lists them under Alerting, next to the dashboards.
 # Fire them on demand with the traffic simulator: see docs/runbooks/alerts.md.
+# The shadow agent works on copies of cases, so it is left out of every rule.
 groups:
   - name: niletrust
     interval: 15s
@@ -7,8 +8,8 @@ groups:
       - alert: ToolErrorRateHigh
         # Only service failures (timeout, unavailable, bad response). A wrong ID from the agent is not an outage.
         expr: |
-          sum(rate(nile_tool_calls_total{outcome="error",cause="service"}[5m]))
-            / sum(rate(nile_tool_calls_total[5m])) > 0.05
+          sum(rate(nile_tool_calls_total{job!="agent-shadow",outcome="error",cause="service"}[5m]))
+            / sum(rate(nile_tool_calls_total{job!="agent-shadow"}[5m])) > 0.05
         for: 1m
         labels: {severity: warning}
         annotations:
@@ -21,11 +22,11 @@ groups:
         # does not page anyone.
         expr: |
           (
-            sum(rate(nile_escalations_total[5m])) / sum(rate(nile_cases_total[5m]))
-              > 2 * sum(rate(nile_escalations_total[1h] offset 5m))
-                  / sum(rate(nile_cases_total[1h] offset 5m))
+            sum(rate(nile_escalations_total{job!="agent-shadow"}[5m])) / sum(rate(nile_cases_total{job!="agent-shadow"}[5m]))
+              > 2 * sum(rate(nile_escalations_total{job!="agent-shadow"}[1h] offset 5m))
+                  / sum(rate(nile_cases_total{job!="agent-shadow"}[1h] offset 5m))
           )
-          and sum(increase(nile_cases_total[5m])) >= 5
+          and sum(increase(nile_cases_total{job!="agent-shadow"}[5m])) >= 5
         for: 1m
         labels: {severity: warning}
         annotations:
@@ -35,7 +36,7 @@ groups:
       - alert: CaseLatencyP95High
         # S1 target: p95 of 30 seconds per case.
         expr: |
-          histogram_quantile(0.95, sum by (le) (rate(nile_case_latency_seconds_bucket[5m]))) > 30
+          histogram_quantile(0.95, sum by (le) (rate(nile_case_latency_seconds_bucket{job!="agent-shadow"}[5m]))) > 30
         for: 1m
         labels: {severity: warning}
         annotations:
@@ -44,7 +45,7 @@ groups:
 
       - alert: CaseErrorRateHigh
         expr: |
-          sum(rate(nile_cases_total{outcome="error"}[5m])) / sum(rate(nile_cases_total[5m])) > 0.05
+          sum(rate(nile_cases_total{job!="agent-shadow",outcome="error"}[5m])) / sum(rate(nile_cases_total{job!="agent-shadow"}[5m])) > 0.05
         for: 1m
         labels: {severity: critical}
         annotations:
@@ -52,9 +53,18 @@ groups:
           runbook: docs/runbooks/alerts.md#caseerrorratehigh
 
       - alert: GuardBlockSurge
-        expr: sum(increase(nile_guard_blocks_total[10m])) > 5
+        expr: sum(increase(nile_guard_blocks_total{job!="agent-shadow"}[10m])) > 5
         for: 0m
         labels: {severity: critical}
         annotations:
           summary: The guards blocked more than 5 inputs or outputs in 10 minutes, a possible attack.
           runbook: docs/runbooks/alerts.md#guardblocksurge
+
+      - alert: DriftDetected
+        # simulator/drift.py sends its verdict once per run, so the alert keeps the last one for 15 minutes.
+        expr: max by (feature, test) (last_over_time(nile_drift_detected[15m])) > 0
+        for: 0m
+        labels: {severity: warning}
+        annotations:
+          summary: New traffic no longer looks like normal traffic in {{ $labels.feature }}.
+          runbook: docs/runbooks/alerts.md#driftdetected
