@@ -1,0 +1,39 @@
+{
+ "id": "CAND-5f95ae10",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10016",
+  "account_id": "A-55016",
+  "disputed_txn_ids": [
+   "T-880290"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_transactions:invalid_response"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "Lotus Home charged me 832.17 EGP twice for one purchase."
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "86da60c08c1732400b1542cdea1f03b3",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: get_transactions",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "id": "CAND-776fc746",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10052",
+  "account_id": "A-55052",
+  "disputed_txn_ids": [
+   "T-880922"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_dispute_history:timeout"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "My NileMart order for 1450.98 EGP never arrived."
+  },
+  {
+   "role": "customer",
+   "content": "",
+   "attachment": "evidence/E-60022_order.eml"
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "e35f35e62fdf1848c695f91fc4abde57",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: get_dispute_history",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

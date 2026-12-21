@@ -1,0 +1,110 @@
+{
+ "git_sha": "739cc34093318534e4b484d8286bbb5ce38ae20e",
+ "created_at": "2026-12-21T16:59:19+00:00",
+ "reference": {
+  "file": "20261221T165553Z_steady.json",
+  "mode": "steady",
+  "seed": 21,
+  "git_sha": "739cc34093318534e4b484d8286bbb5ce38ae20e",
+  "started_at": "2026-12-21T16:55:53+00:00"
+ },
+ "current": {
+  "file": "20261221T165810Z_drift.json",
+  "mode": "drift",
+  "seed": 23,
+  "git_sha": "739cc34093318534e4b484d8286bbb5ce38ae20e",
+  "started_at": "2026-12-21T16:58:10+00:00"
+ },
+ "drifted": true,
+ "features": [
+  {
+   "feature": "dispute_type",
+   "test": "psi",
+   "score": 0.295,
+   "limit": 0.2,
+   "drifted": true,
+   "reference": {
+    "AMT": 0.24,
+    "CRN": 0.16,
+    "DUP": 0.2033,
+    "FRD": 0.08,
+    "NRC": 0.1567,
+    "SUB": 0.16
+   },
+   "current": {
+    "AMT": 0.1967,
+    "CRN": 0.0867,
+    "DUP": 0.2933,
+    "FRD": 0.2267,
+    "NRC": 0.0833,
+    "SUB": 0.1133
+   }
+  },
+  {
+   "feature": "merchant_category",
+   "test": "psi",
+   "score": 0.2503,
+   "limit": 0.2,
+   "drifted": true,
+   "reference": {
+    "clothing": 0.1824,
+    "digital_goods": 0.0676,
+    "electronics": 0.0912,
+    "home": 0.1216,
+    "marketplace": 0.1486,
+    "outdoor": 0.0372,
+    "restaurant": 0.1824,
+    "subscription": 0.1622,
+    "travel": 0.0068
+   },
+   "current": {
+    "clothing": 0.1536,
+    "digital_goods": 0.1929,
+    "electronics": 0.1607,
+    "home": 0.0786,
+    "marketplace": 0.0821,
+    "outdoor": 0.0536,
+    "restaurant": 0.1536,
+    "subscription": 0.1214,
+    "travel": 0.0036
+   }
+  },
+  {
+   "feature": "amount_egp",
+   "test": "psi",
+   "score": 0.3163,
+   "limit": 0.2,
+   "drifted": true,
+   "reference": {
+    "0": 0.1993,
+    "1": 0.1993,
+    "2": 0.1858,
+    "3": 0.2027,
+    "4": 0.2128
+   },
+   "current": {
+    "0": 0.1321,
+    "1": 0.0821,
+    "2": 0.2571,
+    "3": 0.1214,
+    "4": 0.4071
+   },
+   "reference_median": 1015.89,
+   "current_median": 1275.69
+  },
+  {
+   "feature": "confidence",
+   "test": "ks",
+   "score": 0.0788,
+   "p_value": 0.30419920271889667,
+   "limit": 0.01,
+   "drifted": false,
+   "reference_mean": 0.8847,
+   "current_mean": 0.8717,
+   "sizes": [
+    294,
+    299
+   ]
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "id": "CAND-864e97d3",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10094",
+  "account_id": "A-55094",
+  "disputed_txn_ids": [
+   "T-881685"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_dispute_history:invalid_response"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "I did not make the 110.58 USD payment to QuickTopUp Global."
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "8d46a8b1baa6bc5551b1a0a67787d48",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: get_dispute_history",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

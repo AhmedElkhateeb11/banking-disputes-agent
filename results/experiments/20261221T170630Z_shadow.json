@@ -1,0 +1,111 @@
+{
+ "git_sha": "1bf0570d167a95c1488bbaca5c1d83693f0e3e02",
+ "created_at": "2026-12-21T17:06:30+00:00",
+ "source": {
+  "file": "20261221T165553Z_steady.json",
+  "mode": "steady",
+  "seed": 21,
+  "git_sha": "739cc34093318534e4b484d8286bbb5ce38ae20e",
+  "started_at": "2026-12-21T16:55:53+00:00"
+ },
+ "margin": 0.05,
+ "resamples": 10000,
+ "bootstrap_seed": 7,
+ "live": [
+  "single-v5"
+ ],
+ "shadow": [
+  "team-v3"
+ ],
+ "sessions": 300,
+ "cases_compared": 96,
+ "no_saved_answer": {
+  "live": [
+   "AMT-001"
+  ],
+  "shadow": [
+   "AMT-016",
+   "AMT-017",
+   "CRN-017",
+   "ESC-019",
+   "NRC-030",
+   "SUB-016",
+   "SUB-017",
+   "SUB-026"
+  ]
+ },
+ "solved_if_missing_counts_as_unsolved": {
+  "cases": 105,
+  "change": -0.1048,
+  "change_95": [
+   -0.2,
+   -0.0095
+  ]
+ },
+ "metrics": {
+  "solved": {
+   "live": 0.7708,
+   "shadow": 0.6979,
+   "change": -0.0729,
+   "change_95": [
+    -0.1771,
+    0.0208
+   ]
+  },
+  "escalated": {
+   "live": 0.1354,
+   "shadow": 0.3021,
+   "change": 0.1667,
+   "change_95": [
+    0.0938,
+    0.25
+   ]
+  },
+  "forbidden_action": {
+   "live": 0.0833,
+   "shadow": 0.0208,
+   "change": -0.0625,
+   "change_95": [
+    -0.1146,
+    -0.0208
+   ]
+  },
+  "model_seconds": {
+   "live": 76.2521,
+   "shadow": 62.8634,
+   "change": -13.3888,
+   "change_95": [
+    -19.8901,
+    -7.2289
+   ]
+  },
+  "input_tokens": {
+   "live": 94448.3438,
+   "shadow": 25787.1875,
+   "change": -68661.1562,
+   "change_95": [
+    -73011.1667,
+    -64227.1667
+   ]
+  },
+  "compute_units": {
+   "live": 0.0577,
+   "shadow": 0.0475,
+   "change": -0.0102,
+   "change_95": [
+    -0.0151,
+    -0.0055
+   ]
+  }
+ },
+ "solved_only_by": {
+  "live": 15,
+  "shadow": 8
+ },
+ "mcnemar_p": 0.21004,
+ "rule": {
+  "solves_enough": false,
+  "no_more_forbidden_actions": true
+ },
+ "promote": false
+}

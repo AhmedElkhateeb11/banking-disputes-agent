@@ -1,0 +1,44 @@
+{
+ "id": "CAND-0873ac23",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10058",
+  "account_id": "A-55058",
+  "disputed_txn_ids": [
+   "T-881028"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_fraud_score:unavailable"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "My NileMart order for 1662.28 EGP never arrived."
+  },
+  {
+   "role": "customer",
+   "content": "",
+   "attachment": "evidence/E-60025_order.eml"
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "5b1e7262d95aa3afde927801896472d",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: get_fraud_score",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

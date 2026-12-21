@@ -1,0 +1,52 @@
+{
+ "status": "success",
+ "data": {
+  "alerts": [
+   {
+    "labels": {
+     "alertname": "DriftDetected",
+     "feature": "dispute_type",
+     "severity": "warning",
+     "test": "psi"
+    },
+    "annotations": {
+     "runbook": "docs/runbooks/alerts.md#driftdetected",
+     "summary": "New traffic no longer looks like normal traffic in dispute_type."
+    },
+    "state": "firing",
+    "activeAt": "2026-12-21T16:59:24.593626829Z",
+    "value": "1e+00"
+   },
+   {
+    "labels": {
+     "alertname": "DriftDetected",
+     "feature": "merchant_category",
+     "severity": "warning",
+     "test": "psi"
+    },
+    "annotations": {
+     "runbook": "docs/runbooks/alerts.md#driftdetected",
+     "summary": "New traffic no longer looks like normal traffic in merchant_category."
+    },
+    "state": "firing",
+    "activeAt": "2026-12-21T16:59:24.593626829Z",
+    "value": "1e+00"
+   },
+   {
+    "labels": {
+     "alertname": "DriftDetected",
+     "feature": "amount_egp",
+     "severity": "warning",
+     "test": "psi"
+    },
+    "annotations": {
+     "runbook": "docs/runbooks/alerts.md#driftdetected",
+     "summary": "New traffic no longer looks like normal traffic in amount_egp."
+    },
+    "state": "firing",
+    "activeAt": "2026-12-21T16:59:24.593626829Z",
+    "value": "1e+00"
+   }
+  ]
+ }
+}
