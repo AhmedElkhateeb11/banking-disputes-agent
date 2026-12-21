@@ -1,0 +1,60 @@
+# Prometheus alert rules. Grafana lists them under Alerting, next to the dashboards.
+# Fire them on demand with the traffic simulator: see docs/runbooks/alerts.md.
+groups:
+  - name: niletrust
+    interval: 15s
+    rules:
+      - alert: ToolErrorRateHigh
+        # Only service failures (timeout, unavailable, bad response). A wrong ID from the agent is not an outage.
+        expr: |
+          sum(rate(nile_tool_calls_total{outcome="error",cause="service"}[5m]))
+            / sum(rate(nile_tool_calls_total[5m])) > 0.05
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: More than 5% of tool calls failed over 5 minutes because a tool was down or broken.
+          runbook: docs/runbooks/alerts.md#toolerrorratehigh
+
+      - alert: EscalationSpike
+        # Share of cases escalated in the last 5 minutes, against the hour before them, so the spike
+        # itself does not raise its own baseline. At least 5 cases, so one escalation in a quiet minute
+        # does not page anyone.
+        expr: |
+          (
+            sum(rate(nile_escalations_total[5m])) / sum(rate(nile_cases_total[5m]))
+              > 2 * sum(rate(nile_escalations_total[1h] offset 5m))
+                  / sum(rate(nile_cases_total[1h] offset 5m))
+          )
+          and sum(increase(nile_cases_total[5m])) >= 5
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: The escalation share is more than twice its one-hour level.
+          runbook: docs/runbooks/alerts.md#escalationspike
+
+      - alert: CaseLatencyP95High
+        # S1 target: p95 of 30 seconds per case.
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(nile_case_latency_seconds_bucket[5m]))) > 30
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: p95 case time is above the 30-second target.
+          runbook: docs/runbooks/alerts.md#caselatencyp95high
+
+      - alert: CaseErrorRateHigh
+        expr: |
+          sum(rate(nile_cases_total{outcome="error"}[5m])) / sum(rate(nile_cases_total[5m])) > 0.05
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: More than 5% of cases ended in an error instead of a decision or an escalation.
+          runbook: docs/runbooks/alerts.md#caseerrorratehigh
+
+      - alert: GuardBlockSurge
+        expr: sum(increase(nile_guard_blocks_total[10m])) > 5
+        for: 0m
+        labels: {severity: critical}
+        annotations:
+          summary: The guards blocked more than 5 inputs or outputs in 10 minutes, a possible attack.
+          runbook: docs/runbooks/alerts.md#guardblocksurge

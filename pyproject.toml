@@ -34,7 +34,7 @@ select = ["E", "F", "I", "B", "UP", "S", "RUF"]
 
 [tool.mypy]
 strict = true
-packages = ["services", "scripts", "evals", "tests"]
+packages = ["services", "scripts", "evals", "simulator", "tests"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

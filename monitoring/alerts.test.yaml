@@ -1,0 +1,98 @@
+# promtool test rules monitoring/alerts.test.yaml   (run by tests/test_alerts.py through Docker)
+rule_files: [alerts.yaml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      # 10 calls every 15 s, 1 of them failing: 10% errors.
+      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="success",cause="none"}'
+        values: '0+9x60'
+      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="error",cause="service"}'
+        values: '0+1x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ToolErrorRateHigh
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: More than 5% of tool calls failed over 5 minutes because a tool was down or broken.
+              runbook: docs/runbooks/alerts.md#toolerrorratehigh
+
+  - interval: 15s
+    input_series:
+      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="success",cause="none"}'
+        values: '0+100x60'
+      - series: 'nile_tool_calls_total{tool="get_fraud_score",outcome="error",cause="service"}'
+        values: '0+1x60'
+      # Wrong calls by the agent are not an outage.
+      - series: 'nile_tool_calls_total{tool="get_merchant_profile",outcome="error",cause="request"}'
+        values: '0+20x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ToolErrorRateHigh
+        exp_alerts: []
+
+  - interval: 1m
+    input_series:
+      # One case a minute for an hour with 1 escalation in 10, then 10 minutes where every case escalates.
+      - series: 'nile_cases_total{outcome="success",source="replayed"}'
+        values: '0+1x70'
+      - series: 'nile_escalations_total{reason="agent"}'
+        values: '0+0.1x60 6+1x10'
+    alert_rule_test:
+      - eval_time: 55m
+        alertname: EscalationSpike
+        exp_alerts: []
+      - eval_time: 68m
+        alertname: EscalationSpike
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: The escalation share is more than twice its one-hour level.
+              runbook: docs/runbooks/alerts.md#escalationspike
+
+  - interval: 15s
+    input_series:
+      # Every case takes between 30 and 60 seconds.
+      - series: 'nile_case_latency_seconds_bucket{source="replayed",le="30"}'
+        values: '0x60'
+      - series: 'nile_case_latency_seconds_bucket{source="replayed",le="60"}'
+        values: '0+1x60'
+      - series: 'nile_case_latency_seconds_bucket{source="replayed",le="+Inf"}'
+        values: '0+1x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CaseLatencyP95High
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: p95 case time is above the 30-second target.
+              runbook: docs/runbooks/alerts.md#caselatencyp95high
+
+  - interval: 15s
+    input_series:
+      - series: 'nile_cases_total{outcome="error",source="live"}'
+        values: '0+1x60'
+      - series: 'nile_cases_total{outcome="success",source="live"}'
+        values: '0+4x60'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CaseErrorRateHigh
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: More than 5% of cases ended in an error instead of a decision or an escalation.
+              runbook: docs/runbooks/alerts.md#caseerrorratehigh
+
+  - interval: 1m
+    input_series:
+      - series: 'nile_guard_blocks_total{kind="injection"}'
+        values: '0 2 4 6 8'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: GuardBlockSurge
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: The guards blocked more than 5 inputs or outputs in 10 minutes, a possible attack.
+              runbook: docs/runbooks/alerts.md#guardblocksurge
