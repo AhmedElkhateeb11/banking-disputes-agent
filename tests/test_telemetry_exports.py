@@ -113,9 +113,15 @@ def test_the_scan_fails_on_a_finding_and_on_an_empty_store(
     assert scan_telemetry.main(["--out", str(tmp_path)]) == 1
 
 
-def test_a_trace_time_is_not_a_card_number_but_a_card_number_is_still_found_there() -> None:
+def test_a_trace_time_may_look_like_a_card_but_may_not_be_a_customers_card() -> None:
     card = "4111111111111111"
     scanner = Scanner({"9999997141301755": "pan"})
     assert not scan(scanner, "trace 1", {"startTimeUnixNano": card})[1]
     assert scan(scanner, "trace 1", {"note": card})[1]
     assert scan(scanner, "trace 1", {"startTimeUnixNano": "9999997141301755"})[1]
+
+
+def test_a_finding_names_the_span_attribute() -> None:
+    planted = {"attributes": [{"key": "audit.reason", "value": {"stringValue": "Call 01012345678"}}]}
+    _, hits = scan(Scanner(private_values()), "trace 1", planted)
+    assert hits == [{"where": "trace 1", "field": "audit.reason", "kind": "pattern"}]

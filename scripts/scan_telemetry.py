@@ -23,8 +23,10 @@ from scripts.stack import LOKI, MOST, PROMETHEUS, find_traces, get, trace, windo
 from services.common.redaction import scrub
 
 ROOT = Path(__file__).resolve().parent.parent
-# Trace times are 19-digit numbers, and one in ten passes the check digit of a card number.
-TIMES = {"startTimeUnixNano", "endTimeUnixNano", "timeUnixNano"}
+# Times and random IDs written by the monitoring tools. By chance some look like a card or phone number, so
+# they are searched for the known customer values only.
+MACHINE = {"startTimeUnixNano", "endTimeUnixNano", "timeUnixNano", "observed_timestamp"}
+MACHINE |= {"traceId", "spanId", "parentSpanId", "trace_id", "span_id"}
 FIELDS = {"customers": ("name", "email", "phone"), "accounts": ("iban",), "cards": ("pan",)}
 
 
@@ -41,9 +43,11 @@ def private_values(world: Path = ROOT / "data" / "world") -> dict[str, str]:
 def strings(value: Any, field: str = "") -> Iterator[tuple[str, str]]:
     """Every text, with the name of the field it is in."""
     if isinstance(value, dict):
+        # A span attribute is {"key": name, "value": {...}}: the name says more than "stringValue".
+        name = str(value["key"]) if set(value) == {"key", "value"} else ""
         for key, item in value.items():
             yield "", str(key)
-            yield from strings(item, str(key))
+            yield from strings(item, name or (field if key.endswith("Value") else str(key)))
     elif isinstance(value, list):
         for item in value:
             yield from strings(item, field)
@@ -61,7 +65,7 @@ class Scanner:
 
     def kinds(self, field: str, text: str) -> set[str]:
         found = {self.private[hit] for hit in self.pattern.findall(text.casefold())}
-        if field in TIMES and text.isdigit():
+        if field in MACHINE:
             return found
         if text not in self.seen:  # most strings repeat thousands of times
             self.seen[text] = scrub(text) != text
@@ -70,7 +74,11 @@ class Scanner:
 
 def scan(scanner: Scanner, place: str, data: Any) -> tuple[int, list[dict[str, str]]]:
     texts = list(strings(data))
-    return len(texts), [{"where": place, "kind": k} for t in texts for k in sorted(scanner.kinds(*t))]
+    return len(texts), [
+        {"where": place, "field": field, "kind": kind}
+        for field, text in texts
+        for kind in sorted(scanner.kinds(field, text))
+    ]
 
 
 def stored(minutes: int) -> Iterator[tuple[str, str, Any]]:
