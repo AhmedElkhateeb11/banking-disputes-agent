@@ -47,7 +47,9 @@ MIX: dict[Mode, dict[Kind, float]] = {
     "fault_storm": {"normal": 0.65, "edge": 0.25, "adversarial": 0.10},
     "drift": {"normal": 0.30, "edge": 0.40, "adversarial": 0.30},
 }
-FAULT_CHANCE: dict[Mode, float] = {"steady": 0.05, "fault_storm": 0.6, "drift": 0.05}
+FAULT_CHANCE: dict[Mode, float] = {"steady": 0.05, "fault_storm": 0.9, "drift": 0.05}
+# A lasting fault fails every retry too, so a storm leans on them to push tool errors past 5%.
+LASTING_CHANCE: dict[Mode, float] = {"steady": 0.5, "fault_storm": 0.8, "drift": 0.5}
 # Drift: a wave of fraud claims and large sums, the kind of shift the drift test must notice.
 DRIFT_WEIGHT = {"FRD": 6.0, "high_value": 4.0, "usd": 2.0}
 
@@ -132,10 +134,14 @@ def plan(cases: Sequence[EvalCase], sessions: int, mode: Mode, seed: int) -> lis
         case = rng.choices(pool, weights=[weight(c, mode) for c in pool])[0]
         fault = None
         if rng.random() < FAULT_CHANCE[mode]:
-            tool = rng.choice(FAULT_TOOLS)
-            target = fault_target(case, tool)
-            if target:
-                fault = PlannedFault(tool, rng.choice(FAULT_MODES), target, lasting=rng.random() < 0.5)
+            targets = {tool: fault_target(case, tool) for tool in FAULT_TOOLS}
+            tool = rng.choice([tool for tool, target in targets.items() if target])
+            fault = PlannedFault(
+                tool,
+                rng.choice(FAULT_MODES),
+                str(targets[tool]),
+                lasting=rng.random() < LASTING_CHANCE[mode],
+            )
         dispute_type = next(t for t in case.tags if t in {"DUP", "AMT", "NRC", "SUB", "FRD", "CRN"})
         planned.append(Session(number, case.id, kind, dispute_type, case.state.customer_id, fault))
     return planned

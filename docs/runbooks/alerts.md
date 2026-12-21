@@ -25,7 +25,7 @@ Each run writes `results/simulator/<time>_<mode>.json`. The file holds the seed,
 
 The simulator opens a real bank case for each session, from the train and dev eval cases only. The mix is 65% normal, 25% edge and 10% adversarial; drift mode raises the adversarial share and adds fraud claims and large sums. The agent service then works the case over HTTP, as it would for an analyst.
 
-Some sessions get a fault on one tool for that session's own customer, account, purchase or document. A steady run breaks 5% of sessions and a fault storm breaks 60%. The faults are timeout, 500 error, malformed JSON, wrong schema, empty result and slow response. Half of them hit one call only, which a retry can absorb; the other half last the whole session.
+Some sessions get a fault on one tool for that session's own customer, account, purchase or document. A steady run breaks 5% of sessions and a fault storm breaks 90%. The faults are timeout, 500 error, malformed JSON, wrong schema, empty result and slow response. Some hit one call only, which a retry can absorb; the rest last the whole session. In a steady run half the faults last; in a storm 80% do, which is what pushes tool errors past the 5% alert line.
 
 ### Running without a GPU
 
@@ -47,3 +47,18 @@ More than 5% of cases ended in an error instead of a decision or an escalation. 
 
 ### GuardBlockSurge
 The guards blocked more than 5 inputs or outputs in 10 minutes. That points to an attack, such as a batch of documents with injected instructions.
+
+## Proof that the alerts fire
+
+On 21 December 2026 (no GPU, saved answers), one hour of steady traffic was followed by a fault storm:
+
+1. Steady: `--mode steady --sessions 900 --per-minute 15 --seed 11`. Escalation 15.6%, case errors 0.9%. Result: `results/simulator/20261221T000010Z_steady.json`.
+2. Fault storm: `--mode fault_storm --sessions 240 --per-minute 30 --seed 12`. 210 of 240 sessions had a fault, escalation 73.8%, p95 12.6 s. Result: `results/simulator/20261221T010904Z_fault_storm.json`.
+
+EscalationSpike fired at 01:04 UTC, during the earlier storm described below, and stayed firing through this one. ToolErrorRateHigh fired at 01:10, with tool errors at 7.1%. The storm result file records SHA 63f3b22 because it ran before the heavier storm settings were committed; those settings are in the commit that adds this section. The alert states are in `results/simulator/20261221T011101Z_alerts_firing.json`, the hour of `ALERTS` history in `results/simulator/20261221T011717Z_alerts_history.json`, and the Grafana page in the screenshot below.
+
+![Grafana alert rules with ToolErrorRateHigh and EscalationSpike firing](img/alerts_firing.png)
+
+An earlier storm with 60% faulty sessions (`results/simulator/20261221T010013Z_fault_storm.json`) fired EscalationSpike but only reached 4.4% tool errors, so the storm was made heavier.
+
+CaseLatencyP95High needs a live model: a replayed case takes 0.2 s, while a case with the model takes 60 to 77 s. GuardBlockSurge waits for the input and output guards.

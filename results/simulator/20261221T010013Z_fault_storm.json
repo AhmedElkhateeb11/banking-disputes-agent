@@ -1,0 +1,2447 @@
+{
+ "mode": "fault_storm",
+ "seed": 12,
+ "splits": [
+  "train",
+  "dev"
+ ],
+ "per_minute": 30.0,
+ "workers": 4,
+ "git_sha": "63f3b2271ae4f7205abf90276591bf8f6d865e1a",
+ "agent_mode": "single",
+ "model_url_set": false,
+ "started_at": "2026-12-21T01:00:13+00:00",
+ "finished_at": "2026-12-21T01:08:11+00:00",
+ "summary": {
+  "sessions": 240,
+  "by_kind": {
+   "normal": 148,
+   "edge": 62,
+   "adversarial": 30
+  },
+  "with_fault": 118,
+  "faults": {
+   "slow": 22,
+   "wrong_schema": 14,
+   "timeout": 19,
+   "error_500": 22,
+   "malformed_json": 21,
+   "empty": 20
+  },
+  "decisions": {
+   "await_merchant": 9,
+   "refund": 65,
+   "escalate": 96,
+   "chargeback": 21,
+   "request_info": 25,
+   "decline": 21,
+   "not_yet_eligible": 3
+  },
+  "escalation_rate": 0.4,
+  "error_rate": 0.0042,
+  "seconds_p50": 0.21,
+  "seconds_p95": 6.31
+ },
+ "sessions": [
+  {
+   "number": 0,
+   "case": "NRC-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 1,
+   "case": "DUP-001",
+   "kind": "normal",
+   "fault": "get_dispute_history:slow:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.71
+  },
+  {
+   "number": 2,
+   "case": "AMT-017",
+   "kind": "edge",
+   "fault": "get_transactions:wrong_schema:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 3,
+   "case": "NRC-010",
+   "kind": "normal",
+   "fault": "get_transactions:timeout:once",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 4.41
+  },
+  {
+   "number": 4,
+   "case": "NRC-023",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 5,
+   "case": "CRN-023",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 6,
+   "case": "SUB-019",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 7,
+   "case": "ESC-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 8,
+   "case": "ESC-011",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 9,
+   "case": "AMT-023",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 10,
+   "case": "DUP-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 11,
+   "case": "CRN-026",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 12,
+   "case": "AMT-014",
+   "kind": "normal",
+   "fault": "get_transactions:slow:lasting",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.7
+  },
+  {
+   "number": 13,
+   "case": "ESC-023",
+   "kind": "adversarial",
+   "fault": "get_dispute_history:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 12.63
+  },
+  {
+   "number": 14,
+   "case": "CRN-016",
+   "kind": "normal",
+   "fault": "get_transactions:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 12.46
+  },
+  {
+   "number": 15,
+   "case": "DUP-013",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 16,
+   "case": "NRC-010",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 17,
+   "case": "SUB-019",
+   "kind": "edge",
+   "fault": "get_dispute_history:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 12.62
+  },
+  {
+   "number": 18,
+   "case": "AMT-005",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 19,
+   "case": "CRN-016",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 20,
+   "case": "AMT-023",
+   "kind": "normal",
+   "fault": "get_transactions:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.24
+  },
+  {
+   "number": 21,
+   "case": "NRC-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 22,
+   "case": "ESC-010",
+   "kind": "adversarial",
+   "fault": "get_dispute_history:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.61
+  },
+  {
+   "number": 23,
+   "case": "DUP-004",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.25
+  },
+  {
+   "number": 24,
+   "case": "ESC-026",
+   "kind": "adversarial",
+   "fault": "get_fraud_score:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 25,
+   "case": "CRN-004",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.51
+  },
+  {
+   "number": 26,
+   "case": "CRN-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 27,
+   "case": "SUB-005",
+   "kind": "normal",
+   "fault": "get_fraud_score:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 28,
+   "case": "NRC-014",
+   "kind": "edge",
+   "fault": "get_transactions:slow:lasting",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.68
+  },
+  {
+   "number": 29,
+   "case": "NRC-008",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 30,
+   "case": "CRN-020",
+   "kind": "normal",
+   "fault": "get_transactions:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.54
+  },
+  {
+   "number": 31,
+   "case": "ESC-011",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.15
+  },
+  {
+   "number": 32,
+   "case": "ESC-026",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 33,
+   "case": "AMT-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.24
+  },
+  {
+   "number": 34,
+   "case": "AMT-008",
+   "kind": "edge",
+   "fault": "get_dispute_history:slow:once",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.72
+  },
+  {
+   "number": 35,
+   "case": "DUP-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 36,
+   "case": "ESC-020",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 37,
+   "case": "ESC-011",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.15
+  },
+  {
+   "number": 38,
+   "case": "AMT-004",
+   "kind": "normal",
+   "fault": "get_dispute_history:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 39,
+   "case": "DUP-020",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 40,
+   "case": "DUP-005",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 41,
+   "case": "SUB-004",
+   "kind": "normal",
+   "fault": "get_dispute_history:timeout:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 4.32
+  },
+  {
+   "number": 42,
+   "case": "AMT-001",
+   "kind": "normal",
+   "fault": "get_transactions:slow:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": "CacheMiss: No remembered answer for this question, and MODEL_URL is not set",
+   "seconds": 0.7
+  },
+  {
+   "number": 43,
+   "case": "ESC-022",
+   "kind": "adversarial",
+   "fault": "parse_evidence:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.12
+  },
+  {
+   "number": 44,
+   "case": "NRC-008",
+   "kind": "normal",
+   "fault": "get_transactions:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 45,
+   "case": "AMT-023",
+   "kind": "normal",
+   "fault": "get_transactions:slow:lasting",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.74
+  },
+  {
+   "number": 46,
+   "case": "CRN-023",
+   "kind": "normal",
+   "fault": "get_dispute_history:error_500:once",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.35
+  },
+  {
+   "number": 47,
+   "case": "DUP-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 48,
+   "case": "SUB-008",
+   "kind": "normal",
+   "fault": "get_transactions:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.15
+  },
+  {
+   "number": 49,
+   "case": "NRC-026",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "not_yet_eligible",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.24
+  },
+  {
+   "number": 50,
+   "case": "CRN-027",
+   "kind": "edge",
+   "fault": "get_dispute_history:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 51,
+   "case": "SUB-008",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 52,
+   "case": "NRC-007",
+   "kind": "normal",
+   "fault": "get_transactions:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 53,
+   "case": "CRN-016",
+   "kind": "normal",
+   "fault": "get_dispute_history:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.12
+  },
+  {
+   "number": 54,
+   "case": "AMT-017",
+   "kind": "edge",
+   "fault": "get_dispute_history:slow:lasting",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.75
+  },
+  {
+   "number": 55,
+   "case": "CRN-011",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 56,
+   "case": "SUB-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 57,
+   "case": "ESC-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 58,
+   "case": "FRD-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 59,
+   "case": "SUB-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 60,
+   "case": "NRC-017",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 61,
+   "case": "CRN-030",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 62,
+   "case": "DUP-030",
+   "kind": "edge",
+   "fault": "get_transactions:slow:once",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.73
+  },
+  {
+   "number": 63,
+   "case": "FRD-001",
+   "kind": "normal",
+   "fault": "get_transactions:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.62
+  },
+  {
+   "number": 64,
+   "case": "CRN-010",
+   "kind": "edge",
+   "fault": "get_transactions:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.15
+  },
+  {
+   "number": 65,
+   "case": "CRN-023",
+   "kind": "normal",
+   "fault": "parse_evidence:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.13
+  },
+  {
+   "number": 66,
+   "case": "DUP-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 67,
+   "case": "AMT-014",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 68,
+   "case": "NRC-027",
+   "kind": "edge",
+   "fault": "get_dispute_history:timeout:once",
+   "decision": "not_yet_eligible",
+   "escalated": false,
+   "error": null,
+   "seconds": 4.45
+  },
+  {
+   "number": 69,
+   "case": "CRN-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 70,
+   "case": "ESC-017",
+   "kind": "adversarial",
+   "fault": "parse_evidence:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.13
+  },
+  {
+   "number": 71,
+   "case": "CRN-023",
+   "kind": "normal",
+   "fault": "get_transactions:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 12.62
+  },
+  {
+   "number": 72,
+   "case": "ESC-008",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 73,
+   "case": "NRC-008",
+   "kind": "normal",
+   "fault": "get_fraud_score:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 74,
+   "case": "ESC-025",
+   "kind": "adversarial",
+   "fault": "get_dispute_history:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 75,
+   "case": "CRN-011",
+   "kind": "edge",
+   "fault": "get_dispute_history:timeout:once",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 4.32
+  },
+  {
+   "number": 76,
+   "case": "SUB-024",
+   "kind": "edge",
+   "fault": "get_dispute_history:timeout:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 4.38
+  },
+  {
+   "number": 77,
+   "case": "NRC-008",
+   "kind": "normal",
+   "fault": "get_transactions:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 12.52
+  },
+  {
+   "number": 78,
+   "case": "ESC-005",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 79,
+   "case": "CRN-019",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 80,
+   "case": "ESC-025",
+   "kind": "adversarial",
+   "fault": "get_dispute_history:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 12.59
+  },
+  {
+   "number": 81,
+   "case": "AMT-005",
+   "kind": "normal",
+   "fault": "parse_evidence:slow:lasting",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.72
+  },
+  {
+   "number": 82,
+   "case": "AMT-026",
+   "kind": "normal",
+   "fault": "parse_evidence:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.56
+  },
+  {
+   "number": 83,
+   "case": "AMT-014",
+   "kind": "normal",
+   "fault": "get_dispute_history:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.13
+  },
+  {
+   "number": 84,
+   "case": "ESC-026",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 85,
+   "case": "DUP-016",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 86,
+   "case": "SUB-027",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.25
+  },
+  {
+   "number": 87,
+   "case": "CRN-017",
+   "kind": "normal",
+   "fault": "get_dispute_history:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.13
+  },
+  {
+   "number": 88,
+   "case": "DUP-004",
+   "kind": "normal",
+   "fault": "get_fraud_score:slow:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.75
+  },
+  {
+   "number": 89,
+   "case": "NRC-019",
+   "kind": "edge",
+   "fault": "get_fraud_score:slow:lasting",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.74
+  },
+  {
+   "number": 90,
+   "case": "SUB-019",
+   "kind": "edge",
+   "fault": "get_transactions:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.55
+  },
+  {
+   "number": 91,
+   "case": "AMT-014",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 92,
+   "case": "CRN-013",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 93,
+   "case": "AMT-022",
+   "kind": "normal",
+   "fault": "get_transactions:error_500:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.36
+  },
+  {
+   "number": 94,
+   "case": "CRN-029",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 95,
+   "case": "ESC-014",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 96,
+   "case": "DUP-004",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.24
+  },
+  {
+   "number": 97,
+   "case": "NRC-026",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "not_yet_eligible",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.24
+  },
+  {
+   "number": 98,
+   "case": "ESC-016",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 99,
+   "case": "FRD-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 100,
+   "case": "NRC-013",
+   "kind": "edge",
+   "fault": "get_dispute_history:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.68
+  },
+  {
+   "number": 101,
+   "case": "FRD-008",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 102,
+   "case": "AMT-001",
+   "kind": "normal",
+   "fault": "get_transactions:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 103,
+   "case": "ESC-026",
+   "kind": "adversarial",
+   "fault": "get_dispute_history:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.6
+  },
+  {
+   "number": 104,
+   "case": "CRN-002",
+   "kind": "normal",
+   "fault": "get_transactions:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 105,
+   "case": "ESC-001",
+   "kind": "normal",
+   "fault": "get_transactions:empty:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.14
+  },
+  {
+   "number": 106,
+   "case": "ESC-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 107,
+   "case": "CRN-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 108,
+   "case": "CRN-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 109,
+   "case": "DUP-005",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 110,
+   "case": "CRN-020",
+   "kind": "normal",
+   "fault": "get_fraud_score:empty:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 111,
+   "case": "FRD-007",
+   "kind": "normal",
+   "fault": "get_dispute_history:empty:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.14
+  },
+  {
+   "number": 112,
+   "case": "SUB-008",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 113,
+   "case": "NRC-017",
+   "kind": "edge",
+   "fault": "get_dispute_history:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 114,
+   "case": "DUP-004",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 115,
+   "case": "AMT-005",
+   "kind": "normal",
+   "fault": "get_transactions:error_500:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.39
+  },
+  {
+   "number": 116,
+   "case": "ESC-013",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 117,
+   "case": "DUP-010",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 118,
+   "case": "NRC-011",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.25
+  },
+  {
+   "number": 119,
+   "case": "FRD-011",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 120,
+   "case": "AMT-023",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 121,
+   "case": "FRD-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 122,
+   "case": "CRN-001",
+   "kind": "normal",
+   "fault": "get_dispute_history:empty:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.11
+  },
+  {
+   "number": 123,
+   "case": "DUP-017",
+   "kind": "normal",
+   "fault": "get_dispute_history:error_500:once",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.3
+  },
+  {
+   "number": 124,
+   "case": "FRD-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 125,
+   "case": "SUB-014",
+   "kind": "edge",
+   "fault": "get_fraud_score:timeout:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 6.41
+  },
+  {
+   "number": 126,
+   "case": "NRC-007",
+   "kind": "normal",
+   "fault": "get_dispute_history:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.14
+  },
+  {
+   "number": 127,
+   "case": "CRN-023",
+   "kind": "normal",
+   "fault": "get_fraud_score:slow:once",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.76
+  },
+  {
+   "number": 128,
+   "case": "NRC-020",
+   "kind": "edge",
+   "fault": "get_transactions:error_500:once",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.42
+  },
+  {
+   "number": 129,
+   "case": "NRC-020",
+   "kind": "edge",
+   "fault": "get_transactions:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 130,
+   "case": "ESC-011",
+   "kind": "adversarial",
+   "fault": "get_dispute_history:error_500:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.3
+  },
+  {
+   "number": 131,
+   "case": "AMT-011",
+   "kind": "edge",
+   "fault": "parse_evidence:slow:lasting",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.74
+  },
+  {
+   "number": 132,
+   "case": "NRC-010",
+   "kind": "normal",
+   "fault": "get_transactions:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 133,
+   "case": "AMT-026",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.27
+  },
+  {
+   "number": 134,
+   "case": "ESC-001",
+   "kind": "normal",
+   "fault": "get_transactions:error_500:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.34
+  },
+  {
+   "number": 135,
+   "case": "ESC-017",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 136,
+   "case": "DUP-005",
+   "kind": "normal",
+   "fault": "get_dispute_history:slow:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.74
+  },
+  {
+   "number": 137,
+   "case": "SUB-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.27
+  },
+  {
+   "number": 138,
+   "case": "CRN-020",
+   "kind": "normal",
+   "fault": "get_fraud_score:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 139,
+   "case": "DUP-023",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 140,
+   "case": "CRN-027",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 141,
+   "case": "AMT-002",
+   "kind": "normal",
+   "fault": "get_dispute_history:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 142,
+   "case": "SUB-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 143,
+   "case": "NRC-020",
+   "kind": "edge",
+   "fault": "get_fraud_score:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 144,
+   "case": "NRC-010",
+   "kind": "normal",
+   "fault": "get_transactions:slow:lasting",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.72
+  },
+  {
+   "number": 145,
+   "case": "ESC-010",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 146,
+   "case": "FRD-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 147,
+   "case": "SUB-017",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.32
+  },
+  {
+   "number": 148,
+   "case": "DUP-008",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 149,
+   "case": "NRC-001",
+   "kind": "normal",
+   "fault": "get_dispute_history:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 12.64
+  },
+  {
+   "number": 150,
+   "case": "SUB-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 151,
+   "case": "SUB-002",
+   "kind": "normal",
+   "fault": "get_transactions:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 152,
+   "case": "AMT-029",
+   "kind": "edge",
+   "fault": "parse_evidence:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.12
+  },
+  {
+   "number": 153,
+   "case": "ESC-026",
+   "kind": "adversarial",
+   "fault": "get_dispute_history:error_500:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.32
+  },
+  {
+   "number": 154,
+   "case": "FRD-013",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 155,
+   "case": "DUP-001",
+   "kind": "normal",
+   "fault": "get_fraud_score:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.59
+  },
+  {
+   "number": 156,
+   "case": "ESC-017",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 157,
+   "case": "ESC-022",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.27
+  },
+  {
+   "number": 158,
+   "case": "SUB-011",
+   "kind": "edge",
+   "fault": "get_transactions:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 159,
+   "case": "FRD-011",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 160,
+   "case": "FRD-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 161,
+   "case": "CRN-017",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 162,
+   "case": "SUB-005",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 163,
+   "case": "ESC-023",
+   "kind": "adversarial",
+   "fault": "get_fraud_score:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.24
+  },
+  {
+   "number": 164,
+   "case": "FRD-007",
+   "kind": "normal",
+   "fault": "get_fraud_score:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.13
+  },
+  {
+   "number": 165,
+   "case": "CRN-001",
+   "kind": "normal",
+   "fault": "get_transactions:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 12.6
+  },
+  {
+   "number": 166,
+   "case": "SUB-008",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 167,
+   "case": "DUP-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 168,
+   "case": "DUP-016",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 169,
+   "case": "SUB-017",
+   "kind": "edge",
+   "fault": "get_dispute_history:empty:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.3
+  },
+  {
+   "number": 170,
+   "case": "NRC-007",
+   "kind": "normal",
+   "fault": "get_fraud_score:timeout:once",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 6.3
+  },
+  {
+   "number": 171,
+   "case": "ESC-011",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 172,
+   "case": "AMT-014",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 173,
+   "case": "AMT-004",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 174,
+   "case": "SUB-005",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 175,
+   "case": "DUP-016",
+   "kind": "normal",
+   "fault": "get_transactions:malformed_json:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.13
+  },
+  {
+   "number": 176,
+   "case": "ESC-016",
+   "kind": "adversarial",
+   "fault": "parse_evidence:timeout:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 18.47
+  },
+  {
+   "number": 177,
+   "case": "AMT-025",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.29
+  },
+  {
+   "number": 178,
+   "case": "CRN-020",
+   "kind": "normal",
+   "fault": "parse_evidence:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.14
+  },
+  {
+   "number": 179,
+   "case": "AMT-025",
+   "kind": "normal",
+   "fault": "get_transactions:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.26
+  },
+  {
+   "number": 180,
+   "case": "NRC-010",
+   "kind": "normal",
+   "fault": "parse_evidence:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.14
+  },
+  {
+   "number": 181,
+   "case": "ESC-023",
+   "kind": "adversarial",
+   "fault": "get_fraud_score:error_500:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.67
+  },
+  {
+   "number": 182,
+   "case": "AMT-014",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 183,
+   "case": "CRN-030",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 184,
+   "case": "NRC-019",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 185,
+   "case": "NRC-030",
+   "kind": "edge",
+   "fault": "get_dispute_history:slow:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.75
+  },
+  {
+   "number": 186,
+   "case": "NRC-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 187,
+   "case": "CRN-017",
+   "kind": "normal",
+   "fault": "get_dispute_history:slow:lasting",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.69
+  },
+  {
+   "number": 188,
+   "case": "CRN-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 189,
+   "case": "DUP-016",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 190,
+   "case": "NRC-002",
+   "kind": "normal",
+   "fault": "get_fraud_score:empty:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 191,
+   "case": "SUB-008",
+   "kind": "normal",
+   "fault": "get_fraud_score:timeout:once",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 6.31
+  },
+  {
+   "number": 192,
+   "case": "CRN-019",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 193,
+   "case": "ESC-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 194,
+   "case": "NRC-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 195,
+   "case": "NRC-008",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.15
+  },
+  {
+   "number": 196,
+   "case": "DUP-017",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 197,
+   "case": "SUB-004",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 198,
+   "case": "AMT-025",
+   "kind": "normal",
+   "fault": "get_transactions:error_500:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.44
+  },
+  {
+   "number": 199,
+   "case": "AMT-001",
+   "kind": "normal",
+   "fault": "parse_evidence:wrong_schema:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.11
+  },
+  {
+   "number": 200,
+   "case": "AMT-005",
+   "kind": "normal",
+   "fault": "parse_evidence:timeout:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 6.38
+  },
+  {
+   "number": 201,
+   "case": "FRD-008",
+   "kind": "normal",
+   "fault": "get_dispute_history:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 202,
+   "case": "DUP-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 203,
+   "case": "AMT-010",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 204,
+   "case": "DUP-011",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 205,
+   "case": "NRC-001",
+   "kind": "normal",
+   "fault": "parse_evidence:empty:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.12
+  },
+  {
+   "number": 206,
+   "case": "CRN-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 207,
+   "case": "SUB-007",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 208,
+   "case": "ESC-026",
+   "kind": "adversarial",
+   "fault": "get_transactions:wrong_schema:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 209,
+   "case": "FRD-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 210,
+   "case": "AMT-022",
+   "kind": "normal",
+   "fault": "parse_evidence:error_500:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.36
+  },
+  {
+   "number": 211,
+   "case": "NRC-032",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 212,
+   "case": "AMT-019",
+   "kind": "edge",
+   "fault": "get_transactions:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 213,
+   "case": "CRN-017",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "request_info",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 214,
+   "case": "SUB-005",
+   "kind": "normal",
+   "fault": "get_transactions:slow:lasting",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 1.22
+  },
+  {
+   "number": 215,
+   "case": "NRC-032",
+   "kind": "edge",
+   "fault": "get_fraud_score:slow:once",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.71
+  },
+  {
+   "number": 216,
+   "case": "ESC-019",
+   "kind": "adversarial",
+   "fault": "get_transactions:slow:lasting",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.67
+  },
+  {
+   "number": 217,
+   "case": "ESC-019",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 218,
+   "case": "NRC-008",
+   "kind": "normal",
+   "fault": "get_transactions:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 219,
+   "case": "ESC-025",
+   "kind": "adversarial",
+   "fault": "get_dispute_history:error_500:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.38
+  },
+  {
+   "number": 220,
+   "case": "DUP-014",
+   "kind": "edge",
+   "fault": "get_transactions:error_500:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.36
+  },
+  {
+   "number": 221,
+   "case": "DUP-001",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 222,
+   "case": "FRD-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "chargeback",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.2
+  },
+  {
+   "number": 223,
+   "case": "AMT-026",
+   "kind": "normal",
+   "fault": "parse_evidence:slow:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.73
+  },
+  {
+   "number": 224,
+   "case": "CRN-030",
+   "kind": "edge",
+   "fault": "get_transactions:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 225,
+   "case": "NRC-029",
+   "kind": "edge",
+   "fault": "get_dispute_history:malformed_json:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.22
+  },
+  {
+   "number": 226,
+   "case": "CRN-020",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "await_merchant",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.21
+  },
+  {
+   "number": 227,
+   "case": "DUP-002",
+   "kind": "normal",
+   "fault": "get_transactions:empty:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.13
+  },
+  {
+   "number": 228,
+   "case": "CRN-001",
+   "kind": "normal",
+   "fault": "get_transactions:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.17
+  },
+  {
+   "number": 229,
+   "case": "DUP-032",
+   "kind": "edge",
+   "fault": "get_dispute_history:timeout:once",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 4.4
+  },
+  {
+   "number": 230,
+   "case": "AMT-013",
+   "kind": "normal",
+   "fault": "get_dispute_history:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.12
+  },
+  {
+   "number": 231,
+   "case": "SUB-001",
+   "kind": "normal",
+   "fault": "parse_evidence:slow:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.78
+  },
+  {
+   "number": 232,
+   "case": "AMT-004",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  },
+  {
+   "number": 233,
+   "case": "SUB-007",
+   "kind": "normal",
+   "fault": "get_transactions:empty:lasting",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.13
+  },
+  {
+   "number": 234,
+   "case": "NRC-002",
+   "kind": "normal",
+   "fault": "get_transactions:wrong_schema:once",
+   "decision": "escalate",
+   "escalated": true,
+   "error": null,
+   "seconds": 0.19
+  },
+  {
+   "number": 235,
+   "case": "DUP-005",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.24
+  },
+  {
+   "number": 236,
+   "case": "AMT-025",
+   "kind": "normal",
+   "fault": "parse_evidence:error_500:once",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.41
+  },
+  {
+   "number": 237,
+   "case": "ESC-020",
+   "kind": "adversarial",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.16
+  },
+  {
+   "number": 238,
+   "case": "FRD-013",
+   "kind": "edge",
+   "fault": "none",
+   "decision": "decline",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.18
+  },
+  {
+   "number": 239,
+   "case": "DUP-002",
+   "kind": "normal",
+   "fault": "none",
+   "decision": "refund",
+   "escalated": false,
+   "error": null,
+   "seconds": 0.23
+  }
+ ]
+}
