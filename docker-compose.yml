@@ -268,7 +268,9 @@ services:
     volumes:
       - ./monitoring/tempo.yaml:/etc/tempo.yaml:ro
       - traces:/var/tempo
-    mem_limit: 512m
+    # Reading many traces at once needs more than collecting them. Go frees memory early below its own limit.
+    environment: {GOMEMLIMIT: 800MiB}
+    mem_limit: 1g
 
   loki:
     <<: *restricted

@@ -111,3 +111,11 @@ def test_the_scan_fails_on_a_finding_and_on_an_empty_store(
 ) -> None:
     monkeypatch.setattr(scan_telemetry, "stored", lambda _: iter(telemetry))
     assert scan_telemetry.main(["--out", str(tmp_path)]) == 1
+
+
+def test_a_trace_time_is_not_a_card_number_but_a_card_number_is_still_found_there() -> None:
+    card = "4111111111111111"
+    scanner = Scanner({"9999997141301755": "pan"})
+    assert not scan(scanner, "trace 1", {"startTimeUnixNano": card})[1]
+    assert scan(scanner, "trace 1", {"note": card})[1]
+    assert scan(scanner, "trace 1", {"startTimeUnixNano": "9999997141301755"})[1]

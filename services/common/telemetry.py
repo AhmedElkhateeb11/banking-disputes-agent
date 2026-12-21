@@ -225,6 +225,8 @@ def case_request(case_id: str, agent: str, *, private_names: tuple[str, ...] = (
                 _signals.cases.add(1, {"outcome": state.outcome, "source": state.source})
                 _signals.cost.record(state.cost)
                 _signals.latency["case"].record(time.perf_counter() - start, {"source": state.source})
+                level = logging.ERROR if state.outcome == "error" else logging.INFO
+                logger.log(level, "case finished: %s", state.outcome, extra={"agent": agent})
     finally:
         private_case.reset(identifier)
         names.reset(privacy)
@@ -267,6 +269,7 @@ def report_tool_error(error_code: str) -> None:
     code = error_code if re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", error_code) else "other"
     active.span.set_attribute("error.type", code)
     active.span.set_status(StatusCode.ERROR)
+    logger.warning("tool call failed: %s", code, extra={"cause": active.cause})
 
 
 @contextmanager
@@ -352,6 +355,7 @@ def escalation(reason: str) -> None:
     if case:
         case.outcome = "escalated"
     _signals.escalations.add(1, {"reason": _category(reason)})
+    logger.warning("case escalated: %s", _category(reason))
 
 
 def drift_score(feature: str, test: str, score: float, drifted: bool) -> None:
@@ -363,3 +367,4 @@ def drift_score(feature: str, test: str, score: float, drifted: bool) -> None:
 
 def guard_block(kind: str) -> None:
     _signals.blocks.add(1, {"kind": _category(kind)})
+    logger.warning("guard blocked: %s", _category(kind))

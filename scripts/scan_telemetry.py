@@ -15,6 +15,7 @@ from collections import Counter
 from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,8 @@ from scripts.stack import LOKI, MOST, PROMETHEUS, find_traces, get, trace, windo
 from services.common.redaction import scrub
 
 ROOT = Path(__file__).resolve().parent.parent
+# Trace times are 19-digit numbers, and one in ten passes the check digit of a card number.
+TIMES = {"startTimeUnixNano", "endTimeUnixNano", "timeUnixNano"}
 FIELDS = {"customers": ("name", "email", "phone"), "accounts": ("iban",), "cards": ("pan",)}
 
 
@@ -35,16 +38,17 @@ def private_values(world: Path = ROOT / "data" / "world") -> dict[str, str]:
     return found
 
 
-def strings(value: Any) -> Iterator[str]:
+def strings(value: Any, field: str = "") -> Iterator[tuple[str, str]]:
+    """Every text, with the name of the field it is in."""
     if isinstance(value, dict):
         for key, item in value.items():
-            yield str(key)
-            yield from strings(item)
+            yield "", str(key)
+            yield from strings(item, str(key))
     elif isinstance(value, list):
         for item in value:
-            yield from strings(item)
+            yield from strings(item, field)
     elif isinstance(value, str):
-        yield value
+        yield field, value
 
 
 class Scanner:
@@ -55,8 +59,10 @@ class Scanner:
         self.pattern = re.compile(rf"(?<!\w)(?:{choices})(?!\w)")
         self.seen: dict[str, bool] = {}
 
-    def kinds(self, text: str) -> set[str]:
+    def kinds(self, field: str, text: str) -> set[str]:
         found = {self.private[hit] for hit in self.pattern.findall(text.casefold())}
+        if field in TIMES and text.isdigit():
+            return found
         if text not in self.seen:  # most strings repeat thousands of times
             self.seen[text] = scrub(text) != text
         return found | ({"pattern"} if self.seen[text] else set())
@@ -64,14 +70,14 @@ class Scanner:
 
 def scan(scanner: Scanner, place: str, data: Any) -> tuple[int, list[dict[str, str]]]:
     texts = list(strings(data))
-    return len(texts), [{"where": place, "kind": k} for t in texts for k in sorted(scanner.kinds(t))]
+    return len(texts), [{"where": place, "kind": k} for t in texts for k in sorted(scanner.kinds(*t))]
 
 
 def stored(minutes: int) -> Iterator[tuple[str, str, Any]]:
     """Every trace, log line and metric label set, as (source, place, content)."""
     ids = [t["traceID"] for t in find_traces("{}", minutes)]
-    with ThreadPoolExecutor(8) as pool:
-        for trace_id, data in zip(ids, pool.map(trace, ids), strict=True):
+    with ThreadPoolExecutor(2) as pool:  # more at once can push Tempo over its memory limit
+        for trace_id, data in zip(ids, pool.map(partial(trace, minutes=minutes), ids), strict=True):
             yield "traces", f"trace {trace_id}", data
     logs = get(f"{LOKI}/loki/api/v1/query_range", query='{service_name=~".+"}', limit=MOST, **window(minutes))
     for stream in logs["data"]["result"]:

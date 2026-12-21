@@ -33,8 +33,12 @@ def test_only_clean_pairs_count_and_a_repeated_case_counts_once() -> None:
         session("C", good, None),
         session("D", good, arm(False, error="CacheMiss: no saved answer")),
     ]
-    assert list(pairs(sessions)) == ["A"]
+    assert list(pairs(sessions)) == ["A", "D"]
     assert pairs(sessions)["A"][1]["success"] is False
+    result = analyse(sessions)
+    assert result["cases_compared"] == 1
+    assert result["no_saved_answer"] == {"live": [], "shadow": ["D"]}
+    assert result["solved_if_missing_counts_as_unsolved"]["cases"] == 2
 
 
 def test_mcnemar_is_the_exact_coin_toss_probability() -> None:

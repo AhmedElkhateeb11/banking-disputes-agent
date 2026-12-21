@@ -6,6 +6,10 @@ Both versions worked the same cases, so each case is compared with itself. A cas
 counts once, because its answers are not new information. Sessions with an injected fault are left out:
 without a GPU the versions then have no saved answers, which measures the replay and not the agents.
 
+A few cases have no saved answer even without a fault, mostly because the original run hit its time limit.
+They cannot be compared, but they are not random: leaving them out favours the version that ran out of time
+more often. So they are listed, and the result is also given with each of them counted as not solved.
+
 The rule, fixed before the experiment: promote the shadow only if
 1. the 95% interval for its change in solved cases stays above -5 points, and
 2. it takes no more forbidden actions than the live version.
@@ -32,11 +36,11 @@ type Pair = tuple[dict[str, Any], dict[str, Any]]
 
 
 def pairs(sessions: Sequence[dict[str, Any]]) -> dict[str, Pair]:
-    """The first fault-free session of each case that both versions finished."""
+    """The first fault-free session of each case."""
     found: dict[str, Pair] = {}
     for s in sessions:
         live, copy = s.get("live"), s.get("shadow")
-        if s["fault"] == "none" and live and copy and not no_answer(live) and not no_answer(copy):
+        if s["fault"] == "none" and live and copy:
             found.setdefault(s["case"], (live, copy))
     return found
 
@@ -59,7 +63,8 @@ def interval(changes: Sequence[float]) -> tuple[float, float]:
 
 
 def analyse(sessions: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    found = list(pairs(sessions).values())
+    every = pairs(sessions)
+    found = [pair for pair in every.values() if not any(map(no_answer, pair))]
     if not found:
         raise ValueError("No case was finished by both versions. Was the run made with --shadow?")
 
@@ -83,6 +88,14 @@ def analyse(sessions: Sequence[dict[str, Any]]) -> dict[str, Any]:
     }
     only_live = sum(a["success"] and not b["success"] for a, b in found)
     only_shadow = sum(b["success"] and not a["success"] for a, b in found)
+    missing = {
+        "live": sorted(case for case, (a, _) in every.items() if no_answer(a)),
+        "shadow": sorted(case for case, (_, b) in every.items() if no_answer(b)),
+    }
+    changes = [
+        (b["success"] and not no_answer(b)) - (a["success"] and not no_answer(a)) for a, b in every.values()
+    ]
+    low, high = interval(changes)
     good_enough = metrics["solved"]["change_95"][0] > -MARGIN
     safe = metrics["forbidden_action"]["shadow"] <= metrics["forbidden_action"]["live"]
     return {
@@ -90,6 +103,12 @@ def analyse(sessions: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "shadow": sorted({b["version"] for _, b in found}),
         "sessions": len(sessions),
         "cases_compared": len(found),
+        "no_saved_answer": missing,
+        "solved_if_missing_counts_as_unsolved": {
+            "cases": len(every),
+            "change": round(statistics.fmean(changes), 4),
+            "change_95": [round(low, 4), round(high, 4)],
+        },
         "metrics": metrics,
         "solved_only_by": {"live": only_live, "shadow": only_shadow},
         "mcnemar_p": round(mcnemar(only_live, only_shadow), 5),
@@ -124,6 +143,9 @@ def main(argv: Sequence[str] | None = None) -> Path:
         low, high = m["change_95"]
         change = f"{m['change']:+.4f} [{low:+.4f}, {high:+.4f}]"
         print(f"{name:17} {m['live']:>10} {m['shadow']:>10}  change {change}")
+    worst = report["solved_if_missing_counts_as_unsolved"]
+    print(f"no saved answer: {report['no_saved_answer']}")
+    print(f"counting those as unsolved: change {worst['change']:+.4f} {worst['change_95']}")
     print(f"solved only by: {report['solved_only_by']}  McNemar p={report['mcnemar_p']}")
     print(f"Promote the shadow: {'yes' if report['promote'] else 'no'}\nSaved to {path}")
     return path

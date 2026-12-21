@@ -31,5 +31,6 @@ def find_traces(query: str, minutes: int) -> list[dict[str, Any]]:
     return found
 
 
-def trace(trace_id: str) -> Any:
-    return get(f"{TEMPO}/api/traces/{trace_id}")
+def trace(trace_id: str, minutes: int) -> Any:
+    """With a time window Tempo opens only the blocks of that time."""
+    return get(f"{TEMPO}/api/traces/{trace_id}", **window(minutes))
