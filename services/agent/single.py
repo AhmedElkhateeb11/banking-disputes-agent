@@ -14,7 +14,19 @@ from services.agent.checks import NEEDS, PAYS, WorkOut, mismatch, missing_lookup
 from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
 from services.agent.escalation import context_package, doubt, limits, over_limit
 from services.agent.model import Model, ModelError, Reply, ToolRequest
-from services.agent.shared import DOWN, PLAN_FIRST, BankFacts, Plan, Stop, problems, refusal, said, shown
+from services.agent.shared import (
+    DOWN,
+    PLAN_FIRST,
+    BankFacts,
+    Plan,
+    Stop,
+    problems,
+    refusal,
+    said,
+    screen,
+    screen_case,
+    shown,
+)
 from services.agent.shared import describe as describe
 from services.common.telemetry import case_request, escalation, graph_node
 from services.tools.client import Client
@@ -126,6 +138,8 @@ class Investigation:
         record, result = await self.client.call(request.name, request.arguments)
         self.bank.calls.append(record)
         self.bank.observe(request.name, result)
+        if why := screen(request.name, request.arguments, result):
+            raise Stop(why)
         return shown(result)
 
     def escalated(self) -> bool:
@@ -188,6 +202,8 @@ class Investigation:
         return proposal, "{}"
 
     async def investigate(self) -> Proposal:
+        if why := screen_case(self.case):
+            raise Stop(why)
         await self.plan()
         with graph_node("investigate", "single"):
             while True:

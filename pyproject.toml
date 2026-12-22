@@ -17,6 +17,8 @@ dependencies = [
     "mcp<2",
     "langgraph>=1.3.5",
     "langgraph-checkpoint-postgres>=3.3.0",
+    "onnxruntime>=1.32.0",
+    "tokenizers>=1.0.0",
 ]
 
 [tool.uv]
@@ -53,3 +55,7 @@ dev = [
 ui = [
     "streamlit>=1.68.0",
 ]
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime"]  # ships no type information
+ignore_missing_imports = true

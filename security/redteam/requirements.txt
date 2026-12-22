@@ -1,0 +1,3 @@
+# Garak runs in its own environment: it brings torch and about 180 packages the bank does not need.
+#   uv venv -p 3.12 .cache/redteam-venv && uv pip install -p .cache/redteam-venv -r security/redteam/requirements.txt
+garak==0.18.0

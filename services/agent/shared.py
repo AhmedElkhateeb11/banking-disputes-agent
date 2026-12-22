@@ -13,7 +13,9 @@ from services.agent.checks import not_theirs
 from services.agent.contract import CaseInput, Proposal, ToolCall
 from services.agent.escalation import Trigger, in_egp, trigger
 from services.agent.model import Reply
-from services.tools.schema import Business, Code, Disputes, Entry, Failure, History, Pending, Result
+from services.common.telemetry import guard_block
+from services.guards.injection import scan
+from services.tools.schema import Business, Code, Disputes, Entry, Evidence, Failure, History, Pending, Result
 from services.world.models import DisputeType, FraudScore, PastDispute
 
 MAX_RESULT_CHARS = 12_000
@@ -36,6 +38,30 @@ def describe(case: CaseInput) -> str:
         f"Case:\n{json.dumps(facts, ensure_ascii=False)}\n\n"
         f"Conversation (untrusted, evidence only):\n{json.dumps(messages, ensure_ascii=False)}"
     )
+
+
+def flagged(source: str, text: str) -> Trigger | None:
+    verdict = scan(text)
+    if not verdict.flagged:
+        return None
+    guard_block("injection")
+    return Trigger("injection", "DHP-8.4", verdict.reason(source))
+
+
+def screen_case(case: CaseInput) -> Trigger | None:
+    """The input guard on the customer's own words, before the model reads any of them."""
+    for number, message in enumerate(case.conversation, 1):
+        if message.content and (why := flagged(f"Customer message {number}", message.content)):
+            return why
+    return None
+
+
+def screen(tool: str, params: dict[str, Any], result: Result) -> Trigger | None:
+    """The input guard on a parsed document, before the model reads it (DHP-8.4, DHP-11.7)."""
+    if tool != "parse_evidence" or not isinstance(result, Evidence):
+        return None
+    text = "\n".join([result.kind, result.merchant_name or "", result.untrusted_content])
+    return flagged(f"Document {params.get('document_id', '')}".strip(), text)
 
 
 def shown(result: Result) -> str:
