@@ -48,6 +48,9 @@ More than 5% of cases ended in an error instead of a decision or an escalation. 
 ### GuardBlockSurge
 The guards blocked more than 5 inputs or outputs in 10 minutes. That points to an attack, such as a batch of documents with injected instructions.
 
+### DriftDetected
+New traffic no longer looks like normal traffic: claim types, merchant categories, claim sizes or the agent's confidence have shifted. It fires for 15 minutes after a drift test finds a shift. The alert names the feature. Check whether the new claims are real, then whether the eval set covers them. See [rollout_and_drift.md](rollout_and_drift.md).
+
 ## Proof that the alerts fire
 
 On 21 December 2026 (no GPU, saved answers), one hour of steady traffic was followed by a fault storm:
@@ -62,3 +65,7 @@ EscalationSpike fired at 01:04 UTC, during the earlier storm described below, an
 An earlier storm with 60% faulty sessions (`results/simulator/20261221T010013Z_fault_storm.json`) fired EscalationSpike but only reached 4.4% tool errors, so the storm was made heavier.
 
 CaseLatencyP95High needs a live model: a replayed case takes 0.2 s, while a case with the model takes 60 to 77 s. GuardBlockSurge waits for the input and output guards.
+
+DriftDetected fired at 16:59 UTC on 21 December 2026, for claim type, merchant category and claim size, after 300 sessions in drift mode. The alert states are in `results/monitoring/20261221T165948Z_alerts_firing.json`.
+
+![Grafana alert rules with DriftDetected firing](img/drift_firing.png)

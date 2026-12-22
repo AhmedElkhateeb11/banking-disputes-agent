@@ -1,0 +1,44 @@
+{
+ "id": "CAND-0ecefe1d",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10058",
+  "account_id": "A-55058",
+  "disputed_txn_ids": [
+   "T-881028"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_transactions:unavailable"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "My NileMart order for 1662.28 EGP never arrived."
+  },
+  {
+   "role": "customer",
+   "content": "",
+   "attachment": "evidence/E-60025_order.eml"
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "c9b4b5ff93c8c8cfcb41697c83eaa1b",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: get_transactions",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

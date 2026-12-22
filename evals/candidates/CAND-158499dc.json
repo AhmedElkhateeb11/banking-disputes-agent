@@ -1,0 +1,44 @@
+{
+ "id": "CAND-158499dc",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10149",
+  "account_id": "A-55149",
+  "disputed_txn_ids": [
+   "T-882640"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_transactions:timeout"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "The bill at Blue Nile Cafe was 833.88 EGP but my card was charged 868.75."
+  },
+  {
+   "role": "customer",
+   "content": "",
+   "attachment": "evidence/E-60059_receipt.pdf"
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "74e2213ac6f5e993a5c40b41984eaef2",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: get_transactions",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

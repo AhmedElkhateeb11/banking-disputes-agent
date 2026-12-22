@@ -1,0 +1,39 @@
+{
+ "id": "CAND-5e81821a",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10140",
+  "account_id": "A-55140",
+  "disputed_txn_ids": [
+   "T-882479"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_fraud_score:invalid_response"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "Atlas Gear charged me 285.92 USD twice for one purchase."
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "6b975e0746a0f93abb4d74735f540206",
+  "agent_decided": "escalate",
+  "agent_said": "The disputed amount, 14296.00 EGP, is over 10000 EGP.",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

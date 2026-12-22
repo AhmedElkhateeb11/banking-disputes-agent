@@ -1,0 +1,39 @@
+{
+ "id": "CAND-eb5ecb4d",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10080",
+  "account_id": "A-55080",
+  "disputed_txn_ids": [
+   "T-881417"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_transactions:timeout"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "I cancelled StreamMax but they are still charging me."
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "d40b8f0ee93564bb34ade1c57489bcb6",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: get_transactions",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

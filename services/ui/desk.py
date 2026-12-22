@@ -274,6 +274,27 @@ def facts(view: CaseView) -> Facts:
     return asyncio.run(gather_facts(view, row["customer_id"], row["account_id"]))
 
 
+def ask_agent(case_id: str, url: str = AGENT_URL) -> AgentRun:
+    try:
+        response = httpx.post(
+            f"{url}/cases/{case_id}/investigate",
+            headers={"x-signature": sign("investigate:" + case_id)},
+            timeout=AGENT_SECONDS,
+            trust_env=False,
+        )
+        response.raise_for_status()
+        return AgentRun.model_validate_json(response.content)
+    except (httpx.HTTPError, ValueError) as error:
+        return AgentRun(proposal=None, error=f"The agent did not answer ({type(error).__name__}).")
+
+
+def save_run(case_id: str, run: AgentRun) -> None:
+    with connect("owner") as db:
+        db.execute(
+            "INSERT INTO agent_runs(case_id,run) VALUES(%s,%s::jsonb)", (case_id, run.model_dump_json())
+        )
+
+
 def investigate(case_id: str, autonomy: Autonomy, analyst: str) -> AgentRun:
     """Let the agent work on a new case. Whatever goes wrong, the analyst gets a record of it."""
     with connect("owner") as db:
@@ -287,21 +308,8 @@ def investigate(case_id: str, autonomy: Autonomy, analyst: str) -> AgentRun:
         if not changed:
             raise NotAllowed("The agent is already working on this case or has finished it.")
         event(db, Identity(case_id, analyst), "start_agent", {"autonomy": autonomy}, "requested", human=True)
-    try:
-        response = httpx.post(
-            f"{AGENT_URL}/cases/{case_id}/investigate",
-            headers={"x-signature": sign("investigate:" + case_id)},
-            timeout=AGENT_SECONDS,
-            trust_env=False,
-        )
-        response.raise_for_status()
-        run = AgentRun.model_validate_json(response.content)
-    except (httpx.HTTPError, ValueError) as error:
-        run = AgentRun(proposal=None, error=f"The agent did not answer ({type(error).__name__}).")
-    with connect("owner") as db:
-        db.execute(
-            "INSERT INTO agent_runs(case_id,run) VALUES(%s,%s::jsonb)", (case_id, run.model_dump_json())
-        )
+    run = ask_agent(case_id)
+    save_run(case_id, run)
     return run
 
 

@@ -11,7 +11,7 @@ SUFFIXES = ("_total", "_bucket", "_sum", "_count")
 
 def sent_metrics() -> set[str]:
     source = (ROOT / "services" / "common" / "telemetry.py").read_text(encoding="utf-8")
-    names = set(re.findall(r'create_(?:counter|histogram)\(\s*"(nile_\w+)"', source))
+    names = set(re.findall(r'create_(?:counter|histogram|gauge)\(\s*"(nile_\w+)"', source))
     names |= {f"nile_{group}_latency_seconds" for group in ("tool", "model", "case")}
     return names
 
@@ -28,6 +28,8 @@ def test_every_alert_watches_a_metric_the_services_send() -> None:
             base = next((name.removesuffix(s) for s in SUFFIXES if name.endswith(s)), name)
             assert base in known, f"{alert['alert']} watches {name}, which nothing sends"
         assert alert["annotations"]["runbook"].startswith("docs/runbooks/alerts.md#")
+        if alert["alert"] != "DriftDetected":  # the shadow agent works on copies, so it must not page anyone
+            assert alert["expr"].count("nile_") == alert["expr"].count('job!="agent-shadow"')
 
 
 def test_prometheus_loads_the_rules() -> None:

@@ -1,0 +1,16 @@
+{
+ "git_sha": "1bf0570d167a95c1488bbaca5c1d83693f0e3e02",
+ "created_at": "2026-12-21T17:06:04+00:00",
+ "minutes": 60,
+ "private_values_searched_for": 1001,
+ "searched": {
+  "traces": 1424,
+  "text fields": 1640644,
+  "log lines": 360,
+  "metric series": 983
+ },
+ "found": 0,
+ "by_kind": {},
+ "examples": [],
+ "clean": true
+}

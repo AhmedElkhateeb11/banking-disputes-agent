@@ -1,0 +1,39 @@
+{
+ "id": "CAND-6319ad70",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10116",
+  "account_id": "A-55116",
+  "disputed_txn_ids": [
+   "T-882061"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:get_transactions:timeout"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "Sahara Wear agreed to refund my 1470.35 EGP, but I never got the money."
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "c9b6d575c56df3d74ac1c2d6b9f49b0d",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: get_transactions",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}

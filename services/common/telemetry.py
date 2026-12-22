@@ -107,6 +107,8 @@ class Signals:
         self.escalations = meter.create_counter("nile_escalations")
         self.blocks = meter.create_counter("nile_guard_blocks")
         self.cost = meter.create_histogram("nile_case_cost")
+        self.drift = meter.create_gauge("nile_drift_score")
+        self.drifted = meter.create_gauge("nile_drift_detected")
         self.latency = {
             group: meter.create_histogram(
                 f"nile_{group}_latency_seconds", explicit_bucket_boundaries_advisory=buckets
@@ -196,10 +198,15 @@ def _span(name: str, kind: SpanKind = SpanKind.INTERNAL) -> Iterator[Span]:
             span.set_attribute("elapsed.seconds", time.perf_counter() - start)
 
 
+def case_hash(case_id: str) -> str:
+    """What traces show instead of the case ID. Whoever holds the key can match a trace to its case."""
+    key = os.getenv("TELEMETRY_HASH_KEY") or "local-development-only"
+    return hmac.new(key.encode(), case_id.encode(), hashlib.sha256).hexdigest()
+
+
 @contextmanager
 def case_request(case_id: str, agent: str, *, private_names: tuple[str, ...] = ()) -> Iterator[Span]:
-    key = os.getenv("TELEMETRY_HASH_KEY") or "local-development-only"
-    state = Case(hmac.new(key.encode(), case_id.encode(), hashlib.sha256).hexdigest(), agent)
+    state = Case(case_hash(case_id), agent)
     token = _case.set(state)
     privacy = names.set(private_names)
     identifier = private_case.set(case_id)
@@ -218,6 +225,8 @@ def case_request(case_id: str, agent: str, *, private_names: tuple[str, ...] = (
                 _signals.cases.add(1, {"outcome": state.outcome, "source": state.source})
                 _signals.cost.record(state.cost)
                 _signals.latency["case"].record(time.perf_counter() - start, {"source": state.source})
+                level = logging.ERROR if state.outcome == "error" else logging.INFO
+                logger.log(level, "case finished: %s", state.outcome, extra={"agent": agent})
     finally:
         private_case.reset(identifier)
         names.reset(privacy)
@@ -260,6 +269,7 @@ def report_tool_error(error_code: str) -> None:
     code = error_code if re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", error_code) else "other"
     active.span.set_attribute("error.type", code)
     active.span.set_status(StatusCode.ERROR)
+    logger.warning("tool call failed: %s", code, extra={"cause": active.cause})
 
 
 @contextmanager
@@ -345,7 +355,16 @@ def escalation(reason: str) -> None:
     if case:
         case.outcome = "escalated"
     _signals.escalations.add(1, {"reason": _category(reason)})
+    logger.warning("case escalated: %s", _category(reason))
+
+
+def drift_score(feature: str, test: str, score: float, drifted: bool) -> None:
+    """The latest comparison of new traffic with normal traffic, one value per watched feature."""
+    labels = {"feature": _category(feature), "test": _category(test)}
+    _signals.drift.set(score, labels)
+    _signals.drifted.set(int(drifted), labels)
 
 
 def guard_block(kind: str) -> None:
     _signals.blocks.add(1, {"kind": _category(kind)})
+    logger.warning("guard blocked: %s", _category(kind))

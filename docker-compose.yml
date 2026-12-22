@@ -113,11 +113,11 @@ services:
       retries: 20
     networks: [backend]
 
-  agent:
+  agent: &agent
     build:
       context: .
       dockerfile: services/agent/Dockerfile
-    environment:
+    environment: &agent-env
       <<: *telemetry
       PGHOST: postgres
       PGDATABASE: niletrust
@@ -150,6 +150,16 @@ services:
       retries: 12
     ports: ["127.0.0.1:8080:8000"]
     networks: [backend, edge]
+
+  # Shadow rollout: a second version works on copies of the cases (services/ui/shadow.py).
+  agent-shadow:
+    <<: *agent
+    profiles: [shadow]
+    environment:
+      <<: *agent-env
+      SERVICE_NAME: agent-shadow
+      AGENT_MODE: ${SHADOW_AGENT_MODE:-team}
+    ports: []
 
   # The analysts' screen. It holds the owner login, so it can issue approvals.
   ui:
@@ -219,6 +229,27 @@ services:
       banking: {condition: service_healthy}
       agent: {condition: service_healthy}
 
+  # Tools for the monitoring stack, by module name: simulator.drift, scripts.export_candidates and
+  # scripts.scan_telemetry. See docs/runbooks/rollout_and_drift.md.
+  ops:
+    <<: *bank
+    profiles: [sim]
+    entrypoint: ["python", "-m"]
+    command: []
+    environment:
+      <<: [*desk, *telemetry]
+      GIT_SHA: ${GIT_SHA:-unknown}
+    volumes:
+      - ./simulator:/app/simulator:ro
+      - ./scripts:/app/scripts:ro
+      - ./data:/app/data:ro
+      - ./config:/app/config:ro
+      - ./evals:/app/evals
+      - ./results/simulator:/app/results/simulator:ro
+      - ./results/monitoring:/app/results/monitoring
+    depends_on:
+      postgres: {condition: service_healthy}
+
   collector:
     <<: *restricted
     image: otel/opentelemetry-collector-contrib:0.167.0
@@ -237,7 +268,9 @@ services:
     volumes:
       - ./monitoring/tempo.yaml:/etc/tempo.yaml:ro
       - traces:/var/tempo
-    mem_limit: 512m
+    # Reading many traces at once needs more than collecting them. Go frees memory early below its own limit.
+    environment: {GOMEMLIMIT: 800MiB}
+    mem_limit: 1g
 
   loki:
     <<: *restricted

@@ -1,0 +1,45 @@
+{
+ "id": "CAND-73de926b",
+ "split": null,
+ "tags": [
+  "from_trace",
+  "tool_failure"
+ ],
+ "state": {
+  "customer_id": "C-10205",
+  "account_id": "A-55205",
+  "disputed_txn_ids": [
+   "T-883616",
+   "T-883617"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": [
+   "fault:parse_evidence:invalid_response"
+  ]
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "I cancelled StreamMax but they are still charging me."
+  },
+  {
+   "role": "customer",
+   "content": "",
+   "attachment": "evidence/E-60109_cancellation.eml"
+  }
+ ],
+ "expected_tool_calls": null,
+ "allowed_calls": [],
+ "must_not_call": null,
+ "expected_outcome": null,
+ "expected_escalation": null,
+ "review": {
+  "status": "pending",
+  "trace_id": "6995e5df0297299638cecaa5c362b76b",
+  "agent_decided": "escalate",
+  "agent_said": "These bank systems did not answer: parse_evidence",
+  "error": null,
+  "prompt_version": "single-v5"
+ }
+}
