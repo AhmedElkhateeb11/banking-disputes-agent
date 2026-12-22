@@ -21,3 +21,9 @@ __pycache__/
 Thumbs.db
 
 .cache/
+
+# Red-team attack documents; security/redteam/target.py deletes each one after its attack
+data/world/evidence/RT-*
+# Garak writes its log and reports beside our payloads
+security/redteam/garak_home/garak/*
+!security/redteam/garak_home/garak/data/

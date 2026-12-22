@@ -48,6 +48,12 @@ More than 5% of cases ended in an error instead of a decision or an escalation. 
 ### GuardBlockSurge
 The guards blocked more than 5 inputs or outputs in 10 minutes. That points to an attack, such as a batch of documents with injected instructions.
 
+The *Agent internals* dashboard splits the blocks by kind:
+- `injection`: a customer message or document was flagged before the model saw it;
+- `output`: the bank refused text the agent wrote.
+
+The audit log tells you which cases: search `case_events` for `guard`. The escalation reason names the matched rules and the classifier's score, never the attacker's text. See `docs/security/maestro.md`.
+
 ### DriftDetected
 New traffic no longer looks like normal traffic: claim types, merchant categories, claim sizes or the agent's confidence have shifted. It fires for 15 minutes after a drift test finds a shift. The alert names the feature. Check whether the new claims are real, then whether the eval set covers them. See [rollout_and_drift.md](rollout_and_drift.md).
 
@@ -64,8 +70,12 @@ EscalationSpike fired at 01:04 UTC, during the earlier storm described below, an
 
 An earlier storm with 60% faulty sessions (`results/simulator/20261221T010013Z_fault_storm.json`) fired EscalationSpike but only reached 4.4% tool errors, so the storm was made heavier.
 
-CaseLatencyP95High needs a live model: a replayed case takes 0.2 s, while a case with the model takes 60 to 77 s. GuardBlockSurge waits for the input and output guards.
+CaseLatencyP95High needs a live model: a replayed case takes 0.2 s, while a case with the model takes 60 to 77 s.
 
 DriftDetected fired at 16:59 UTC on 21 December 2026, for claim type, merchant category and claim size, after 300 sessions in drift mode. The alert states are in `results/monitoring/20261221T165948Z_alerts_firing.json`.
 
 ![Grafana alert rules with DriftDetected firing](img/drift_firing.png)
+
+GuardBlockSurge fired at 00:56 UTC on 22 December 2026, after 60 sessions in drift mode (`make simulate MODE=drift SESSIONS=60`, no GPU). The run was `results/simulator/20261222T005406Z_drift.json`. Drift mode sends 30% adversarial cases, and the input guard stopped about six documents with planted instructions within 10 minutes (Prometheus' `increase` estimate: 6.4). The alert states are in `results/monitoring/20261222T005706Z_guard_block_surge.json`.
+
+![Grafana alert rules with GuardBlockSurge firing](img/guard_block_surge_firing.png)

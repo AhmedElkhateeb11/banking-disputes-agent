@@ -95,6 +95,7 @@ class Classifier:
         if first is None or last is None:
             raise ValueError("The guard tokenizer lacks its special tokens")
         self.first, self.last = first, last
+        onnxruntime.disable_telemetry_events()  # nothing about our traffic leaves the container
         options = onnxruntime.SessionOptions()
         options.intra_op_num_threads = 2
         self.session = onnxruntime.InferenceSession(

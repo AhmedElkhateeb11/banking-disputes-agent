@@ -16,7 +16,8 @@ case "${1:-}" in
     mkdir -p ~/.ssh && chmod 700 ~/.ssh
     [ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C "$name" -f "$key"
     python3 "$root/scripts/gpu_budget.py" start --gpu "${2:-L4}" --minutes "${3:-60}"
-    colab new -s "$name" --gpu "${2:-L4}" || { python3 "$root/scripts/gpu_budget.py" stop; exit 1; }
+    # No machine, no bill: a refused start removes its booking.
+    colab new -s "$name" --gpu "${2:-L4}" || { python3 "$root/scripts/gpu_budget.py" cancel; exit 1; }
     # A forgotten session must not keep billing. `down` cancels this timer.
     setsid nohup bash -c "sleep $(( ${3:-60} * 60 )); rm -f '$timer'; bash '$root/scripts/colab.sh' down" \
       > /dev/null 2>&1 < /dev/null &

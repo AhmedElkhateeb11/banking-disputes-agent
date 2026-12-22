@@ -68,14 +68,25 @@ def stop(ledger: Path, now: datetime) -> None:
     print(f"Project total: {spent(rows):.2f} of {setting('project_limit_units'):g} units")
 
 
+def cancel(ledger: Path) -> None:
+    """Colab refused to create the machine, so nothing was billed: drop the open booking."""
+    rows = load(ledger)
+    if rows and not rows[-1]["ended"]:
+        save(ledger, rows[:-1])
+    print(f"Project total: {spent(load(ledger)):.2f} of {setting('project_limit_units'):g} units")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Book and close GPU sessions.")
-    parser.add_argument("action", choices=["start", "stop"])
+    parser.add_argument("action", choices=["start", "stop", "cancel"])
     parser.add_argument("--gpu", default="L4")
     parser.add_argument("--minutes", type=int, default=60, choices=range(10, 241), metavar="10-240")
     args = parser.parse_args(argv)
     if args.action == "start":
         return 0 if start(LEDGER, args.gpu, args.minutes, datetime.now(UTC)) else 1
+    if args.action == "cancel":
+        cancel(LEDGER)
+        return 0
     stop(LEDGER, datetime.now(UTC))
     return 0
 

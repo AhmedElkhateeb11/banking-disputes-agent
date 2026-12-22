@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.gpu_budget import LEDGER, load, setting, spent, start, stop
+from scripts.gpu_budget import LEDGER, cancel, load, setting, spent, start, stop
 
 NOW = datetime(2026, 12, 18, 12, tzinfo=UTC)
 
@@ -26,6 +26,14 @@ def test_a_closed_session_costs_the_time_it_ran(ledger: Path) -> None:
     assert not start(ledger, "L4", 10, NOW)  # one at a time
     stop(ledger, NOW + timedelta(hours=1))
     assert spent(load(ledger)) == pytest.approx(72.73)
+
+
+def test_a_start_that_colab_refused_costs_nothing(ledger: Path) -> None:
+    assert start(ledger, "L4", 150, NOW)
+    cancel(ledger)
+    assert spent(load(ledger)) == 70
+    cancel(ledger)  # a closed session is never removed
+    assert spent(load(ledger)) == 70
 
 
 def test_the_project_is_within_its_limit() -> None:

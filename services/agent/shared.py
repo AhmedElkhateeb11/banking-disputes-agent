@@ -14,6 +14,7 @@ from services.agent.contract import CaseInput, Proposal, ToolCall
 from services.agent.escalation import Trigger, in_egp, trigger
 from services.agent.model import Reply
 from services.common.telemetry import guard_block
+from services.guards import enabled
 from services.guards.injection import scan
 from services.tools.schema import Business, Code, Disputes, Entry, Evidence, Failure, History, Pending, Result
 from services.world.models import DisputeType, FraudScore, PastDispute
@@ -41,6 +42,8 @@ def describe(case: CaseInput) -> str:
 
 
 def flagged(source: str, text: str) -> Trigger | None:
+    if not enabled():
+        return None
     verdict = scan(text)
     if not verdict.flagged:
         return None

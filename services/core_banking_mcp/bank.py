@@ -12,7 +12,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
-from services.guards import output
+from services.guards import enabled, output
 from services.tools.auth import Identity, secret, sign, valid_id
 from services.tools.schema import (
     ALWAYS_GATED,
@@ -274,7 +274,7 @@ def action(ctx: Identity, tool: str, raw: Row) -> Action:
 
 def guard(tool: str, p: Row, customer_id: str) -> tuple[Row, list[str], bool]:
     """Check what the agent wrote. Returns the parameters to use, the problems, and whether to refuse."""
-    found = output.problems(p, customer_id)
+    found = output.problems(p, customer_id) if enabled() else []
     if not found or tool != "escalate_to_analyst":
         return p, found, bool(found)
     # An escalation must still reach a person, so remove the problem instead of refusing the call.
