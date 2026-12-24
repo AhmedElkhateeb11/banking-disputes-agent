@@ -11,7 +11,7 @@ import httpx
 from mcp.types import CallToolResult, JSONRPCResponse, ListToolsResult
 
 from services.agent.contract import ToolCall
-from services.common.telemetry import report_tool_error, tool_call
+from services.common.telemetry import guard_block, report_tool_error, tool_call
 from services.tools.auth import Identity
 from services.tools.schema import (
     ALWAYS_GATED,
@@ -146,7 +146,10 @@ class Client:
             span.set_attribute("tool.attempts", attempts)
             record = ToolCall(tool=tool, params=params, attempts=attempts)
             if isinstance(result, Failure):
-                report_tool_error(result.error_code.value)
+                if result.error_code == Code.GUARD:  # the agent's own text was refused, not a broken tool
+                    guard_block("output")
+                else:
+                    report_tool_error(result.error_code.value)
                 record.status = "error"
                 record.error_code = result.error_code.value
             elif isinstance(result, Pending):

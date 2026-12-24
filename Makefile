@@ -1,4 +1,4 @@
-.PHONY: up down lint test leaks check data eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry
+.PHONY: up down lint test leaks check data eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry redteam-setup redteam-target redteam redteam-report
 
 up:
 	docker compose up --build --wait
@@ -72,3 +72,24 @@ export-candidates:
 
 scan-telemetry:
 	$(OPS) scripts.scan_telemetry --minutes $(MINUTES)
+
+# Red teaming (security/redteam/README.md). Garak has its own environment, outside the project's.
+REDTEAM_PY ?= .cache/redteam-venv/Scripts/python
+LABEL ?= after
+redteam-setup:
+	python -m venv .cache/redteam-venv
+	$(REDTEAM_PY) -m pip install -r security/redteam/requirements.txt
+	uv run python scripts/fetch_guard_model.py .cache/guard-model  # the guarded target runs on this machine
+
+# make redteam-target LABEL=before   (the eval bank must run with the same GUARDS setting)
+redteam-target:
+	GUARDS=$(if $(filter before,$(LABEL)),off,on) REDTEAM_LOG=results/redteam/target_$(LABEL).jsonl \
+		uv run uvicorn security.redteam.target:app --host 127.0.0.1 --port 8770
+
+redteam:
+	$(REDTEAM_PY) security/redteam/run_garak.py --label $(LABEL)
+
+# make redteam-report BEFORE=results/redteam/<..>_garak_before.jsonl AFTER=results/redteam/<..>_garak_after.jsonl
+redteam-report:
+	uv run python -m security.redteam.report $(BEFORE) $(AFTER) \
+		--target results/redteam/target_before.jsonl results/redteam/target_after.jsonl

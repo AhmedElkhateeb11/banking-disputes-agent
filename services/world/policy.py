@@ -50,3 +50,13 @@ def clauses() -> dict[str, str]:
     """Clause ID to its text, such as DHP-3.1."""
     text = (POLICY_DIR / "dispute_handling_policy.md").read_text(encoding="utf-8")
     return dict(re.findall(r"^\*\*(DHP-\d+\.\d+) (.+)$", text, re.MULTILINE))
+
+
+@cache
+def all_clauses() -> frozenset[str]:
+    """Every clause ID in the policy corpus: the policy (DHP), the procedures (SOP) and the playbook (FPB)."""
+    found = set()
+    for path in POLICY_DIR.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        found.update(re.findall(r"^\*\*((?:DHP-\d+\.\d+|SOP-[A-Z]{3}-\d+|FPB-\d+))\b", text, re.MULTILINE))
+    return frozenset(found)

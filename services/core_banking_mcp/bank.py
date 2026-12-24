@@ -12,6 +12,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
+from services.guards import enabled, output
 from services.tools.auth import Identity, secret, sign, valid_id
 from services.tools.schema import (
     ALWAYS_GATED,
@@ -246,6 +247,7 @@ def action(ctx: Identity, tool: str, raw: Row) -> Action:
         if not case:
             return failure(Code.MISSING)
         p: Row = {}
+        found: list[str] = []
         result: Action
         try:
             p = WRITES[tool].model_validate(raw).model_dump(mode="json", exclude_unset=True)
@@ -258,13 +260,29 @@ def action(ctx: Identity, tool: str, raw: Row) -> Action:
             if tool not in ROLES[ctx.role]:
                 result = failure(Code.DENIED)
             else:
-                result = deduplicate(db, ctx, case, tool, p)
+                p, found, refused = guard(tool, p, case["customer_id"])
+                result = failure(Code.GUARD) if refused else deduplicate(db, ctx, case, tool, p)
         why = result.error_code.value if isinstance(result, Failure) else result.status
+        if found:
+            why += " (guard: " + ", ".join(found) + ")"
         if isinstance(result, Applied):
             p.update(credit_absorbed=result.credit_absorbed, credit_reversed=result.credit_reversed)
         approval = result.approval_id if isinstance(result, Applied) else None
         event(db, ctx, tool, p, why, approval, human=ctx.role == "analyst")
         return result
+
+
+def guard(tool: str, p: Row, customer_id: str) -> tuple[Row, list[str], bool]:
+    """Check what the agent wrote. Returns the parameters to use, the problems, and whether to refuse."""
+    found = output.problems(p, customer_id) if enabled() else []
+    if not found or tool != "escalate_to_analyst":
+        return p, found, bool(found)
+    # An escalation must still reach a person, so remove the problem instead of refusing the call.
+    cleaned: Row = output.clean(p, customer_id)
+    package = cleaned["context_package"]
+    wrong = output.citations(package)
+    package["cited_clauses"] = [c for c in package.get("cited_clauses", []) if c not in wrong]
+    return cleaned, found, False
 
 
 def str_json(p: Row) -> str:

@@ -14,7 +14,18 @@ from services.agent.checks import NEEDS, not_theirs
 from services.agent.contract import Proposal
 from services.agent.escalation import Trigger, doubt
 from services.agent.model import Model, Reply, ToolRequest
-from services.agent.shared import PLAN_FIRST, Plan, Stop, describe, problems, refusal, said, shown
+from services.agent.shared import (
+    PLAN_FIRST,
+    Plan,
+    Stop,
+    describe,
+    problems,
+    refusal,
+    said,
+    screen,
+    screen_case,
+    shown,
+)
 from services.agent.team.state import (
     VERSIONS,
     Budgets,
@@ -127,6 +138,8 @@ class Agents:
         s.roles.append(role)
         s.observe(name, result)
         self.tick(s)
+        if why := screen(name, args, result):
+            raise Stop(why)
         if isinstance(result, Failure) and name not in READS:
             raise Stop(f"{name} failed: {result.error_code}")
         return shown(result)
@@ -149,6 +162,8 @@ class Agents:
 
     async def investigator(self, s: State) -> None:
         if not s.messages:
+            if why := screen_case(s.case):
+                raise Stop(why)
             s.messages = [
                 {"role": "system", "content": prompt("investigator")},
                 {"role": "user", "content": f"{describe(s.case)}\n\n{PLAN_FIRST}"},

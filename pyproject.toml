@@ -37,7 +37,9 @@ select = ["E", "F", "I", "B", "UP", "S", "RUF"]
 
 [tool.mypy]
 strict = true
-packages = ["services", "scripts", "evals", "simulator", "tests"]
+packages = ["services", "scripts", "evals", "simulator", "security", "tests"]
+# Garak's own environment runs these two; the project environment has no Garak.
+exclude = ["security/redteam/run_garak.py", "security/redteam/garak_plugins/"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
@@ -56,3 +58,7 @@ dev = [
 ui = [
     "streamlit>=1.68.0",
 ]
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime"]  # ships no type information
+ignore_missing_imports = true

@@ -245,6 +245,7 @@ class Code(StrEnum):
     LIMIT = "limit_exceeded"
     APPROVAL = "invalid_approval"
     CONFLICT = "idempotency_conflict"
+    GUARD = "guard_blocked"  # what the agent wrote broke an output guard (services/guards/output.py)
     UNAVAILABLE = "unavailable"
     TIMEOUT = "timeout"
     MALFORMED = "invalid_response"

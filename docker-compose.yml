@@ -29,6 +29,7 @@ x-faults: &faults
 
 x-runtime: &runtime
   <<: [*db, *faults]
+  GUARDS: ${GUARDS:-on} # "off" only to measure attacks without guards (security/redteam), development only
   BANK_READER_PASSWORD: ${BANK_READER_PASSWORD:-local-reader-only}
   BANK_ACTOR_PASSWORD: ${BANK_ACTOR_PASSWORD:-local-actor-only}
 

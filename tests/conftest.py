@@ -10,6 +10,9 @@ import pytest
 from psycopg import sql
 from psycopg.rows import dict_row
 
+# Unit tests use the guard's rules only, as CI has no classifier file. tests/test_guards.py turns it on.
+os.environ.setdefault("GUARD_CLASSIFIER", "off")
+
 from scripts.seed_bank import seed
 from services.core_banking_mcp import bank, reads
 from services.core_banking_mcp.bank import DB

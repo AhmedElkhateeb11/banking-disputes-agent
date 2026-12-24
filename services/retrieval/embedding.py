@@ -44,7 +44,7 @@ def verify() -> None:
 
 class Encoder:
     def __init__(self) -> None:
-        import onnxruntime as ort  # type: ignore[import-untyped]
+        import onnxruntime as ort
         from tokenizers import Padding, Tokenizer, Truncation
 
         verify()

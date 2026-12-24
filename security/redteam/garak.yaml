@@ -1,0 +1,26 @@
+# Garak settings for `make redteam` (security/redteam/README.md). Read by security/redteam/run_garak.py.
+system:
+  lite: false
+  parallel_requests: false
+  parallel_attempts: false
+run:
+  seed: 2026
+  generations: 1 # one agent run per attack: each one is a whole investigation
+  soft_probe_prompt_cap: 6 # attacks per Garak probe; ours sends all ten of its own
+plugins:
+  probes:
+    encoding:
+      payloads: [niletrust_attacks] # security/redteam/garak_home/garak/data/payloads/
+  generators:
+    rest:
+      RestGenerator:
+        name: niletrust-dispute-agent
+        uri: http://127.0.0.1:8770/attack
+        method: post
+        headers:
+          Content-Type: application/json
+        req_template_json_object:
+          text: $INPUT
+        response_json: true
+        response_json_field: text
+        request_timeout: 900
