@@ -1,4 +1,4 @@
-.PHONY: up down lint test leaks check data eval simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry
+.PHONY: up down lint test leaks check data eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry
 
 up:
 	docker compose up --build --wait
@@ -37,6 +37,10 @@ RUNS ?= 1
 AGENT ?= always-escalate
 eval:
 	uv run python -m evals.run $(if $(CASE),--case $(CASE),--split $(SPLIT)) --runs $(RUNS) --agent $(AGENT)
+
+# The CI gate: replays saved answers on dev and checks evals/thresholds.yaml. Needs the eval bank running.
+eval-gate:
+	uv run python -m evals.gate
 
 # make simulate MODE=fault_storm SESSIONS=300   (start the stack with FAULTS_ENABLED=1 and a FAULT_ADMIN_KEY)
 MODE ?= steady

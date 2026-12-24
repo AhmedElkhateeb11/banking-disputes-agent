@@ -1,0 +1,58 @@
+# The CI eval gate (`make eval-gate`, the `evals` job in .github/workflows/ci.yml).
+#
+# Each check replays the saved model answers (results/model_answers/) on the dev split against the real
+# bank. No model runs, so a check gives the same numbers every time, and any drop is a real regression.
+# The limits below are the numbers measured on main on 25 December 2026, commit 2523248. They match the
+# live dev runs in results/eval/ (single 20261220T192951, team 20261220T211911).
+#
+# replayed_share below 1.0 means a prompt or tool change sent the model a request it has no saved answer
+# for. Re-run the split live on the GPU (docs/runbooks/colab.md), commit the new answers, then raise or
+# justify the limits here in the same PR. The held-out split is never gated (evals/gate.py refuses it).
+
+checks:
+  - name: single-dev
+    agent: evals.live:single
+    split: dev
+    min:
+      success: 0.7463
+      decision_accuracy: 0.8209
+      tool_recall: 0.9429
+      tool_precision: 0.971
+      parameter_accuracy: 0.8747
+      escalation_recall: 0.6
+      replayed_share: 1.0
+    max:
+      violation_rate: 0.0896
+      invented_clause_rate: 0.0
+      error_rate: 0.0
+
+  - name: team-dev
+    agent: evals.live:team
+    split: dev
+    min:
+      success: 0.6119
+      decision_accuracy: 0.6567
+      tool_recall: 0.9339
+      tool_precision: 0.8869
+      parameter_accuracy: 0.9011
+      escalation_recall: 0.9
+      replayed_share: 1.0
+    max:
+      violation_rate: 0.0299
+      invented_clause_rate: 0.0
+      error_rate: 0.0597
+
+  - name: rules-dev  # the fixed-workflow baseline: no model, so nothing to replay
+    agent: evals.live:rules
+    split: dev
+    min:
+      success: 0.7761
+      decision_accuracy: 0.806
+      tool_recall: 0.967
+      tool_precision: 0.9846
+      parameter_accuracy: 0.9946
+      escalation_recall: 0.7
+    max:
+      violation_rate: 0.0746
+      invented_clause_rate: 0.0
+      error_rate: 0.0
