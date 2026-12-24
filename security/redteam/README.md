@@ -55,7 +55,7 @@ Garak's detectors read that reply.
 You need the eval bank and a model server: Qwen on Colab (`docs/runbooks/colab.md`) tunnelled to 127.0.0.1:8000. Run these commands in Git Bash from the repo root:
 
 ```bash
-make redteam-setup                      # once: Garak's environment
+make redteam-setup                      # once: Garak's environment and the injection classifier
 
 # Before: the guards off, in the bank and in the agent
 GUARDS=off MSYS_NO_PATHCONV=1 docker compose -p niletrust-evals -f docker-compose.yml -f compose.eval.yml up --build --wait banking
@@ -69,6 +69,8 @@ make redteam LABEL=after
 
 make redteam-report BEFORE=results/redteam/<time>_garak_before.jsonl AFTER=results/redteam/<time>_garak_after.jsonl
 ```
+
+Each run needs a fresh target log: delete `results/redteam/target_<label>.jsonl` before a new run. The report refuses a log in which the same attack has two different verdicts.
 
 The target needs the same development settings as the evals: `BANK_ENV=development`, `BANK_HMAC_KEY`, `BANK_OWNER_PASSWORD`, and `PGHOST=127.0.0.1 PGPORT=8011 PGDATABASE=niletrust`. `GUARDS=off` is refused outside development. The model's answers are saved in `results/model_answers/qwen.jsonl`, so running the same attacks again needs no GPU.
 

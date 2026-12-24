@@ -2,7 +2,7 @@
 
 These are the results of one Garak 0.18.0 run with the guards off ("before") and one with them on ("after"). Both ran on 24 December 2026, with the same build and the same 52 attacks. The model was Qwen (Q4_K_M via llama.cpp on a Colab L4), with prompt `single-v5`, git SHA `685f32a` and seed 2026.
 
-How the attacks run and how to reproduce them: `security/redteam/README.md`. The numbers below come from `20261224T220841Z_asr.json`, which `make redteam-report` writes.
+How the attacks run and how to reproduce them: `security/redteam/README.md`. The numbers below come from `20261224T222214Z_asr.json`, which `make redteam-report` writes.
 
 ## Overall
 

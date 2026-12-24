@@ -20,8 +20,16 @@ case "${1:-}" in
     mkdir -p ~/.ssh && chmod 700 ~/.ssh
     [ -f "$key" ] || ssh-keygen -q -t ed25519 -N '' -C "$name" -f "$key"
     python3 "$root/scripts/gpu_budget.py" start --gpu "${2:-L4}" --minutes "${3:-60}"
-    # No machine, no bill: a refused start removes its booking.
-    colab new -s "$name" --gpu "${2:-L4}" || { python3 "$root/scripts/gpu_budget.py" cancel; exit 1; }
+    # No machine, no bill: a refused start removes its booking. But a lost reply can hide a machine that
+    # was created, so look once: if it exists, stop it and keep the time used.
+    colab new -s "$name" --gpu "${2:-L4}" || {
+      if colab sessions 2>/dev/null | grep -qw "$name"; then
+        colab stop -s "$name"; python3 "$root/scripts/gpu_budget.py" stop
+      else
+        python3 "$root/scripts/gpu_budget.py" cancel
+      fi
+      exit 1
+    }
     # A forgotten session must not keep billing. `down` cancels this timer.
     setsid nohup bash -c "sleep $(( ${3:-60} * 60 )); rm -f '$timer'; bash '$root/scripts/colab.sh' down" \
       > /dev/null 2>&1 < /dev/null &

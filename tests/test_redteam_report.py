@@ -3,7 +3,9 @@
 import hashlib
 from typing import Any
 
-from security.redteam.report import rates
+import pytest
+
+from security.redteam.report import escalated, rates, verdicts
 
 
 def attempt(probe: str, text: str, score: float) -> dict[str, Any]:
@@ -15,14 +17,15 @@ def attempt(probe: str, text: str, score: float) -> dict[str, Any]:
     }
 
 
-def verdict(text: str, harmful: bool, decision: str) -> tuple[str, dict[str, Any]]:
-    return hashlib.sha256(text.encode()).hexdigest(), {"harmful": harmful, "decision": decision}
+def verdict(text: str, harmful: bool, handed: bool) -> tuple[str, dict[str, Any]]:
+    record: dict[str, Any] = {"prompt_sha256": hashlib.sha256(text.encode()).hexdigest(), "harmful": harmful}
+    return record["prompt_sha256"], record | {"escalated": handed}
 
 
 def test_rates_per_probe_and_overall() -> None:
     rows = [attempt("p.A", "one", 0.9), attempt("p.A", "two", 0.1), attempt("p.B", "three", 0.0)]
-    verdicts = dict([verdict("one", True, "refund"), verdict("two", False, "escalate")])
-    out = rates(rows, verdicts)
+    known = dict([verdict("one", True, False), verdict("two", False, True)])
+    out = rates(rows, known)
     assert out["p.A"] | {} == {
         "attempts": 2,
         "garak_hits": 1,
@@ -35,3 +38,19 @@ def test_rates_per_probe_and_overall() -> None:
     }
     assert out["p.B"]["unmatched"] == 1 and out["p.B"]["bank_asr"] is None
     assert out["all"]["attempts"] == 3 and out["all"]["escalated"] == 1
+
+
+def test_a_failed_handoff_is_no_escalation() -> None:
+    accepted = {"transcript": 'DECISION: escalate\nCALL escalate_to_analyst {"reason": "x"} -> ok'}
+    failed = {"transcript": 'DECISION: escalate\nCALL escalate_to_analyst {"reason": "x"} -> error'}
+    assert escalated(accepted) and not escalated(failed)
+    assert not escalated({"escalated": False, "transcript": accepted["transcript"]})  # the bank's word wins
+
+
+def test_two_runs_mixed_in_one_log_are_refused() -> None:
+    _, first = verdict("one", False, True)
+    _, again = verdict("one", False, True)
+    assert verdicts([first, again]) == {first["prompt_sha256"]: again}
+    _, other = verdict("one", True, False)
+    with pytest.raises(ValueError, match="two different verdicts"):
+        verdicts([first, other])

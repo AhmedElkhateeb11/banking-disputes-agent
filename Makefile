@@ -75,6 +75,7 @@ LABEL ?= after
 redteam-setup:
 	python -m venv .cache/redteam-venv
 	$(REDTEAM_PY) -m pip install -r security/redteam/requirements.txt
+	uv run python scripts/fetch_guard_model.py .cache/guard-model  # the guarded target runs on this machine
 
 # make redteam-target LABEL=before   (the eval bank must run with the same GUARDS setting)
 redteam-target:
