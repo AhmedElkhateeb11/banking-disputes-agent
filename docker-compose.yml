@@ -42,6 +42,7 @@ services:
     volumes:
       - ./scripts/seed_bank.py:/app/scripts/seed_bank.py:ro
       - ./scripts/ingest_policy.py:/app/scripts/ingest_policy.py:ro
+      - ./config/memory.yaml:/app/config/memory.yaml:ro
       - ./db/bank.sql:/app/db/bank.sql:ro
       - ./data/world:/app/data/world:ro
       - ./data/policy:/app/data/policy:ro
