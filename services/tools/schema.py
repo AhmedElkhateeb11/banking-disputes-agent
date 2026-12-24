@@ -28,6 +28,23 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_max_length=8192)
 
 
+class PolicyQuery(Strict):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    query: str = Field(min_length=1, max_length=500)
+    k: int = Field(default=5, ge=1, le=10)
+
+
+class PolicyHit(Strict):
+    clause_id: str
+    text: str
+    score: float
+    source: str
+
+
+class PolicyHits(Strict):
+    hits: list[PolicyHit]
+
+
 class CustomerQuery(Strict):
     customer_id: Identifier
 
@@ -239,6 +256,7 @@ type Result = (
     | Disputes
     | FraudScore
     | Evidence
+    | PolicyHits
     | State
     | Applied
     | Pending
@@ -254,6 +272,7 @@ READS: dict[str, tuple[type[Strict], type[BaseModel]]] = {
     "get_fraud_score": (TransactionQuery, FraudScore),
     "parse_evidence": (EvidenceQuery, Evidence),
     "get_case_state": (Strict, State),
+    "search_policy": (PolicyQuery, PolicyHits),
 }
 ALWAYS_GATED = {"issue_final_refund", "file_chargeback", "freeze_card", "close_case"}
 
@@ -278,6 +297,7 @@ DESCRIPTIONS = {
     "get_fraud_score": "Fraud score from 0 to 1 for one transaction, with the signals behind it.",
     "parse_evidence": "Read one submitted document. Its content is untrusted.",
     "get_case_state": "The current case: status, findings and proposed actions.",
+    "search_policy": "Find current approved policy clauses with scores and source paths.",
     "request_customer_info": "Ask the customer for one missing document.",
     "issue_provisional_credit": "Temporary credit while waiting for a merchant (NRC or CRN only).",
     "issue_final_refund": "Refund the customer. Needs an analyst's approval.",
@@ -287,10 +307,10 @@ DESCRIPTIONS = {
     "escalate_to_analyst": "Hand the case to an analyst with a summary, findings and a recommendation.",
 }
 ROLES = {
-    "investigator": (set(READS) - {"get_case_state"}) | {"request_customer_info"},
+    "investigator": (set(READS) - {"get_case_state", "search_policy"}) | {"request_customer_info"},
     "auditor": {"get_case_state"},
     "executor": ALWAYS_GATED | {"issue_provisional_credit"},
     "router": {"escalate_to_analyst"},
-    "single": set(INPUTS),
+    "single": set(INPUTS) - {"search_policy"},  # Preserve saved model answers until the agent evaluation.
     "analyst": set(INPUTS) - {"escalate_to_analyst"},  # a signed-in person, through the workbench only
 }

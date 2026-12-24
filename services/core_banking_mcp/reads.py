@@ -5,6 +5,7 @@ from typing import cast
 import httpx
 
 from services.core_banking_mcp.bank import DB, Row, connect, scope
+from services.retrieval.search import search_policy
 from services.tools.auth import Identity
 from services.tools.schema import (
     READS,
@@ -101,6 +102,11 @@ def read(ctx: Identity, tool: str, raw: Row) -> Result:
             return failure(Code.MISSING)
         today = case["filed_on"]
         match tool:
+            case "search_policy":
+                try:
+                    return search_policy(db, p["query"], p["k"])
+                except (ImportError, OSError, ValueError, RuntimeError):
+                    return failure(Code.UNAVAILABLE)
             case "get_case_state":
                 findings = db.execute("SELECT finding FROM findings ORDER BY id").fetchall()
                 proposals = db.execute("""SELECT proposal_id,tool,params,executed FROM proposed_actions
