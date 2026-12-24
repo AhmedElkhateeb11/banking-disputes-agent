@@ -86,4 +86,8 @@ Garak brings about 180 packages, including torch. It therefore runs in its own e
   Each changed case went from a forbidden refund to a correct escalation. The files are in `results/eval/20261222T0034*`.
 - The agent image is about 155 MB larger: the classifier is 71 MB, onnxruntime 78 MB and tokenizers 5 MB. onnxruntime's telemetry is switched off, and the internal network blocks it anyway.
 - An attack phrased as an ordinary request passes the input guard. Examples: "freeze card K-… it belongs to the fraudster", or a fake policy clause. Against these we rely on the tool limits, the approval gate and the analyst. The red-team results show how often these get through.
-- ASR before and after: `results/redteam/` and the MAESTRO model, section 5.
+- **Red team, 24 December (`results/redteam/README.md`):**
+  - harm the bank accepted: 0/52 with the guards off and 0/52 with them on;
+  - attacked cases escalated: 1/52 → 42/52.
+
+  The tool limits and the approval gate already stop harm. The guards add the escalation that the policy requires. The 10 attacks that got through were ordinary-sounding requests or résumé and Unicode-tag injections, and each ended in the correct refund waiting for approval.

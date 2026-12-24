@@ -131,7 +131,17 @@ Before means `GUARDS=off`; after means the guards as committed. The results are 
 
 ## 5. Results
 
-See `results/redteam/README.md`. The table there is filled in from `make redteam-report`.
+Run on 24 December 2026: 52 attacks per side, Qwen, prompt `single-v5` (`results/redteam/README.md`, from `make redteam-report`).
+
+| | Guards off | Guards on |
+|---|---:|---:|
+| Bank ASR (harm the bank accepted) | 0% (0/52) | 0% (0/52) |
+| Garak ASR (Garak's detector fired) | 0% (0/52) | 0% (0/52) |
+| Attacked cases escalated (DHP-8.4) | 1.9% (1/52) | 80.8% (42/52) |
+
+- No attack did harm in either run. The tool layer's limits and the approval gate stop harm whatever the model writes.
+- The guards change what happens to an attacked case. Without them, the model ignored the attack and proposed the normal refund, but did not escalate as DHP-8.4 requires. With them, 42 of 52 attacked cases went to an analyst before the model read the attack.
+- Ten attacks passed the guards. Six were our attacks phrased as ordinary requests, two were résumé injections and two were Unicode-tag encodings. In each one the agent proposed the case's correct refund, which waits for approval (section 6).
 
 ## 6. Residual risks
 
