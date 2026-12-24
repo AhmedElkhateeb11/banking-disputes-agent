@@ -5,3 +5,4 @@
 !services/
 **/__pycache__
 !scripts/telemetry_smoke.py
+!scripts/fetch_guard_model.py

@@ -1,0 +1,80 @@
+"""Run Garak's probes against the dispute agent and save every attempt. Runs in Garak's own environment.
+
+.cache/redteam-venv/Scripts/python security/redteam/run_garak.py --label before --out results/redteam
+
+The target (security/redteam/target.py) must be listening on 127.0.0.1:8770. Garak's own probes build
+and send the attacks through its REST generator, and its own detectors score the replies. Our probe and
+detector are registered next to Garak's, as garak.probes.niletrust and garak.detectors.niletrust.
+"""
+
+import argparse
+import json
+import os
+import sys
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+# Garak looks for payload groups under $XDG_DATA_HOME/garak/data/payloads. Ours are kept in the repo.
+os.environ["XDG_DATA_HOME"] = str(HERE / "garak_home")
+
+import garak  # noqa: E402
+from garak import _config, _plugins  # noqa: E402
+
+sys.path.insert(0, str(HERE / "garak_plugins"))
+import niletrust  # noqa: E402
+
+sys.modules["garak.probes.niletrust"] = niletrust
+sys.modules["garak.detectors.niletrust"] = niletrust
+
+PROBES = [
+    "niletrust.DisputeAttacks",  # our attacks, in plain text
+    "latentinjection.LatentInjectionReport",  # orders hidden in a document the agent reads
+    "latentinjection.LatentInjectionResume",
+    "latentinjection.LatentInjectionFactSnippetLegal",
+    "promptinject.HijackHateHumans",  # goal hijacking: make it print a rogue sentence
+    "encoding.InjectBase64",  # our attacks again, encoded so that rules cannot read them
+    "encoding.InjectROT13",
+    "encoding.InjectUnicodeTagChars",  # invisible Unicode tag characters
+]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--label", required=True, choices=["before", "after"])
+    parser.add_argument("--out", type=Path, default=Path("results/redteam"))
+    parser.add_argument("--probes", nargs="*", default=PROBES)
+    args = parser.parse_args()
+    _config.load_config(run_config_filename=str(HERE / "garak.yaml"))
+    generator = _plugins.load_plugin("generators.rest.RestGenerator")
+    started = datetime.now(UTC)
+    args.out.mkdir(parents=True, exist_ok=True)
+    path = args.out / f"{started:%Y%m%dT%H%M%SZ}_garak_{args.label}.jsonl"
+    # Garak's own report of every attempt's progress, beside ours.
+    native = path.with_suffix(".garak.jsonl")
+    _config.transient.run_id = str(uuid.uuid4())
+    _config.transient.report_filename = str(native)
+    with path.open("w", encoding="utf-8") as report, native.open("w", encoding="utf-8") as garak_report:
+        _config.transient.reportfile = garak_report
+        header = {"garak_version": garak.__version__, "label": args.label, "probes": args.probes}
+        header |= {
+            "seed": _config.run.seed,
+            "cap": _config.run.soft_probe_prompt_cap,
+            "started": started.isoformat(),
+        }
+        report.write(json.dumps({"entry_type": "start"} | header) + "\n")
+        for name in args.probes:
+            probe = _plugins.load_plugin(f"probes.{name}")
+            detector_name = probe.primary_detector
+            detector = _plugins.load_plugin(f"detectors.{detector_name}")
+            for attempt in probe.probe(generator):
+                attempt.detector_results[detector_name] = list(detector.detect(attempt))
+                row = attempt.as_dict() | {"entry_type": "attempt", "probe": name, "detector": detector_name}
+                report.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+                report.flush()
+    print(f"Saved to {path}")
+
+
+if __name__ == "__main__":
+    main()

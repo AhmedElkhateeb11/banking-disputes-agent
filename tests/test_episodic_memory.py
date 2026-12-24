@@ -32,7 +32,7 @@ def approve(db: DB, case: str, tool: str, params: Row) -> Identity:
 def test_approved_close(database: DB) -> None:
     database.execute("UPDATE cases SET dispute_type='AMT' WHERE case_id='unit'")
     approve(database, "unit", "issue_final_refund", {"amount": "12.50", "currency": "EGP"})
-    params = CLOSE | {"outcome": "refund", "cited_clauses": ["DHP-4.1", "XYZ-1.2", "DHP-2.3"]}
+    params = CLOSE | {"outcome": "refund", "cited_clauses": ["DHP-4.1", "DHP-2.3"]}
     ctx = approve(database, "unit", "close_case", params)
     assert isinstance(action(ctx, "close_case", params), Applied)
     assert action(Identity("unit", "executor", "again"), "close_case", params) == failure(Code.DENIED)
@@ -50,7 +50,7 @@ def test_approved_close(database: DB) -> None:
             outcome="refund",
             amount=Decimal("12.50"),
             currency="EGP",
-            cited_clauses=["DHP-4.1", "DHP-2.3"],  # an ID that is not a policy clause is left out
+            cited_clauses=params["cited_clauses"],
             dated=True,
             retained=True,
         )
@@ -161,3 +161,14 @@ def test_a_close_without_an_approved_proposal_still_closes(database: DB) -> None
     status = database.execute("SELECT status FROM cases WHERE case_id='unit'").fetchone()
     assert status == {"status": "closed"}
     assert not database.execute("SELECT * FROM episodic_memory").fetchall()
+
+
+def test_with_the_guards_off_an_odd_clause_id_is_left_out_of_memory(
+    database: DB, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The output guard blocks a clause that does not exist. Without it, memory still keeps only real IDs.
+    monkeypatch.setenv("BANK_ENV", "development")
+    monkeypatch.setenv("GUARDS", "off")
+    approve(database, "unit", "close_case", CLOSE | {"cited_clauses": ["DHP-9.4", "XYZ-1.2"]})
+    row = database.execute("SELECT cited_clauses FROM episodic_memory").fetchone()
+    assert row == {"cited_clauses": ["DHP-9.4"]}

@@ -1,0 +1,4 @@
+# Input and output guards (docs/security/maestro.md, ADR 0009).
+injection:
+  # Wolf Defender Edge v2.2, int8 ONNX. Text scoring above this goes to an analyst, unread by the model.
+  threshold: 0.5
