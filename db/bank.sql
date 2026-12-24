@@ -1,4 +1,19 @@
 -- Execute as bank_owner. The signing key is never granted to the application roles.
+-- Bank-only test databases may lack the extension installed by db/init.
+DO $policy$
+BEGIN
+IF to_regtype('public.vector') IS NOT NULL THEN
+CREATE TABLE IF NOT EXISTS bank.policy_chunks (
+ clause_id text NOT NULL, text text NOT NULL, source text NOT NULL, sha256 text NOT NULL,
+ version text NOT NULL, approved_by text NOT NULL, approved boolean NOT NULL DEFAULT false,
+ retired boolean NOT NULL DEFAULT true, embedding public.vector(384) NOT NULL,
+ model_revision text NOT NULL, PRIMARY KEY (clause_id, sha256)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS current_clause ON bank.policy_chunks(clause_id) WHERE NOT retired;
+GRANT SELECT ON bank.policy_chunks TO bank_reader;
+END IF;
+END $policy$;
+
 CREATE TABLE IF NOT EXISTS scope_key (singleton boolean PRIMARY KEY CHECK(singleton), secret text NOT NULL);
 CREATE OR REPLACE FUNCTION scoped_case() RETURNS text LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path=pg_catalog,bank AS $$

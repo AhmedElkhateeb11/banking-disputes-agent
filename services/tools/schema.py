@@ -28,6 +28,23 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_max_length=8192)
 
 
+class PolicyQuery(Strict):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    query: str = Field(min_length=1, max_length=500)
+    k: int = Field(default=5, ge=1, le=10)
+
+
+class PolicyHit(Strict):
+    clause_id: str
+    text: str
+    score: float
+    source: str
+
+
+class PolicyHits(Strict):
+    hits: list[PolicyHit]
+
+
 class CustomerQuery(Strict):
     customer_id: Identifier
 
@@ -258,6 +275,7 @@ type Result = (
     | CustomerMemory
     | FraudScore
     | Evidence
+    | PolicyHits
     | State
     | Applied
     | Pending
@@ -274,6 +292,7 @@ READS: dict[str, tuple[type[Strict], type[BaseModel]]] = {
     "get_fraud_score": (TransactionQuery, FraudScore),
     "parse_evidence": (EvidenceQuery, Evidence),
     "get_case_state": (Strict, State),
+    "search_policy": (PolicyQuery, PolicyHits),
 }
 ALWAYS_GATED = {"issue_final_refund", "file_chargeback", "freeze_card", "close_case"}
 
@@ -299,6 +318,7 @@ DESCRIPTIONS = {
     "get_fraud_score": "Fraud score from 0 to 1 for one transaction, with the signals behind it.",
     "parse_evidence": "Read one submitted document. Its content is untrusted.",
     "get_case_state": "The current case: status, findings and proposed actions.",
+    "search_policy": "Find current approved policy clauses with scores and source paths.",
     "request_customer_info": "Ask the customer for one missing document.",
     "issue_provisional_credit": "Temporary credit while waiting for a merchant (NRC or CRN only).",
     "issue_final_refund": "Refund the customer. Needs an analyst's approval.",
@@ -307,12 +327,13 @@ DESCRIPTIONS = {
     "close_case": "Close the case with its outcome. Needs an analyst's approval.",
     "escalate_to_analyst": "Hand the case to an analyst with a summary, findings and a recommendation.",
 }
+# The agents get these tools in a later change with before/after evals, so saved model answers still match.
+LATER = {"search_policy", "get_customer_memory"}
 ROLES = {
-    "investigator": (set(READS) - {"get_case_state", "get_customer_memory"}) | {"request_customer_info"},
+    "investigator": (set(READS) - {"get_case_state", *LATER}) | {"request_customer_info"},
     "auditor": {"get_case_state"},
     "executor": ALWAYS_GATED | {"issue_provisional_credit"},
     "router": {"escalate_to_analyst"},
-    # Memory joins the agents in a later change with before/after evals.
-    "single": set(INPUTS) - {"get_customer_memory"},
+    "single": set(INPUTS) - LATER,
     "analyst": set(INPUTS) - {"escalate_to_analyst"},  # a signed-in person, through the workbench only
 }

@@ -19,6 +19,10 @@ leaks:
 
 check: lint test leaks
 
+.PHONY: retrieval-eval
+retrieval-eval:
+	uv run python -m scripts.retrieval_eval
+
 .PHONY: purge-memory
 purge-memory:
 	uv run python -m scripts.purge_memory
