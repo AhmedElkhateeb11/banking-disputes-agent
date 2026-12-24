@@ -19,6 +19,10 @@ leaks:
 
 check: lint test leaks
 
+.PHONY: purge-memory
+purge-memory:
+	uv run python -m scripts.purge_memory
+
 data:
 	uv run python -m scripts.generate_world
 	uv run python -m scripts.generate_disputes

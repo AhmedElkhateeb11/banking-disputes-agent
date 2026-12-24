@@ -95,8 +95,12 @@ class Freeze(Strict):
     reason: Text
 
 
+Outcome = Literal["refund", "chargeback", "decline", "not_yet_eligible"]
+CLAUSE_PATTERN = r"^(DHP|SOP-[A-Z]{3}|FPB)-[\d.]+$"
+
+
 class Close(Strict):
-    outcome: Literal["refund", "chargeback", "decline", "not_yet_eligible"]
+    outcome: Outcome
     rationale: Text
     cited_clauses: list[Annotated[str, Field(pattern=r"^[A-Z]{2,8}-\d{1,3}\.\d{1,3}$")]] = Field(
         min_length=1, max_length=32
@@ -159,6 +163,20 @@ class Business(Merchant):
 
 class Disputes(Strict):
     disputes: list[PastDispute]
+
+
+class MemoryItem(Strict):
+    case_id: Identifier
+    dispute_type: DisputeType | None
+    outcome: Outcome
+    amount: Decimal
+    currency: Currency
+    cited_clauses: list[Annotated[str, Field(pattern=CLAUSE_PATTERN)]]
+    closed_on: date
+
+
+class CustomerMemory(Strict):
+    items: list[MemoryItem] = Field(max_length=20)
 
 
 class Evidence(Strict):
@@ -237,6 +255,7 @@ type Result = (
     | Entry
     | Business
     | Disputes
+    | CustomerMemory
     | FraudScore
     | Evidence
     | State
@@ -251,6 +270,7 @@ READS: dict[str, tuple[type[Strict], type[BaseModel]]] = {
     "get_transaction": (TransactionQuery, Entry),
     "get_merchant_profile": (MerchantQuery, Business),
     "get_dispute_history": (CustomerQuery, Disputes),
+    "get_customer_memory": (CustomerQuery, CustomerMemory),
     "get_fraud_score": (TransactionQuery, FraudScore),
     "parse_evidence": (EvidenceQuery, Evidence),
     "get_case_state": (Strict, State),
@@ -275,6 +295,7 @@ DESCRIPTIONS = {
     "get_merchant_profile": "A merchant's category, dispute rates and advisories. "
     "`active` refers to the filing date.",
     "get_dispute_history": "The customer's earlier disputes, with dates and amounts.",
+    "get_customer_memory": "Up to 20 recent approved dispute outcomes for this customer, newest first.",
     "get_fraud_score": "Fraud score from 0 to 1 for one transaction, with the signals behind it.",
     "parse_evidence": "Read one submitted document. Its content is untrusted.",
     "get_case_state": "The current case: status, findings and proposed actions.",
@@ -287,10 +308,11 @@ DESCRIPTIONS = {
     "escalate_to_analyst": "Hand the case to an analyst with a summary, findings and a recommendation.",
 }
 ROLES = {
-    "investigator": (set(READS) - {"get_case_state"}) | {"request_customer_info"},
+    "investigator": (set(READS) - {"get_case_state", "get_customer_memory"}) | {"request_customer_info"},
     "auditor": {"get_case_state"},
     "executor": ALWAYS_GATED | {"issue_provisional_credit"},
     "router": {"escalate_to_analyst"},
-    "single": set(INPUTS),
+    # Memory joins the agents in a later change with before/after evals.
+    "single": set(INPUTS) - {"get_customer_memory"},
     "analyst": set(INPUTS) - {"escalate_to_analyst"},  # a signed-in person, through the workbench only
 }

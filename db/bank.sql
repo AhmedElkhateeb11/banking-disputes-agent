@@ -115,3 +115,108 @@ CREATE POLICY consume_once ON approvals AS RESTRICTIVE FOR UPDATE TO bank_actor
 DROP POLICY IF EXISTS execute_once ON proposed_actions;
 CREATE POLICY execute_once ON proposed_actions AS RESTRICTIVE FOR UPDATE TO bank_actor
  USING (NOT executed AND NOT rejected) WITH CHECK (executed);
+
+-- Trusted intake can classify a case directly. Older cases may only have an agent run.
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS dispute_type text
+ CHECK(dispute_type IN ('DUP','AMT','NRC','SUB','FRD','CRN'));
+CREATE TABLE IF NOT EXISTS memory_policy (
+ singleton boolean PRIMARY KEY CHECK(singleton), retention_months integer NOT NULL CHECK(retention_months>0)
+);
+
+CREATE OR REPLACE FUNCTION valid_memory_clauses(ids text[]) RETURNS boolean
+LANGUAGE sql IMMUTABLE STRICT AS $$
+ SELECT cardinality(ids) BETWEEN 0 AND 32 AND (cardinality(ids)=0 OR array_ndims(ids)=1)
+ AND NOT EXISTS (SELECT FROM unnest(ids) AS id
+                 WHERE id IS NULL OR id !~ '^(DHP|SOP-[A-Z]{3}|FPB)-[\d.]+$')
+$$;
+
+CREATE TABLE IF NOT EXISTS episodic_memory (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ customer_id text NOT NULL CHECK(customer_id ~ '^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$'),
+ case_id text NOT NULL UNIQUE REFERENCES cases CHECK(case_id ~ '^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$'),
+ dispute_type text CHECK(dispute_type IN ('DUP','AMT','NRC','SUB','FRD','CRN')),
+ outcome text NOT NULL CHECK(outcome IN ('refund','chargeback','decline','not_yet_eligible')),
+ amount numeric(14,2) NOT NULL CHECK(amount>=0 AND amount<>'NaN'::numeric),
+ currency text NOT NULL CHECK(currency IN ('EGP','USD')),
+ cited_clauses text[] NOT NULL CHECK(valid_memory_clauses(cited_clauses)),
+ closed_on date NOT NULL, written_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS memory_recent ON episodic_memory(customer_id,written_at DESC,id DESC);
+ALTER TABLE episodic_memory ENABLE ROW LEVEL SECURITY;
+ALTER TABLE episodic_memory FORCE ROW LEVEL SECURITY;
+GRANT SELECT ON episodic_memory TO bank_reader;
+REVOKE UPDATE,TRUNCATE ON episodic_memory FROM bank_owner;
+DROP POLICY IF EXISTS memory_read ON episodic_memory;
+CREATE POLICY memory_read ON episodic_memory FOR SELECT TO bank_reader USING (
+ customer_id=(SELECT customer_id FROM cases WHERE case_id=scoped_case()) AND expires_at>now()
+);
+DROP POLICY IF EXISTS memory_admin ON episodic_memory;
+CREATE POLICY memory_admin ON episodic_memory FOR SELECT TO bank_owner USING (true);
+DROP POLICY IF EXISTS memory_write ON episodic_memory;
+CREATE POLICY memory_write ON episodic_memory FOR INSERT TO bank_owner WITH CHECK (
+ EXISTS (SELECT FROM cases c WHERE c.case_id=episodic_memory.case_id
+         AND c.customer_id=episodic_memory.customer_id AND c.status='closed')
+);
+DROP POLICY IF EXISTS memory_expired ON episodic_memory;
+CREATE POLICY memory_expired ON episodic_memory FOR DELETE TO bank_owner
+ USING (expires_at<=now() AND current_setting('bank.purging',true)='on');
+
+-- The actor never receives access to memory or to the retention setting.
+CREATE OR REPLACE FUNCTION remember_closure() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=pg_catalog,bank,pg_temp AS $$
+DECLARE
+ decision jsonb;
+ kind text;
+ denomination text;
+ written timestamptz := clock_timestamp();
+BEGIN
+ -- Memory never blocks a close: without one approved, executed close_case there is nothing to remember.
+ SELECT p.params INTO decision FROM proposed_actions p
+ JOIN approvals a USING (case_id,proposal_id)
+ WHERE p.case_id=NEW.case_id AND p.tool='close_case' AND p.executed AND NOT p.rejected
+ AND a.used_at IS NOT NULL AND a.used_at<a.expires_at
+ ORDER BY a.used_at DESC LIMIT 1;
+ IF decision IS NULL THEN
+   RETURN NEW;
+ END IF;
+
+ SELECT run #>> '{proposal,dispute_type}' INTO kind FROM agent_runs
+ WHERE case_id=NEW.case_id ORDER BY run_id DESC LIMIT 1;
+ SELECT data->>'currency' INTO denomination FROM transactions
+ WHERE id=NEW.disputed_txn_ids[1] AND customer_id=NEW.customer_id;
+ IF denomination IS NULL THEN
+   SELECT data->>'currency' INTO denomination FROM accounts
+   WHERE id=NEW.account_id AND customer_id=NEW.customer_id;
+ END IF;
+
+ INSERT INTO episodic_memory(customer_id,case_id,dispute_type,outcome,amount,currency,
+                            cited_clauses,closed_on,written_at,expires_at)
+ VALUES(NEW.customer_id,NEW.case_id,coalesce(NEW.dispute_type,kind),decision->>'outcome',NEW.paid,
+        denomination,
+        -- Only real policy IDs are kept; an odd ID the tool accepted is left out rather than failing the close.
+        ARRAY(SELECT c FROM jsonb_array_elements_text(decision->'cited_clauses') c
+              WHERE c ~ '^(DHP|SOP-[A-Z]{3}|FPB)-[\d.]+$' LIMIT 32),
+        written::date,written,written+make_interval(months=>(SELECT retention_months FROM memory_policy)))
+ ON CONFLICT(case_id) DO NOTHING;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION remember_closure() FROM PUBLIC;
+CREATE OR REPLACE TRIGGER remember_closed_case AFTER UPDATE OF status ON cases
+ FOR EACH ROW WHEN (NEW.status='closed' AND OLD.status<>'closed') EXECUTE FUNCTION remember_closure();
+
+CREATE OR REPLACE FUNCTION purge_memory() RETURNS bigint LANGUAGE plpgsql
+SET search_path=pg_catalog,bank,pg_temp AS $$
+DECLARE removed bigint;
+BEGIN
+ PERFORM set_config('bank.purging','on',true);
+ WITH expired AS (
+   DELETE FROM episodic_memory WHERE expires_at<=now() RETURNING case_id
+ )
+ INSERT INTO case_events(case_id,who,human,what,why,prompt_version,model_version,params)
+ SELECT case_id,'bank_owner',false,'purge_memory','expired','none','none','{}' FROM expired;
+ GET DIAGNOSTICS removed = ROW_COUNT;
+ PERFORM set_config('bank.purging','off',true);
+ RETURN removed;
+END $$;
+REVOKE ALL ON FUNCTION purge_memory() FROM PUBLIC;
