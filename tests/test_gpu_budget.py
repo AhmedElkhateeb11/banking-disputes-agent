@@ -15,6 +15,11 @@ def ledger(tmp_path: Path) -> Path:
     return path
 
 
+@pytest.fixture
+def refused(tmp_path: Path) -> Path:
+    return tmp_path / "refused"
+
+
 def test_a_session_that_would_pass_the_limit_is_refused(ledger: Path) -> None:
     assert not start(ledger, "L4", 240, NOW)
     assert spent(load(ledger)) == 70
@@ -28,12 +33,20 @@ def test_a_closed_session_costs_the_time_it_ran(ledger: Path) -> None:
     assert spent(load(ledger)) == pytest.approx(72.73)
 
 
-def test_a_start_that_colab_refused_costs_nothing(ledger: Path) -> None:
-    assert start(ledger, "L4", 150, NOW)
-    cancel(ledger)
+def test_a_start_that_colab_refused_costs_nothing(ledger: Path, refused: Path) -> None:
+    assert start(ledger, "L4", 150, NOW, refused)
+    cancel(ledger, NOW, refused)
     assert spent(load(ledger)) == 70
-    cancel(ledger)  # a closed session is never removed
+    cancel(ledger, NOW, refused)  # a closed session is never removed
     assert spent(load(ledger)) == 70
+
+
+def test_no_new_try_for_an_hour_after_colab_had_no_gpu(ledger: Path, refused: Path) -> None:
+    assert start(ledger, "L4", 30, NOW, refused)
+    cancel(ledger, NOW, refused)
+    assert not start(ledger, "T4", 30, NOW + timedelta(minutes=5), refused)  # another GPU is a retry too
+    assert not start(ledger, "L4", 30, NOW + timedelta(minutes=59), refused)
+    assert start(ledger, "L4", 30, NOW + timedelta(hours=1), refused)
 
 
 def test_the_project_is_within_its_limit() -> None:

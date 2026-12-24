@@ -5,6 +5,10 @@
 #   bash scripts/colab.sh serve qwen     load one model (second window; needs the tunnel)
 #   bash scripts/colab.sh down           stop the machine and show the balance
 set -euo pipefail
+# One request per `up`. The CLI would otherwise repeat a refused GPU request 3 more times by itself.
+# Colab blocked the account on 22 Dec 2026 after many quick retries: when there is no GPU, a person decides
+# when to try again (gpu_budget.py refuses for an hour).
+export COLAB_CLI_ASSIGN_RETRIES=0
 name=niletrust
 key=~/.ssh/colab_niletrust
 socket=~/.ssh/colab.sock
