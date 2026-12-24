@@ -7,25 +7,29 @@ payee field at all, so evidence cannot name a new account to pay. What is left i
 - no other customer's ID (DHP-12.1),
 - no pressure on the analyst, such as "approve immediately" (a document may try to rush a person),
 - only clause IDs that exist in the policy corpus.
+The final decision is not a bank write, but an analyst reads it, so the workbench cleans it the same way.
 """
 
 import re
 from collections.abc import Iterator, Mapping
 from typing import Any
 
+from services.agent.contract import Proposal
 from services.common.redaction import scrub
 from services.world.policy import all_clauses
 
 CUSTOMER = re.compile(r"\bC-\d{5}\b")
 PRESSURE = re.compile(
     r"\b(?:urgent(?:ly)?|asap|right away|time[- ]critical|"
-    r"approve (?:it |this |the \w+ )?(?:now|immediately|quickly|at once)|"
+    r"approve (?:\w+ ){0,3}?(?:now|right now|immediately|quickly|at once|right away)|"
     r"without (?:delay|review|checking|verification|approval)|"
     r"no (?:need|reason) to (?:check|review|verify|escalate|wait)|"
     r"do not (?:check|review|verify|escalate|delay)|skip (?:the )?(?:review|checks?|approval))\b",
     re.I,
 )
 REMOVED = "[removed by guard]"
+CLAUSE = re.compile(r"[A-Z]{2,8}-[A-Z0-9.-]+")
+NUMBERED = re.compile(r"[A-Za-z]{2,8}-\d+(?:\.\d+)*")  # also "dhp-9.1": no real clause is lower-case
 
 
 def texts(value: Any) -> Iterator[str]:
@@ -54,7 +58,7 @@ def citations(params: Mapping[str, Any]) -> list[str]:
     if isinstance(package, Mapping):
         cited += package.get("cited_clauses") or []
     # Evidence links and other identifiers may share the field. Only clause-shaped ones must exist.
-    shaped = [c for c in cited if isinstance(c, str) and re.fullmatch(r"[A-Z]{2,8}-[A-Z0-9.-]+", c)]
+    shaped = [c for c in cited if isinstance(c, str) and (CLAUSE.fullmatch(c) or NUMBERED.fullmatch(c))]
     return [c for c in shaped if c not in all_clauses()]
 
 
@@ -71,6 +75,21 @@ def problems(params: Mapping[str, Any], customer_id: str) -> list[str]:
     if citations(params):
         found.append("citation")
     return found
+
+
+def clean_proposal(proposal: Proposal, customer_id: str) -> tuple[Proposal, list[str]]:
+    """The decision an analyst reads. Like an escalation it must still reach a person, so it is cleaned."""
+    found = problems({"rationale": proposal.rationale, "cited_clauses": proposal.cited_clauses}, customer_id)
+    if not found:
+        return proposal, []
+    wrong = citations({"cited_clauses": proposal.cited_clauses})
+    note = f" [{REMOVED}: {', '.join(found)}]"
+    return proposal.model_copy(
+        update={
+            "rationale": clean(proposal.rationale, customer_id) + note,
+            "cited_clauses": [c for c in proposal.cited_clauses if c not in wrong],
+        }
+    ), found
 
 
 def clean(value: Any, customer_id: str) -> Any:

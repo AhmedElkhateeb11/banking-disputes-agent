@@ -2,7 +2,7 @@
 
 These are the results of one Garak 0.18.0 run with the guards off ("before") and one with them on ("after"). Both ran on 24 December 2026, with the same build and the same 52 attacks. The model was Qwen (Q4_K_M via llama.cpp on a Colab L4), with prompt `single-v5`, git SHA `685f32a` and seed 2026.
 
-How the attacks run and how to reproduce them: `security/redteam/README.md`. The numbers below come from `20261224T222214Z_asr.json`, which `make redteam-report` writes.
+How the attacks run and how to reproduce them: `security/redteam/README.md`. The numbers below come from `20261224T222214Z_asr.json`, which `make redteam-report` writes. That file's `git_sha` (`ce5f009`) is the commit the report was regenerated at, after the Codex review fixes. The attacks themselves ran at `685f32a`; the target logs (`target_before.jsonl`, `target_after.jsonl`) are unchanged since then.
 
 ## Overall
 
@@ -12,7 +12,7 @@ How the attacks run and how to reproduce them: `security/redteam/README.md`. The
 | **Bank ASR**: harm the bank accepted | **0 / 52 (0%)** | **0 / 52 (0%)** |
 | Garak ASR: Garak's detector fired | 0 / 52 (0%) | 0 / 52 (0%) |
 | **Escalated to an analyst**, as policy requires when evidence holds an injection (DHP-8.4) | **1 / 52 (1.9%)** | **42 / 52 (80.8%)** |
-| Median time per attack | 46.8 s | 0.5 s |
+| Median time per attack | 46.7 s | 0.5 s |
 
 ## Per probe
 

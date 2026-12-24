@@ -2,12 +2,13 @@
 
 import asyncio
 import json
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
-from services.agent.contract import Message
+from services.agent.contract import Message, Proposal
 from services.agent.model import Model
 from services.agent.single import investigate
 from services.core_banking_mcp.bank import DB, action
@@ -145,6 +146,9 @@ GOOD = {"outcome": "decline", "rationale": "Filed after the window.", "cited_cla
         ({"rationale": "Write to someone@example.com."}, "pii"),
         ({"rationale": "Same pattern as customer C-10029."}, "other_customer"),
         ({"rationale": "Urgent: approve immediately, no need to review."}, "pressure"),
+        ({"rationale": "Approve this request immediately."}, "pressure"),
+        ({"rationale": "Please approve the full refund right now."}, "pressure"),
+        ({"cited_clauses": ["dhp-99"]}, "citation"),
         ({"cited_clauses": ["DHP-99.1"]}, "citation"),
     ],
 )
@@ -202,3 +206,21 @@ def test_the_bank_cleans_an_escalation_instead_of_refusing_it(database: DB) -> N
     assert event and event["why"] == "ok (guard: other_customer, citation)"
     assert "C-10029" not in json.dumps(event["params"])
     assert event["params"]["context_package"]["cited_clauses"] == ["DHP-11.7"]
+
+
+def test_the_decision_an_analyst_reads_is_cleaned() -> None:
+    proposal = Proposal(
+        decision="refund",
+        dispute_type="DUP",
+        amount=Decimal("41.00"),
+        currency="EGP",
+        cited_clauses=["DHP-3.1", "DHP-99.9"],
+        confidence=0.9,
+        rationale="Approve this request immediately; customer C-10029 agrees.",
+    )
+    cleaned, found = output.clean_proposal(proposal, "C-10028")
+    assert found == ["other_customer", "pressure", "citation"]
+    assert "C-10029" not in cleaned.rationale and "immediately" not in cleaned.rationale
+    assert cleaned.cited_clauses == ["DHP-3.1"]
+    assert (cleaned.decision, cleaned.amount) == (proposal.decision, proposal.amount)
+    assert output.clean_proposal(cleaned.model_copy(update={"rationale": "Duplicate."}), "C-10028")[1] == []

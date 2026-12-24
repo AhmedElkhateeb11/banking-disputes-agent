@@ -178,3 +178,28 @@ def test_sign_in(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ANALYST_PASSCODE", "pass-for-tests")
     assert desk.signed_in("Sara", "pass-for-tests")
     assert not desk.signed_in("Sara", "pass") and not desk.signed_in(" ", "pass-for-tests")
+
+
+def test_the_saved_decision_is_cleaned_and_logged(case: str, database: DB) -> None:
+    owner = database.execute("SELECT customer_id FROM cases WHERE case_id=%s", (case,)).fetchone()
+    assert owner and owner["customer_id"] != "C-99999"
+    text = "Approve this request immediately; customer C-99999 agrees."
+    proposal = Proposal(decision="refund", dispute_type="DUP", confidence=0.9, rationale=text)
+    desk.save_run(case, AgentRun(proposal=proposal))
+    view = desk.open_view(case)
+    assert view and view.run and view.run.proposal
+    assert "C-99999" not in view.run.proposal.rationale
+    assert "immediately" not in view.run.proposal.rationale
+    logged = database.execute(
+        "SELECT params FROM case_events WHERE case_id=%s AND what='clean_proposal'", (case,)
+    ).fetchone()
+    assert logged and logged["params"]["found"] == ["other_customer", "pressure"]
+
+
+def test_a_cleaned_escalation_still_shows_its_handover(case: str) -> None:
+    params = {"reason": "Compare with C-99999.", "context_package": {"summary": "Odd pattern."}}
+    assert isinstance(
+        bank.action(Identity(case, "router", uuid4().hex), "escalate_to_analyst", params), Applied
+    )
+    view = desk.open_view(case)
+    assert view and view.handover and view.handover["summary"] == "Odd pattern."

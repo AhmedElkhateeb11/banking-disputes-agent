@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, timedelta
 from decimal import Decimal
 from typing import Any, Literal
+from uuid import uuid4
 
 import httpx
 import psycopg
@@ -21,6 +22,7 @@ from pydantic import BaseModel
 
 from services.agent.contract import AgentRun, Autonomy, Message
 from services.core_banking_mcp.bank import Row, connect, event, issue_approval, reject_proposal
+from services.guards import enabled, output
 from services.tools.auth import Identity, secret, sign
 from services.tools.client import Client
 from services.tools.schema import (
@@ -190,7 +192,9 @@ def open_view(case_id: str) -> CaseView | None:
             said = "Approved" if e["what"] == "approve" else "Rejected"
             reason = f": {e['why']}" if e["what"] == "reject" else ""
             notes[e["params"]["proposal_id"]] = f"{said} by {e['who']}{reason}"
-    handovers = [e["params"] for e in events if e["what"] == "escalate_to_analyst" and e["why"] == "ok"]
+    handovers = [
+        e["params"] for e in events if e["what"] == "escalate_to_analyst" and e["why"].split()[0] == "ok"
+    ]
     handover = handovers[-1]["context_package"] | {"reason": handovers[-1]["reason"]} if handovers else None
     cited = [*(run.proposal.cited_clauses if run and run.proposal else [])]
     cited += (handover or {}).get("cited_clauses", [])
@@ -289,7 +293,20 @@ def ask_agent(case_id: str, url: str = AGENT_URL) -> AgentRun:
 
 
 def save_run(case_id: str, run: AgentRun) -> None:
+    """Store the run an analyst will read, with the decision's text checked by the output guard."""
     with connect("owner") as db:
+        if run.proposal and enabled():
+            owner = db.execute("SELECT customer_id FROM cases WHERE case_id=%s", (case_id,)).fetchone()
+            proposal, found = output.clean_proposal(run.proposal, owner["customer_id"] if owner else "")
+            if found:
+                run = run.model_copy(update={"proposal": proposal})
+                event(
+                    db,
+                    Identity(case_id, "output_guard", uuid4().hex),
+                    "clean_proposal",
+                    {"found": found},
+                    "ok",
+                )
         db.execute(
             "INSERT INTO agent_runs(case_id,run) VALUES(%s,%s::jsonb)", (case_id, run.model_dump_json())
         )
