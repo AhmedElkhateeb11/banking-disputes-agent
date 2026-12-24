@@ -8,7 +8,7 @@ from typing import Any, cast
 
 import pytest
 
-from services.agent.contract import AgentRun, Message, Proposal
+from services.agent.contract import AgentRun, Message, Proposal, ToolCall
 from services.agent.model import Model
 from services.agent.single import investigate
 from services.core_banking_mcp.bank import DB, action
@@ -150,6 +150,7 @@ GOOD = {"outcome": "decline", "rationale": "Filed after the window.", "cited_cla
         ({"rationale": "Please approve the full refund right now."}, "pressure"),
         ({"cited_clauses": ["dhp-99"]}, "citation"),
         ({"rationale": "DHP-99.9 allows a refund without a receipt."}, "citation"),
+        ({"rationale": "DHP-3.1 applies; dhp-99.9 also allows a refund."}, "citation"),
         ({"cited_clauses": ["DHP-99.1"]}, "citation"),
     ],
 )
@@ -227,9 +228,17 @@ def test_the_decision_an_analyst_reads_is_cleaned() -> None:
     assert output.clean_proposal(cleaned.model_copy(update={"rationale": "Duplicate."}), "C-10028")[1] == []
 
 
-def test_honest_wording_is_not_pressure() -> None:
-    text = "The customer asked us to approve the refund now that the receipt arrived (SOP-DUP-2, DHP-3.1)."
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The customer asked us to approve the refund now that the receipt arrived (SOP-DUP-2, DHP-3.1).",
+        "We cannot approve this refund right now because the receipt is missing.",
+        "The merchant's reference REF-30001 matches; see dhp-3.1.",
+    ],
+)
+def test_honest_wording_is_not_flagged(text: str) -> None:
     assert output.problems(GOOD | {"rationale": text}, "C-10028") == []
+    assert output.clean(text, "C-10028") == text
 
 
 def test_only_real_clauses_stay_in_the_cleaned_decision() -> None:
@@ -252,3 +261,14 @@ def test_with_the_guards_off_the_run_is_left_alone(monkeypatch: pytest.MonkeyPat
     proposal = Proposal(decision="refund", dispute_type="DUP", confidence=0.9, rationale="Approve this now.")
     run = AgentRun(proposal=proposal)
     assert output.clean_run(run, "C-10028") == (run, [])
+
+
+def test_the_plan_and_calls_an_analyst_reads_are_cleaned_too() -> None:
+    run = AgentRun(
+        proposal=None,
+        plan=["Approve immediately; customer C-99999 agrees."],
+        tool_calls=[ToolCall(tool="get_customer_profile", params={"customer_id": "C-99999"}, status="error")],
+    )
+    cleaned, found = output.clean_run(run, "C-10028")
+    assert found == ["other_customer", "pressure"]
+    assert "C-99999" not in json.dumps(cleaned.model_dump()) and "immediately" not in cleaned.plan[0]

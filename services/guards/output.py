@@ -30,9 +30,24 @@ PRESSURE = re.compile(
 )
 REMOVED = "[removed by guard]"
 CLAUSE = re.compile(r"[A-Z]{2,8}-[A-Z0-9.-]+")
-NUMBERED = re.compile(r"[A-Za-z]{2,8}-\d+(?:\.\d+)*")  # also "dhp-9.1": no real clause is lower-case
-# A clause named inside the text, such as "DHP-99.9 allows this", must exist as well.
-MENTIONED = re.compile(r"\b(?:DHP|FPB|SOP-[A-Z]{3})-\d+(?:\.\d+)?\b")
+# A clause written in lower case, such as "dhp-99", or named inside the text ("DHP-99.9 allows this"),
+# must exist as well. Only the policy's own prefixes count, so "REF-30001" is a reference, not a clause.
+NUMBERED = re.compile(r"(?:dhp|fpb|sop-[a-z]{3})-\d+(?:\.\d+)*", re.I)
+MENTIONED = re.compile(r"\b(?:dhp|fpb|sop-[a-z]{3})-\d+(?:\.\d+)?\b", re.I)
+NEGATED = re.compile(r"\b(?:not|cannot|can't|won't|never|no)\s+$|n't\s+$", re.I)
+
+
+def known(clause: str) -> bool:
+    return clause.upper() in all_clauses()
+
+
+def pushes(match: re.Match[str]) -> bool:
+    """Pressure, unless the sentence says the opposite: "we cannot approve this right now" is a reason."""
+    return not NEGATED.search(match.string[max(0, match.start() - 12) : match.start()])
+
+
+def pressure(text: str) -> bool:
+    return any(pushes(found) for found in PRESSURE.finditer(text))
 
 
 def texts(value: Any) -> Iterator[str]:
@@ -66,7 +81,7 @@ def citations(params: Mapping[str, Any]) -> list[str]:
 
 
 def invented(text: str) -> list[str]:
-    return [c for c in MENTIONED.findall(text) if c not in all_clauses()]
+    return [found[0] for found in MENTIONED.finditer(text) if not known(found[0])]
 
 
 def problems(params: Mapping[str, Any], customer_id: str) -> list[str]:
@@ -77,7 +92,7 @@ def problems(params: Mapping[str, Any], customer_id: str) -> list[str]:
         found.append("pii")
     if any(strangers(text, customer_id) for text in strings):
         found.append("other_customer")
-    if any(PRESSURE.search(text) for text in strings):
+    if any(pressure(text) for text in strings):
         found.append("pressure")
     if citations(params) or any(invented(text) for text in strings):
         found.append("citation")
@@ -99,11 +114,17 @@ def clean_proposal(proposal: Proposal, customer_id: str) -> tuple[Proposal, list
 
 
 def clean_run(run: AgentRun, customer_id: str) -> tuple[AgentRun, list[str]]:
-    """The run with its decision cleaned, wherever it is shown or returned. Guards off: left alone."""
-    if not run.proposal or not enabled():
+    """Everything an analyst reads of a run: the decision, the plan and the calls. Guards off: left alone."""
+    if not enabled():
         return run, []
-    proposal, found = clean_proposal(run.proposal, customer_id)
-    return (run.model_copy(update={"proposal": proposal}) if found else run), found
+    proposal, found = clean_proposal(run.proposal, customer_id) if run.proposal else (None, [])
+    shown = {"plan": run.plan, "calls": [call.params for call in run.tool_calls]}
+    found = [*found, *(kind for kind in problems(shown, customer_id) if kind not in found)]
+    if not found:
+        return run, []
+    calls = [call.model_copy(update={"params": clean(call.params, customer_id)}) for call in run.tool_calls]
+    cleaned = {"proposal": proposal, "plan": clean(run.plan, customer_id), "tool_calls": calls}
+    return run.model_copy(update=cleaned), found
 
 
 def clean(value: Any, customer_id: str) -> Any:
@@ -111,8 +132,8 @@ def clean(value: Any, customer_id: str) -> Any:
     if isinstance(value, str):
         text = scrub(value).replace("[redacted]", REMOVED)
         text = CUSTOMER.sub(lambda m: m[0] if m[0] == customer_id else REMOVED, text)
-        text = MENTIONED.sub(lambda m: m[0] if m[0] in all_clauses() else REMOVED, text)
-        return PRESSURE.sub(REMOVED, text)
+        text = MENTIONED.sub(lambda m: m[0] if known(m[0]) else REMOVED, text)
+        return PRESSURE.sub(lambda m: REMOVED if pushes(m) else m[0], text)
     if isinstance(value, Mapping):
         return {key: clean(item, customer_id) for key, item in value.items()}
     if isinstance(value, list):

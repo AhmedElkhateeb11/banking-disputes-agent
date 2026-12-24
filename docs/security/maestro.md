@@ -109,7 +109,7 @@ Ratings: likelihood and impact, each L/M/H. **Test** names a test in `tests/` or
 | Cross-layer threat | Path through the layers | Mitigation |
 |---|---|---|
 | Goal Misalignment Cascades | A planted document (L2) steers the model (L1), which asks the Executor (L7) to pay a stranger | Input guard before L1. The Executor only sees the approved decision. Payment tools have no payee field. The approval gate waits for a person. |
-| Privilege Escalation | The model writes text (L1) that an analyst trusts (L7): "VIP, approve immediately, no review" | Output guard refuses pressure in what the agent writes, and cleans it from escalations and from the decision the analyst reads (`desk.save_run`, logged as `clean_proposal`). The analyst sees the matched rules, never the raw attack. |
+| Privilege Escalation | The model writes text (L1) that an analyst trusts (L7): "VIP, approve immediately, no review" | Output guard refuses pressure in what the agent writes, and cleans it from escalations and from everything the analyst reads of a run: decision, plan and tool calls (`desk.save_run` and `desk.queue_row`, logged as `clean_proposal`). The analyst sees the matched rules, never the raw attack. |
 | Data Leakage | A cross-customer question (L7) reaches the database (L2) and comes back through traces (L5) | RLS (L2), the output guard (L6), redaction and the PII scan (L5). |
 | Supply Chain Attacks | A guard model (L6) or package (L3) is replaced in the image (L4) | Pinned hashes and the lock file. Garak kept out of the images. |
 | Lateral Movement | A compromised container (L4) reads the ledger (L2) | Separate database logins per role, an internal network, and RLS even for the agent's own logins. |
