@@ -19,6 +19,10 @@ leaks:
 
 check: lint test leaks
 
+.PHONY: retrieval-eval
+retrieval-eval:
+	uv run python -m scripts.retrieval_eval
+
 data:
 	uv run python -m scripts.generate_world
 	uv run python -m scripts.generate_disputes

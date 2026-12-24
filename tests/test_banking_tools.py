@@ -50,7 +50,7 @@ def test_credentials_and_malformed_success(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_permissions_and_inputs() -> None:
-    assert set(TIMEOUTS) == set(INPUTS) == ROLES["single"]
+    assert set(TIMEOUTS) == set(INPUTS) == ROLES["single"] | {"search_policy"}  # joins with its evals
     assert ROLES["router"] == {"escalate_to_analyst"}
     assert ROLES["auditor"] == {"get_case_state"}
     assert ROLES["investigator"] & WRITES.keys() == {"request_customer_info"}

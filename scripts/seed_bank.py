@@ -60,5 +60,8 @@ def seed(conn: Connection[Any]) -> None:
 
 
 if __name__ == "__main__":
+    from scripts.ingest_policy import ingest
+
     with connect("owner") as conn:
         seed(conn)
+        ingest(conn)  # the approved policy snapshot that search_policy reads

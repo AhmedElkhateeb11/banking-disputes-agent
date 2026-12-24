@@ -8,6 +8,8 @@ ARG EXTRA=""
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked $EXTRA
 COPY services ./services
 COPY scripts/telemetry_smoke.py ./scripts/
+# The policy search model (pinned and checked by its sha256), so no service downloads at run time.
+RUN .venv/bin/python -m services.retrieval.embedding
 
 FROM python:3.12-slim-trixie
 RUN groupadd --system --gid 999 nonroot && useradd --system --gid 999 --uid 999 --no-create-home nonroot

@@ -41,6 +41,7 @@ services:
       BANK_OWNER_PASSWORD: ${BANK_OWNER_PASSWORD:-local-owner-only}
     volumes:
       - ./scripts/seed_bank.py:/app/scripts/seed_bank.py:ro
+      - ./scripts/ingest_policy.py:/app/scripts/ingest_policy.py:ro
       - ./db/bank.sql:/app/db/bank.sql:ro
       - ./data/world:/app/data/world:ro
       - ./data/policy:/app/data/policy:ro
