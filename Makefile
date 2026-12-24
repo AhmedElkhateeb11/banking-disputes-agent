@@ -1,4 +1,4 @@
-.PHONY: up down lint test leaks check data eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry redteam-setup redteam-target redteam redteam-report
+.PHONY: up down lint test leaks check data guard-model eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry redteam-setup redteam-target redteam redteam-report
 
 up:
 	docker compose up --build --wait
@@ -35,11 +35,15 @@ data:
 SPLIT ?= dev
 RUNS ?= 1
 AGENT ?= always-escalate
-eval:
+# The input guard's classifier, pinned by hash. Skips files that are already there and match.
+guard-model:
+	uv run python -m scripts.fetch_guard_model .cache/guard-model
+
+eval: guard-model
 	uv run python -m evals.run $(if $(CASE),--case $(CASE),--split $(SPLIT)) --runs $(RUNS) --agent $(AGENT)
 
 # The CI gate: replays saved answers on dev and checks evals/thresholds.yaml. Needs the eval bank running.
-eval-gate:
+eval-gate: guard-model
 	uv run python -m evals.gate
 
 # make simulate MODE=fault_storm SESSIONS=300   (start the stack with FAULTS_ENABLED=1 and a FAULT_ADMIN_KEY)
@@ -76,10 +80,9 @@ scan-telemetry:
 # Red teaming (security/redteam/README.md). Garak has its own environment, outside the project's.
 REDTEAM_PY ?= .cache/redteam-venv/Scripts/python
 LABEL ?= after
-redteam-setup:
+redteam-setup: guard-model  # the guarded target runs on this machine
 	python -m venv .cache/redteam-venv
 	$(REDTEAM_PY) -m pip install -r security/redteam/requirements.txt
-	uv run python scripts/fetch_guard_model.py .cache/guard-model  # the guarded target runs on this machine
 
 # make redteam-target LABEL=before   (the eval bank must run with the same GUARDS setting)
 redteam-target:
