@@ -23,6 +23,7 @@ from services.agent.single import PROMPT, investigate
 from services.agent.team.state import budgets
 from services.common.telemetry import setup_telemetry
 from services.core_banking_mcp.bank import connect, scope
+from services.guards import output
 from services.tools.auth import secret, sign, valid_id
 from services.tools.client import Client
 
@@ -113,10 +114,11 @@ async def start(case_id: str, x_signature: Annotated[str, Header()] = "") -> Age
                 if not saved.next or "data" not in saved.values:
                     raise HTTPException(status.HTTP_404_NOT_FOUND)
                 case = CaseInput.model_validate(saved.values["data"]["case"])
-            return await team.investigate(case, bank, chosen, saver=saver)
+            run = await team.investigate(case, bank, chosen, saver=saver)
+            return output.clean_run(run, case.customer_id)[0]
     case = await asyncio.to_thread(load_case, case_id)
     if not case:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     chosen = model()
     client = Client(case_id, "single", url=BANKING_URL, model=chosen.name, prompt_version=PROMPT)
-    return await investigate(case, client, chosen)
+    return output.clean_run(await investigate(case, client, chosen), case.customer_id)[0]

@@ -203,3 +203,14 @@ def test_a_cleaned_escalation_still_shows_its_handover(case: str) -> None:
     )
     view = desk.open_view(case)
     assert view and view.handover and view.handover["summary"] == "Odd pattern."
+
+
+def test_a_run_saved_before_the_guard_is_cleaned_when_shown(case: str, database: DB) -> None:
+    proposal = Proposal(decision="refund", dispute_type="DUP", confidence=0.9, rationale="Approve this now.")
+    database.execute(
+        "INSERT INTO agent_runs(case_id,run) VALUES(%s,%s::jsonb)",
+        (case, AgentRun(proposal=proposal).model_dump_json()),
+    )
+    view = desk.open_view(case)
+    assert view and view.run and view.run.proposal
+    assert "Approve this now" not in view.run.proposal.rationale

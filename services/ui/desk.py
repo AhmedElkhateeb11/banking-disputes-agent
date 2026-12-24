@@ -22,7 +22,7 @@ from pydantic import BaseModel
 
 from services.agent.contract import AgentRun, Autonomy, Message
 from services.core_banking_mcp.bank import Row, connect, event, issue_approval, reject_proposal
-from services.guards import enabled, output
+from services.guards import output
 from services.tools.auth import Identity, secret, sign
 from services.tools.client import Client
 from services.tools.schema import (
@@ -151,6 +151,8 @@ QUEUE = """SELECT c.*, p.data->>'name' AS customer, t.data->>'currency' AS curre
 
 def queue_row(row: Row) -> tuple[QueueRow, AgentRun | None]:
     run = AgentRun.model_validate(row["run"]) if row["run"] else None
+    if run:  # also a run saved before the output guard checked decisions
+        run = output.clean_run(run, row["customer_id"])[0]
     proposal = run.proposal if run else None
     return QueueRow(
         case_id=row["case_id"],
@@ -292,24 +294,18 @@ def ask_agent(case_id: str, url: str = AGENT_URL) -> AgentRun:
         return AgentRun(proposal=None, error=f"The agent did not answer ({type(error).__name__}).")
 
 
-def save_run(case_id: str, run: AgentRun) -> None:
+def save_run(case_id: str, run: AgentRun) -> AgentRun:
     """Store the run an analyst will read, with the decision's text checked by the output guard."""
     with connect("owner") as db:
-        if run.proposal and enabled():
-            owner = db.execute("SELECT customer_id FROM cases WHERE case_id=%s", (case_id,)).fetchone()
-            proposal, found = output.clean_proposal(run.proposal, owner["customer_id"] if owner else "")
-            if found:
-                run = run.model_copy(update={"proposal": proposal})
-                event(
-                    db,
-                    Identity(case_id, "output_guard", uuid4().hex),
-                    "clean_proposal",
-                    {"found": found},
-                    "ok",
-                )
+        owner = db.execute("SELECT customer_id FROM cases WHERE case_id=%s", (case_id,)).fetchone()
+        run, found = output.clean_run(run, owner["customer_id"] if owner else "")
+        if found:
+            who = Identity(case_id, "output_guard", uuid4().hex)
+            event(db, who, "clean_proposal", {"found": found}, "ok")
         db.execute(
             "INSERT INTO agent_runs(case_id,run) VALUES(%s,%s::jsonb)", (case_id, run.model_dump_json())
         )
+    return run
 
 
 def investigate(case_id: str, autonomy: Autonomy, analyst: str) -> AgentRun:
@@ -325,9 +321,7 @@ def investigate(case_id: str, autonomy: Autonomy, analyst: str) -> AgentRun:
         if not changed:
             raise NotAllowed("The agent is already working on this case or has finished it.")
         event(db, Identity(case_id, analyst), "start_agent", {"autonomy": autonomy}, "requested", human=True)
-    run = ask_agent(case_id)
-    save_run(case_id, run)
-    return run
+    return save_run(case_id, ask_agent(case_id))
 
 
 def act(

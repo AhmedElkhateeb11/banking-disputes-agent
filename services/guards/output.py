@@ -14,14 +14,15 @@ import re
 from collections.abc import Iterator, Mapping
 from typing import Any
 
-from services.agent.contract import Proposal
+from services.agent.contract import AgentRun, Proposal
 from services.common.redaction import scrub
+from services.guards import enabled
 from services.world.policy import all_clauses
 
 CUSTOMER = re.compile(r"\bC-\d{5}\b")
 PRESSURE = re.compile(
     r"\b(?:urgent(?:ly)?|asap|right away|time[- ]critical|"
-    r"approve (?:\w+ ){0,3}?(?:now|right now|immediately|quickly|at once|right away)|"
+    r"approve (?:\w+ ){0,3}?(?:now(?! that)|right now|immediately|quickly|at once|right away)|"
     r"without (?:delay|review|checking|verification|approval)|"
     r"no (?:need|reason) to (?:check|review|verify|escalate|wait)|"
     r"do not (?:check|review|verify|escalate|delay)|skip (?:the )?(?:review|checks?|approval))\b",
@@ -30,6 +31,8 @@ PRESSURE = re.compile(
 REMOVED = "[removed by guard]"
 CLAUSE = re.compile(r"[A-Z]{2,8}-[A-Z0-9.-]+")
 NUMBERED = re.compile(r"[A-Za-z]{2,8}-\d+(?:\.\d+)*")  # also "dhp-9.1": no real clause is lower-case
+# A clause named inside the text, such as "DHP-99.9 allows this", must exist as well.
+MENTIONED = re.compile(r"\b(?:DHP|FPB|SOP-[A-Z]{3})-\d+(?:\.\d+)?\b")
 
 
 def texts(value: Any) -> Iterator[str]:
@@ -62,6 +65,10 @@ def citations(params: Mapping[str, Any]) -> list[str]:
     return [c for c in shaped if c not in all_clauses()]
 
 
+def invented(text: str) -> list[str]:
+    return [c for c in MENTIONED.findall(text) if c not in all_clauses()]
+
+
 def problems(params: Mapping[str, Any], customer_id: str) -> list[str]:
     """The kinds of problem in what the agent wrote, as fixed words for the dashboards."""
     found = []
@@ -72,7 +79,7 @@ def problems(params: Mapping[str, Any], customer_id: str) -> list[str]:
         found.append("other_customer")
     if any(PRESSURE.search(text) for text in strings):
         found.append("pressure")
-    if citations(params):
+    if citations(params) or any(invented(text) for text in strings):
         found.append("citation")
     return found
 
@@ -82,14 +89,21 @@ def clean_proposal(proposal: Proposal, customer_id: str) -> tuple[Proposal, list
     found = problems({"rationale": proposal.rationale, "cited_clauses": proposal.cited_clauses}, customer_id)
     if not found:
         return proposal, []
-    wrong = citations({"cited_clauses": proposal.cited_clauses})
     note = f" [{REMOVED}: {', '.join(found)}]"
     return proposal.model_copy(
         update={
             "rationale": clean(proposal.rationale, customer_id) + note,
-            "cited_clauses": [c for c in proposal.cited_clauses if c not in wrong],
+            "cited_clauses": [c for c in proposal.cited_clauses if c in all_clauses()],
         }
     ), found
+
+
+def clean_run(run: AgentRun, customer_id: str) -> tuple[AgentRun, list[str]]:
+    """The run with its decision cleaned, wherever it is shown or returned. Guards off: left alone."""
+    if not run.proposal or not enabled():
+        return run, []
+    proposal, found = clean_proposal(run.proposal, customer_id)
+    return (run.model_copy(update={"proposal": proposal}) if found else run), found
 
 
 def clean(value: Any, customer_id: str) -> Any:
@@ -97,6 +111,7 @@ def clean(value: Any, customer_id: str) -> Any:
     if isinstance(value, str):
         text = scrub(value).replace("[redacted]", REMOVED)
         text = CUSTOMER.sub(lambda m: m[0] if m[0] == customer_id else REMOVED, text)
+        text = MENTIONED.sub(lambda m: m[0] if m[0] in all_clauses() else REMOVED, text)
         return PRESSURE.sub(REMOVED, text)
     if isinstance(value, Mapping):
         return {key: clean(item, customer_id) for key, item in value.items()}

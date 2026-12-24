@@ -281,7 +281,8 @@ def guard(tool: str, p: Row, customer_id: str) -> tuple[Row, list[str], bool]:
     cleaned: Row = output.clean(p, customer_id)
     package = cleaned["context_package"]
     wrong = output.citations(package)
-    package["cited_clauses"] = [c for c in package.get("cited_clauses", []) if c not in wrong]
+    kept = [c for c in package.get("cited_clauses", []) if c not in wrong and c != output.REMOVED]
+    package["cited_clauses"] = kept
     return cleaned, found, False
 
 
