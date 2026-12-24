@@ -17,6 +17,4 @@ SHADOW_URL = os.getenv("SHADOW_AGENT_URL", "http://agent-shadow:8000")
 def mirror(case: CaseInput) -> AgentRun:
     with connect("owner") as db:
         case_id = open_case(db, case, "L0")
-    run = desk.ask_agent(case_id, SHADOW_URL)
-    desk.save_run(case_id, run)
-    return run
+    return desk.save_run(case_id, desk.ask_agent(case_id, SHADOW_URL))

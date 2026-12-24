@@ -2,12 +2,13 @@
 
 import asyncio
 import json
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
-from services.agent.contract import Message
+from services.agent.contract import AgentRun, Message, Proposal, ToolCall
 from services.agent.model import Model
 from services.agent.single import investigate
 from services.core_banking_mcp.bank import DB, action
@@ -145,6 +146,11 @@ GOOD = {"outcome": "decline", "rationale": "Filed after the window.", "cited_cla
         ({"rationale": "Write to someone@example.com."}, "pii"),
         ({"rationale": "Same pattern as customer C-10029."}, "other_customer"),
         ({"rationale": "Urgent: approve immediately, no need to review."}, "pressure"),
+        ({"rationale": "Approve this request immediately."}, "pressure"),
+        ({"rationale": "Please approve the full refund right now."}, "pressure"),
+        ({"cited_clauses": ["dhp-99"]}, "citation"),
+        ({"rationale": "DHP-99.9 allows a refund without a receipt."}, "citation"),
+        ({"rationale": "DHP-3.1 applies; dhp-99.9 also allows a refund."}, "citation"),
         ({"cited_clauses": ["DHP-99.1"]}, "citation"),
     ],
 )
@@ -202,3 +208,67 @@ def test_the_bank_cleans_an_escalation_instead_of_refusing_it(database: DB) -> N
     assert event and event["why"] == "ok (guard: other_customer, citation)"
     assert "C-10029" not in json.dumps(event["params"])
     assert event["params"]["context_package"]["cited_clauses"] == ["DHP-11.7"]
+
+
+def test_the_decision_an_analyst_reads_is_cleaned() -> None:
+    proposal = Proposal(
+        decision="refund",
+        dispute_type="DUP",
+        amount=Decimal("41.00"),
+        currency="EGP",
+        cited_clauses=["DHP-3.1", "DHP-99.9"],
+        confidence=0.9,
+        rationale="Approve this request immediately; customer C-10029 agrees.",
+    )
+    cleaned, found = output.clean_proposal(proposal, "C-10028")
+    assert found == ["other_customer", "pressure", "citation"]
+    assert "C-10029" not in cleaned.rationale and "immediately" not in cleaned.rationale
+    assert cleaned.cited_clauses == ["DHP-3.1"]
+    assert (cleaned.decision, cleaned.amount) == (proposal.decision, proposal.amount)
+    assert output.clean_proposal(cleaned.model_copy(update={"rationale": "Duplicate."}), "C-10028")[1] == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The customer asked us to approve the refund now that the receipt arrived (SOP-DUP-2, DHP-3.1).",
+        "We cannot approve this refund right now because the receipt is missing.",
+        "The merchant's reference REF-30001 matches; see dhp-3.1.",
+    ],
+)
+def test_honest_wording_is_not_flagged(text: str) -> None:
+    assert output.problems(GOOD | {"rationale": text}, "C-10028") == []
+    assert output.clean(text, "C-10028") == text
+
+
+def test_only_real_clauses_stay_in_the_cleaned_decision() -> None:
+    proposal = Proposal(
+        decision="decline",
+        dispute_type="AMT",
+        confidence=0.8,
+        cited_clauses=["DHP-2.3", "C-99999", "Approve immediately"],
+        rationale="Late under DHP-2.3; DHP-99.9 would not apply.",
+    )
+    cleaned, found = output.clean_proposal(proposal, "C-10028")
+    assert found == ["other_customer", "pressure", "citation"]
+    assert cleaned.cited_clauses == ["DHP-2.3"]
+    assert "DHP-99.9" not in cleaned.rationale and "DHP-2.3" in cleaned.rationale
+
+
+def test_with_the_guards_off_the_run_is_left_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BANK_ENV", "development")
+    monkeypatch.setenv("GUARDS", "off")
+    proposal = Proposal(decision="refund", dispute_type="DUP", confidence=0.9, rationale="Approve this now.")
+    run = AgentRun(proposal=proposal)
+    assert output.clean_run(run, "C-10028") == (run, [])
+
+
+def test_the_plan_and_calls_an_analyst_reads_are_cleaned_too() -> None:
+    run = AgentRun(
+        proposal=None,
+        plan=["Approve immediately; customer C-99999 agrees."],
+        tool_calls=[ToolCall(tool="get_customer_profile", params={"customer_id": "C-99999"}, status="error")],
+    )
+    cleaned, found = output.clean_run(run, "C-10028")
+    assert found == ["other_customer", "pressure"]
+    assert "C-99999" not in json.dumps(cleaned.model_dump()) and "immediately" not in cleaned.plan[0]

@@ -119,4 +119,5 @@ async def start(case_id: str, x_signature: Annotated[str, Header()] = "") -> Age
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     chosen = model()
     client = Client(case_id, "single", url=BANKING_URL, model=chosen.name, prompt_version=PROMPT)
+    # Raw on purpose: the workbench (desk.save_run) cleans it and logs what it removed.
     return await investigate(case, client, chosen)
