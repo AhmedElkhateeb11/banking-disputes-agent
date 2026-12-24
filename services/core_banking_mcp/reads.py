@@ -5,16 +5,19 @@ from typing import cast
 import httpx
 
 from services.core_banking_mcp.bank import DB, Row, connect, scope
+from services.retrieval.search import search_policy
 from services.tools.auth import Identity
 from services.tools.schema import (
     READS,
     ROLES,
     Business,
     Code,
+    CustomerMemory,
     Disputes,
     Entry,
     History,
     MaskedAccount,
+    MemoryItem,
     Notice,
     Profile,
     Proposal,
@@ -101,6 +104,11 @@ def read(ctx: Identity, tool: str, raw: Row) -> Result:
             return failure(Code.MISSING)
         today = case["filed_on"]
         match tool:
+            case "search_policy":
+                try:
+                    return search_policy(db, p["query"], p["k"])
+                except (ImportError, OSError, ValueError, RuntimeError):
+                    return failure(Code.UNAVAILABLE)
             case "get_case_state":
                 findings = db.execute("SELECT finding FROM findings ORDER BY id").fetchall()
                 proposals = db.execute("""SELECT proposal_id,tool,params,executed FROM proposed_actions
@@ -113,6 +121,13 @@ def read(ctx: Identity, tool: str, raw: Row) -> Result:
                 )
             case "get_customer_profile":
                 return profile(db, p["customer_id"])
+            case "get_customer_memory":
+                memories = db.execute(
+                    """SELECT case_id,dispute_type,outcome,amount,currency,cited_clauses,closed_on
+                    FROM episodic_memory WHERE customer_id=%s ORDER BY written_at DESC,id DESC LIMIT 20""",
+                    (p["customer_id"],),
+                )
+                return CustomerMemory(items=[MemoryItem.model_validate(row) for row in memories])
             case "get_dispute_history":
                 history = db.execute(
                     """SELECT data FROM past_disputes WHERE customer_id=%s

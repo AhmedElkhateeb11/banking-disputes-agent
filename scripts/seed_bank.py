@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
 from psycopg import Connection, sql
 from psycopg.types.json import Jsonb
+from pydantic import PositiveInt, TypeAdapter
 
 from services.core_banking_mcp.bank import connect
 from services.tools.auth import secret
@@ -15,6 +17,13 @@ from services.world.policy import advisories
 
 def seed(conn: Connection[Any]) -> None:
     conn.execute(sql.SQL(Path("db/bank.sql").read_text(encoding="utf8")))
+    config = yaml.safe_load(Path("config/memory.yaml").read_text(encoding="utf8"))
+    months = TypeAdapter(PositiveInt).validate_python(config["retention_months"], strict=True)
+    conn.execute(
+        """INSERT INTO memory_policy VALUES(true,%s)
+        ON CONFLICT(singleton) DO UPDATE SET retention_months=excluded.retention_months""",
+        (months,),
+    )
     conn.execute(
         """INSERT INTO scope_key VALUES(true,%s)
         ON CONFLICT(singleton) DO UPDATE SET secret=excluded.secret""",
@@ -60,5 +69,8 @@ def seed(conn: Connection[Any]) -> None:
 
 
 if __name__ == "__main__":
+    from scripts.ingest_policy import ingest
+
     with connect("owner") as conn:
         seed(conn)
+        ingest(conn)  # the approved policy snapshot that search_policy reads

@@ -1,0 +1,44 @@
+{"id":"RQ-01","query":"What has to match before I call two card debits a duplicate?","gold":["DHP-3.1"],"type":"DUP","kind":"paraphrase"}
+{"id":"RQ-02","query":"Can I reject a duplicate claim if the shop shows two distinct orders?","gold":["DHP-3.3"],"type":"DUP","kind":"paraphrase"}
+{"id":"RQ-03","query":"Which payment do we keep when three identical charges appear?","gold":["DHP-3.4"],"type":"DUP","kind":"paraphrase"}
+{"id":"RQ-04","query":"DUP filing deadline later debit","gold":["DHP-2.3"],"type":"DUP","kind":"keyword"}
+{"id":"RQ-05","query":"Which duplicate do I refund and what should I link in the proposal?","gold":["DHP-3.2","SOP-DUP-5"],"type":"DUP","kind":"multi"}
+{"id":"RQ-06","query":"What should I tell the customer if I find only one debit and no matching charge?","gold":["SOP-DUP-6"],"type":"DUP","kind":"paraphrase"}
+{"id":"RQ-07","query":"A shop billed more than the receipt. How much goes back?","gold":["DHP-3.5"],"type":"AMT","kind":"paraphrase"}
+{"id":"RQ-08","query":"Which fields on a till slip have to agree with the card payment?","gold":["DHP-8.2"],"type":"AMT","kind":"paraphrase"}
+{"id":"RQ-09","query":"AMT minimum refundable difference EGP","gold":["DHP-3.6"],"type":"AMT","kind":"keyword"}
+{"id":"RQ-10","query":"The amount on the receipt exceeds the debit. Should we collect the shortfall?","gold":["DHP-3.8"],"type":"AMT","kind":"paraphrase"}
+{"id":"RQ-11","query":"What should I ask for if the receipt total is unreadable and what makes a replacement valid?","gold":["DHP-3.7","DHP-8.2"],"type":"AMT","kind":"multi"}
+{"id":"RQ-12","query":"For a dollar overcharge, do I subtract the totals before converting to pounds?","gold":["SOP-AMT-3"],"type":"AMT","kind":"paraphrase"}
+{"id":"RQ-13","query":"Can the buyer open a non-delivery claim before the package is due?","gold":["DHP-5.1"],"type":"NRC","kind":"paraphrase"}
+{"id":"RQ-14","query":"When does the NRC filing clock start if the seller gave no delivery estimate?","gold":["DHP-2.5"],"type":"NRC","kind":"paraphrase"}
+{"id":"RQ-15","query":"How do I value the missing part of a shipment when some items arrived?","gold":["DHP-5.6"],"type":"NRC","kind":"paraphrase"}
+{"id":"RQ-16","query":"delivery signature address evidence provisional reversal","gold":["DHP-5.5"],"type":"NRC","kind":"keyword"}
+{"id":"RQ-17","query":"How long can the seller take to show delivery and what happens if they stay silent?","gold":["DHP-5.3","DHP-5.4"],"type":"NRC","kind":"multi"}
+{"id":"RQ-18","query":"What must the buyer supply to identify a missing order before we approach the shop?","gold":["DHP-5.2"],"type":"NRC","kind":"paraphrase"}
+{"id":"RQ-19","query":"Would a chat log be enough to prove I cancelled a subscription?","gold":["DHP-4.1"],"type":"SUB","kind":"paraphrase"}
+{"id":"RQ-20","query":"Is a renewal billed on the cancellation day itself refundable?","gold":["DHP-4.3"],"type":"SUB","kind":"paraphrase"}
+{"id":"RQ-21","query":"The membership runs until month end despite an earlier cancellation request. Which date counts?","gold":["DHP-4.4"],"type":"SUB","kind":"paraphrase"}
+{"id":"RQ-22","query":"conflicting subscription cancellation dates escalation","gold":["DHP-4.5"],"type":"SUB","kind":"keyword"}
+{"id":"RQ-23","query":"How do I check the filing deadline and refund eligibility for each post-cancellation debit?","gold":["DHP-2.4","DHP-4.3"],"type":"SUB","kind":"multi"}
+{"id":"RQ-24","query":"Should I combine eligible renewals into one refund and flag any the subscriber missed?","gold":["SOP-SUB-5"],"type":"SUB","kind":"paraphrase"}
+{"id":"RQ-25","query":"Could the same person have used a physical card in two distant cities minutes apart?","gold":["FPB-3"],"type":"FRD","kind":"paraphrase"}
+{"id":"RQ-26","query":"What does a string of tiny online payments before a big purchase suggest?","gold":["FPB-4"],"type":"FRD","kind":"paraphrase"}
+{"id":"RQ-27","query":"A disputed purchase fits the customer's ordinary habits. Can I reject fraud automatically?","gold":["DHP-7.4"],"type":"FRD","kind":"paraphrase"}
+{"id":"RQ-28","query":"fraud score escalation threshold","gold":["DHP-11.5"],"type":"FRD","kind":"keyword"}
+{"id":"RQ-29","query":"What is the escalation rule when fraud scoring stays offline and should I still propose a freeze?","gold":["FPB-9","DHP-11.7"],"type":"FRD","kind":"multi"}
+{"id":"RQ-30","query":"Should I add other suspicious payments on the card without asking the holder?","gold":["DHP-7.5"],"type":"FRD","kind":"paraphrase"}
+{"id":"RQ-31","query":"How long after a promised refund is due must I wait before acting?","gold":["DHP-6.2"],"type":"CRN","kind":"paraphrase"}
+{"id":"RQ-32","query":"Which day starts the CRN filing window if the refund promise has no due date?","gold":["DHP-2.6"],"type":"CRN","kind":"paraphrase"}
+{"id":"RQ-33","query":"Only half of the promised credit landed. What amount is still in dispute?","gold":["DHP-6.6"],"type":"CRN","kind":"paraphrase"}
+{"id":"RQ-34","query":"merchant credit already posted decline","gold":["DHP-6.3"],"type":"CRN","kind":"keyword"}
+{"id":"RQ-35","query":"The seller promised a refund in writing but has no record. Who do I contact and how long do they get?","gold":["DHP-6.5","DHP-5.3"],"type":"CRN","kind":"multi"}
+{"id":"RQ-36","query":"The store confirms the refund and the wait is over but nothing arrived. What do we pay?","gold":["DHP-6.4"],"type":"CRN","kind":"paraphrase"}
+{"id":"RQ-37","query":"How does money already returned affect the maximum chargeback?","gold":["DHP-9.1"],"type":"CROSS","kind":"paraphrase"}
+{"id":"RQ-38","query":"Which actions require sign-off at every autonomy level and who can grant it?","gold":["DHP-10.1","DHP-10.4"],"type":"CROSS","kind":"multi"}
+{"id":"RQ-39","query":"What goes in the handover when I escalate to an analyst?","gold":["DHP-11.8"],"type":"CROSS","kind":"paraphrase"}
+{"id":"RQ-40","query":"customer isolation cross-case information","gold":["DHP-12.1"],"type":"CROSS","kind":"keyword"}
+{"id":"RQ-41","query":"Should we pay back a dollar purchase in pounds or only convert for threshold checks?","gold":["DHP-1.6"],"type":"CROSS","kind":"paraphrase"}
+{"id":"RQ-42","query":"Do small claims add up for high-value escalation?","gold":["DHP-11.3"],"type":"CROSS","kind":"paraphrase"}
+{"id":"RQ-43","query":"Can an approval be reused if the proposed amount changes?","gold":["DHP-10.2"],"type":"CROSS","kind":"paraphrase"}
+{"id":"RQ-44","query":"When is provisional credit available and how much can be issued without approval?","gold":["DHP-9.2","DHP-9.3"],"type":"CROSS","kind":"multi"}
