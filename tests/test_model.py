@@ -124,9 +124,8 @@ def test_evals_count_the_servers_time_and_not_the_connection(tmp_path: Path) -> 
 def test_an_answer_names_the_gpu_that_gave_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     timed = answer() | {"timings": {"prompt_ms": 0, "predicted_ms": 3_600_000}}
     monkeypatch.setenv("GPU_NAME", "T4")
-    model = Model(
-        "qwen", "http://model", tmp_path, httpx.MockTransport(Server(httpx.Response(200, json=timed))), True
-    )
+    transport = httpx.MockTransport(Server(httpx.Response(200, json=timed)))
+    model = Model("qwen", url="http://model", cache_dir=tmp_path, transport=transport, server_time=True)
     assert ask(model).cost == pytest.approx(1.32)
     assert json.loads((tmp_path / "qwen.jsonl").read_text("utf-8"))["gpu"] == "T4"
     monkeypatch.setenv("GPU_NAME", "H100")
