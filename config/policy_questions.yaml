@@ -1,6 +1,6 @@
 # What code asks `search_policy` for every case, once the likely dispute type is known.
-# Short questions about one subject each find more of the needed clauses than the customer's own words or
-# one long question (docs/adr/0012-retrieval-and-learning.md). Chosen on the train and dev splits.
+# Questions about the rules find the clauses a case needs. The customer's own words find only half of them
+# (docs/adr/0012-retrieval-and-learning.md). Written with the train and dev splits.
 clauses_per_question: 4
 always:
   - The transaction must belong to the customer and be settled

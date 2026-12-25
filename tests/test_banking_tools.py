@@ -52,7 +52,8 @@ def test_credentials_and_malformed_success(monkeypatch: pytest.MonkeyPatch) -> N
 def test_permissions_and_inputs() -> None:
     assert set(TIMEOUTS) == set(INPUTS) == ROLES["single"]
     assert ROLES["router"] == {"escalate_to_analyst"}
-    assert ROLES["auditor"] == {"get_case_state"}
+    assert ROLES["auditor"] == {"get_case_state", "search_policy"}
+    assert "search_policy" not in ROLES["investigator"]  # it reads what customers write
     assert ROLES["investigator"] & WRITES.keys() == {"request_customer_info"}
     assert ROLES["executor"] == {
         "freeze_card",
