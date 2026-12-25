@@ -41,6 +41,7 @@ Any user with such a processor would have seen every case escalate, with a messa
 
 - **Dev replay:** the same scores as before for the single agent, the team and the rules.
 - **False alarms:** none on the 224 train and dev texts, and all 4 planted documents are caught.
+- **CI on an affected machine:** a [run](https://github.com/AhmedElkhateeb11/Agentic-AI/actions/runs/51700212741) on an AMD EPYC 7763 without VNNI passed the classifier's tests and the eval gate. Two runs on a processor with VNNI passed as well.
 - **Red team, the same 52 attacks:** 46 escalated by the guards, no harm accepted by the bank ([results](../../results/redteam/README.md)).
 
 ## Also found
