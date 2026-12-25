@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from contextlib import suppress
 from datetime import date
 from decimal import Decimal
+from functools import cache
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
@@ -35,14 +36,20 @@ from services.tools.schema import (
     Result,
 )
 from services.world.models import DisputeType, FraudScore, PastDispute
+from services.world.policy import all_clauses
 
 MAX_RESULT_CHARS = 12_000
 PLAN_FIRST = "First write a short plan: the likely dispute type and the facts you need. JSON only."
 # The decision can be made without these. Any other system that stays down sends the case to a person.
 OPTIONAL = {"get_customer_profile", "get_merchant_profile", "get_customer_memory"}
 DOWN = {Code.UNAVAILABLE, Code.TIMEOUT, Code.MALFORMED}
+
+
 # Code applies these rules and names them to the agent, so a handover may cite them without a search.
-BY_CODE = ("DHP-8.4", "DHP-11.")
+@cache
+def by_code() -> frozenset[str]:
+    """Only clauses that exist: "DHP-11.999" starts like one of these, but nobody wrote it."""
+    return frozenset(c for c in all_clauses() if c == "DHP-8.4" or c.startswith("DHP-11."))
 
 
 class Plan(BaseModel):
@@ -168,8 +175,8 @@ class BankFacts(BaseModel):
         `written` is any text or tool arguments. A clause that is only named there counts as well.
         """
         named = [found[0].upper() for text in texts(written) for found in MENTIONED.finditer(text)]
-        unseen = [c for c in map(str, cited) if not (to_a_person and c.startswith(BY_CODE))]
-        unseen += [c for c in named if c not in unseen and not c.startswith(BY_CODE)]
+        unseen = [c for c in map(str, cited) if not (to_a_person and c in by_code())]
+        unseen += [c for c in named if c not in unseen and c not in by_code()]
         unseen = [c for c in dict.fromkeys(unseen) if c not in self.rules]
         if not unseen:
             return None

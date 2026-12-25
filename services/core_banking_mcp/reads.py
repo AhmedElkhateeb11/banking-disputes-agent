@@ -131,7 +131,7 @@ def read(ctx: Identity, tool: str, raw: Row) -> Result:
             case "get_dispute_history":
                 history = db.execute(
                     """SELECT data FROM past_disputes WHERE customer_id=%s
-                    AND (data->>'filed_on')::date<=%s ORDER BY data->>'filed_on' DESC""",
+                    AND (data->>'filed_on')::date<=%s ORDER BY data->>'filed_on' DESC,id""",
                     (p["customer_id"], today),
                 )
                 return Disputes(disputes=[r["data"] for r in history])
@@ -142,7 +142,8 @@ def read(ctx: Identity, tool: str, raw: Row) -> Result:
                 if merchant:
                     notices = []
                     for r in db.execute(
-                        "SELECT data FROM advisories WHERE data->>'merchant_id'=%s", (p["merchant_id"],)
+                        "SELECT data FROM advisories WHERE data->>'merchant_id'=%s ORDER BY id",
+                        (p["merchant_id"],),
                     ):
                         notice = Notice(**r["data"], active=False)
                         notice.active = notice.active_on(today)

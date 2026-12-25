@@ -10,13 +10,13 @@ import pytest
 from evals.run import load_cases
 from services.agent.contract import AgentRun, ToolCall
 from services.agent.learning import examples, searches, switches, versioned
-from services.agent.shared import rules_text
+from services.agent.shared import BankFacts, rules_text
 from services.agent.single import DECIDE, WORK_OUT
 from services.retrieval.corpus import corpus
 from services.tools.schema import PolicyHits, Result
 from services.world.models import DisputeType
 from tests import test_team as team
-from tests.test_single_agent import DECISION, LOOKUPS, SUMS, FakeBank, ScriptedModel, chosen, reply, run
+from tests.test_single_agent import CASE, DECISION, LOOKUPS, SUMS, FakeBank, ScriptedModel, chosen, reply, run
 
 KINDS: tuple[DisputeType, ...] = ("DUP", "AMT", "NRC", "SUB", "FRD", "CRN")
 FACTS = reply(*LOOKUPS)
@@ -115,6 +115,14 @@ def test_an_action_cannot_cite_an_unseen_clause_either() -> None:
     result = run(model)
     assert triggers(result) == ["clause_not_retrieved"]
     assert [c.tool for c in chosen(result)].count("close_case") == 1
+
+
+def test_a_handover_may_cite_the_rules_of_code_but_only_real_ones() -> None:
+    bank = BankFacts(case=CASE)
+    assert not bank.not_retrieved(["DHP-8.4", "DHP-11.4"], to_a_person=True)
+    for fake in ("DHP-11.999", "DHP-8.40"):
+        assert fake in str(bank.not_retrieved([fake], to_a_person=True))
+    assert "DHP-11.99" in str(bank.not_retrieved([], "DHP-11.99 allows this."))
 
 
 def test_an_invalid_decision_and_a_contradiction_are_triggers() -> None:
