@@ -36,6 +36,7 @@ models:
     bytes: 12109566624
     sha256: 27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901
     quantization: MXFP4
+    reasoning: low  # low, medium or high; see prompts/CHANGELOG.md (judge)
     context: 32768
     parallel: 4
 

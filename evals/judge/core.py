@@ -90,7 +90,7 @@ async def judge(model: Model, item: Item) -> Row:
     for run in (0, 1):
         try:
             reply = await model.ask(
-                request, prompt_version=VERSION, run=run, schema=Answer.model_json_schema()
+                request, prompt_version=VERSION, run=run, schema=Answer.model_json_schema(), timeout=300
             )
             answer = Answer.model_validate_json(reply.content)
             return {"run": run, **answer.model_dump()}
