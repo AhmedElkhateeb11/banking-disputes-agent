@@ -1,0 +1,70 @@
+{
+  "kind": "workbench",
+  "person": "P1",
+  "started_at": "2026-12-25T19:50:55.160Z",
+  "step": 5,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-02dadfc29a",
+      "seconds": 59,
+      "action": "approved",
+      "result": "Refund 282.93 EGP to the customer",
+      "trust": "4",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-519178a099",
+      "seconds": 105,
+      "action": "rejected",
+      "result": "Refund 908.90 EGP to the customer",
+      "trust": "2",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-8d0688162c",
+      "seconds": 32,
+      "action": "approved",
+      "result": "Claim 60.12 USD back from the merchant (FRD)",
+      "trust": "4",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-098fb898e1",
+      "seconds": 78,
+      "action": "approved",
+      "result": "Refund 285.92 USD to the customer",
+      "trust": "3",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-7eaf98981a",
+      "seconds": 127,
+      "action": "changed",
+      "result": "Refund 1,594.24 EGP to the customer",
+      "trust": "1",
+      "note": "yes, the fraud score not showing and the agent failed to retrieve it took me by surprise",
+      "help": "no"
+    }
+  ],
+  "final": {
+    "sus1": "5",
+    "sus2": "2",
+    "sus3": "5",
+    "sus4": "1",
+    "sus5": "4",
+    "sus6": "2",
+    "sus7": "4",
+    "sus8": "2",
+    "sus9": "5",
+    "sus10": "3",
+    "best": "the policies were clear ",
+    "worst": "just this one agent failed case",
+    "trust": "when it fails completely or confidence drops below 80%"
+  },
+  "finished_at": "2026-12-25T19:59:31.831Z"
+}
