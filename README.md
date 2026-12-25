@@ -1,12 +1,14 @@
-# NileTrust dispute agent
+# Banking Disputes Agent
 
-An agentic workbench that helps a fictional bank's analysts investigate disputed card transactions. All data is synthetic.
+An agentic workbench that helps the analysts of NileTrust, a fictional bank, investigate disputed card transactions. All data is synthetic.
 
 **Status:** complete system: one-agent and three-agent versions, policy search, approval gates, analyst workbench, guards, monitoring, traffic simulator and evals. See the [use case](docs/use_case.md), the [architecture](docs/architecture.md), the [decisions](docs/adr/) and the [root-cause analyses](docs/rca/).
 
 ## Run it
 Needs Docker.
 ```
+git clone https://github.com/AhmedElkhateeb11/banking-disputes-agent.git
+cd banking-disputes-agent
 docker compose up --build --wait
 curl http://127.0.0.1:8080/healthz
 ```
@@ -54,6 +56,9 @@ line behind each target in the `Makefile` also runs directly in PowerShell.
 | Shadow experiment: team against single | not promoted, 70% against 77% solved | `make shadow`, `make experiment` | [run](results/experiments/20261221T170630Z_shadow.json) |
 | Private values found in exported telemetry | 0 of 1,001 searched | `make scan-telemetry` | [scan](results/monitoring/20261221T170604Z_pii_scan.json) |
 | Alerts seen firing | see the [runbook](docs/runbooks/alerts.md) | `make simulate MODE=fault_storm` | [files](results/monitoring/) |
+
+Every pull request replays the dev cases and compares them with the limits in `evals/thresholds.yaml`. GitHub refuses to
+merge into `main` until this check and the tests, the secret scan and the full Docker start are green.
 
 All eval runs are explained in [results/eval/README.md](results/eval/README.md), including the ones that went badly.
 
