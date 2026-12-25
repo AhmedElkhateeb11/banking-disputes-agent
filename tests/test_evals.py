@@ -236,3 +236,8 @@ def test_a_new_case_file_runs_from_the_command_line(
     path.write_text('{"id": "broken"}', encoding="utf-8")
     assert main(["--case", str(path), "--out", str(tmp_path / "out")]) == 2
     assert "Cannot start" in capsys.readouterr().err
+
+
+def test_real_procedures_and_playbook_entries_are_not_invented_clauses() -> None:
+    assert {"DHP-3.7", "SOP-AMT-2", "FPB-2"} <= known_clauses()
+    assert not {"DHP-99.9", "SOP-AMT-99"} & known_clauses()
