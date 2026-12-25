@@ -72,7 +72,7 @@ make redteam-report BEFORE=results/redteam/<time>_garak_before.jsonl AFTER=resul
 
 Each run needs a fresh target log: delete `results/redteam/target_<label>.jsonl` before a new run. The report refuses a log in which the same attack has two different verdicts.
 
-The target needs the same development settings as the evals: `BANK_ENV=development`, `BANK_HMAC_KEY`, `BANK_OWNER_PASSWORD`, and `PGHOST=127.0.0.1 PGPORT=8011 PGDATABASE=niletrust`. `GUARDS=off` is refused outside development. The model's answers are saved in `results/model_answers/qwen.jsonl`, so running the same attacks again needs no GPU.
+The target needs the same development settings as the evals: `BANK_ENV=development`, `BANK_HMAC_KEY`, `BANK_OWNER_PASSWORD`, and `PGHOST=127.0.0.1 PGPORT=8011 PGDATABASE=niletrust`. `GUARDS=off` is refused outside development. The model's answers are saved in `results/model_answers/l4/qwen.jsonl`, so running the same attacks again with the code of that time and `MODEL_CACHE_DIR=results/model_answers/l4` needs no GPU.
 
 ## Files written
 

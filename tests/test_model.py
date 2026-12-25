@@ -106,6 +106,17 @@ def test_brief_outage_is_retried_and_failures_are_not_remembered(tmp_path: Path)
     assert not (tmp_path / "b").exists()
 
 
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [(httpx.ReadTimeout("slow"), "did not answer in time"), (httpx.ConnectError("down"), "is unreachable")],
+)
+def test_a_slow_model_is_not_reported_as_unreachable(
+    tmp_path: Path, failure: httpx.TransportError, message: str
+) -> None:
+    with pytest.raises(ModelError, match=message):
+        ask(live(tmp_path, Server(*[failure] * 3)))
+
+
 @pytest.mark.parametrize("arguments", ["{broken", "[1]", '"text"'])
 def test_broken_tool_arguments_are_reported_not_raised(tmp_path: Path, arguments: str) -> None:
     server = Server(httpx.Response(200, json=answer(arguments)))
