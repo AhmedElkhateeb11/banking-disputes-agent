@@ -20,6 +20,7 @@ class Fault(Strict):
     only: str | None = Field(default=None, max_length=80)  # break calls about this one ID; banking only
     count: int | None = Field(default=None, gt=0)
     duration: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    delay: float = Field(default=0.5, gt=0, le=20)  # seconds that a slow call waits before its normal answer
 
 
 def reject(code: Code, status: int) -> Response:
@@ -70,7 +71,7 @@ class Faults:
                     await asyncio.sleep(20)
                     return reject(Code.TIMEOUT, 504)
                 case "slow":
-                    await asyncio.sleep(0.5)
+                    await asyncio.sleep(fault.delay)
                     return None
                 case "error_500":
                     return reject(Code.UNAVAILABLE, 500)
