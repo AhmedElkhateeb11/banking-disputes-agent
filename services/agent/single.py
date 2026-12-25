@@ -162,11 +162,6 @@ class Investigation:
         self.bank.reflections.append(what)
         self.messages.append({"role": "user", "content": "Now continue with the tools."})
 
-    def answers(self) -> int:
-        """How many different things the agent has looked up itself."""
-        found = [c for c in self.bank.calls if c.tool in READS and c.status == "ok" and not c.automatic]
-        return len({c.tool + json.dumps(c.params, sort_keys=True) for c in found})
-
     def unsure(self, confidence: float) -> str | None:
         """Low confidence sends the agent back to look further. Saying a higher number is not enough."""
         if not switches()["reflexion"]:
@@ -174,11 +169,12 @@ class Investigation:
         limit = limits()["confidence"]
         reason = f"The agent's confidence is {confidence}, below {limit}."
         if Decimal(str(confidence)) >= limit:
-            if self.unsure_at is not None and self.answers() <= self.unsure_at:
+            if self.unsure_at is not None and self.bank.answers() <= self.unsure_at:
                 raise Stop(Trigger("low_confidence", "DHP-11.4", "The confidence rose without a new fact."))
             self.unsure_at = None
             return None
-        self.unsure_at = self.answers()
+        self.unsure_at = self.bank.answers()
+        self.bank.sums = None  # an earlier calculation does not count any more: no action or decision on it
         problem = (
             f"Your confidence is {confidence}. Below {limit} a person has to decide. "
             f"Look up what would settle it, then call {WORK_OUT} again."
@@ -201,10 +197,11 @@ class Investigation:
             raise Stop(why, attempted=ToolCall(tool=request.name, params=request.arguments))
         if problem := self.against_dates(request.name, request.arguments):
             return self.refuse("policy_contradiction", problem)
-        if request.name == "close_case" and (
-            problem := self.bank.not_retrieved(request.arguments.get("cited_clauses") or [])
-        ):
-            return self.refuse("clause_not_retrieved", problem)
+        if request.name in WRITES:
+            cited = request.arguments.get("cited_clauses")
+            listed = cited if isinstance(cited, list) else []
+            if problem := self.bank.not_retrieved(listed, request.arguments):
+                return self.refuse("clause_not_retrieved", problem)
         signature = request.name + json.dumps(request.arguments, sort_keys=True)
         if signature == self.previous:
             raise Stop("loop: the same tool was called twice in a row with the same values")
@@ -271,7 +268,10 @@ class Investigation:
             return None, self.refuse("failed_validation", problems(error))
         if not self.bank.sums:
             return None, refusal(f"Call {WORK_OUT} before deciding")
-        if problem := self.bank.not_retrieved(proposal.cited_clauses):
+        if not proposal.cited_clauses:
+            return None, self.refuse("failed_validation", "Cite the policy clauses you relied on.")
+        person = self.escalated() or proposal.decision == "escalate"
+        if problem := self.bank.not_retrieved(proposal.cited_clauses, proposal.rationale, to_a_person=person):
             return None, self.refuse("clause_not_retrieved", problem)
         if problem := mismatch(proposal, self.bank.calls):
             return None, self.refuse("failed_validation", problem)

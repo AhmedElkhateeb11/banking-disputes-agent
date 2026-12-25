@@ -11,7 +11,9 @@ Until now both agents had the policy in their prompt: all of it for the single a
 - After the plan, code searches the policy for the likely dispute type, with the fixed questions in `config/policy_questions.yaml`. When the facts show another type, it searches again for that one.
 - The single agent can also search for more. In the team only the auditor's searches reach the policy: the investigator reads untrusted text and has no access.
 - **An agent may cite only clauses that came up in its searches of this case.** Code refuses any other citation, in the decision and in `close_case`. The auditor's answer format does not even allow one.
-- If the search does not answer, the case goes to an analyst. Without the policy there is no decision.
+- If the search does not answer or finds nothing, the case goes to an analyst. Without the policy there is no decision, and a decision without a citation is refused.
+- The rules on handing a case over (DHP-11 and DHP-8.4) are applied by code, which names them to the agent. They need no search.
+- The executor gets the decision without its reasons, because these may quote a customer or a document. Code adds them to the final call.
 - Code also reads the customer's own earlier outcomes and gives them to the agent.
 
 **Reflexion.** Four logged triggers, at most three rounds, then a person takes over:
@@ -23,9 +25,11 @@ Until now both agents had the policy in their prompt: all of it for the single a
 | `failed_validation` | the decision has the wrong shape, or does not match the actions taken |
 | `clause_not_retrieved` | it cites a clause that its searches did not find |
 
-The agent writes down its mistake and its next step. Both stay in the case, the trace (`reflect` span) and the workbench. Low confidence is only settled by a new fact: an agent that just states a higher number is stopped, because that would talk its way past the escalation rule.
+The agent writes down its mistake and its next step. Both stay in the case, the trace (`reflect` span) and the workbench. Low confidence is only settled by a new lookup: an agent that just states a higher number is stopped, because that would talk its way past the escalation rule. An earlier calculation does not count any more either.
 
 **Worked examples.** `data/exemplars/` holds two to four solved train cases per dispute type. The kinds of case come from the agent's mistakes on dev. Nothing comes from held-out.
+
+**Limits.** The 12 tool calls are the ones the model chooses. Code's own searches come on top: at most nine for a dispute type, once per question, and one for the earlier outcomes. A single agent can add three reflections to its 14 model calls. The team reflects at most twice, because the auditor has three rounds. After 120 seconds no new model call starts; an answer that is already there still counts.
 
 Reflexion and the examples can be switched off (`AGENT_WITHOUT`), and the prompt version in every result says so.
 
@@ -36,7 +40,10 @@ Reflexion and the examples can be switched off (`AGENT_WITHOUT`), and the prompt
 
 ## Measured without a model
 
-`make case-recall`: the share of the clauses a case needs that the agent gets to read, on the 134 train and dev cases, with 25 clauses shown each way. The questions were written with these splits, so the held-out number is the one that counts.
+`make case-recall` measures the share of the clauses a case needs that the agent gets to read, on the 134 train and dev cases, with at most 25 clauses shown each way. Two limits of this number:
+
+- The questions were written with these splits, so the held-out number is the one that counts.
+- The correct dispute type is given. Clauses that code applies itself (DHP-1, DHP-8.1, DHP-8.4 and DHP-11) are left out.
 
 | Search with | Clauses found | Cases with every clause |
 |---|---:|---:|
@@ -45,6 +52,12 @@ Reflexion and the examples can be switched off (`AGENT_WITHOUT`), and the prompt
 | the standard questions, one by one | 100% | 100% |
 
 What matters is asking about the rules instead of using the customer's words. Eight to ten searches take about 0.3 seconds in all.
+
+## Review
+
+Codex reviewed this change before any GPU run and broke it in four ways: a decision when the search found nothing, two ways past the confidence rule, and a results file whose commit did not contain the script. All are fixed, each with a test in `tests/test_learning.py`.
+
+Known limit: the auditor reads the investigator's summary and the merchants' short notes. They are not raw customer text, but a trick that passes the input guard could be repeated there. The checks on amounts, dates and approvals still hold.
 
 ## Results with the model
 

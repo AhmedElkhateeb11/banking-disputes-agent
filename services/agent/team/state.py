@@ -118,7 +118,7 @@ class State(BankFacts):
     rounds: int = 0
     returns: int = 0
     corrections: list[str] = Field(default_factory=list)
-    unsure_at: int | None = None  # how often the investigator had been sent back when the auditor was unsure
+    unsure_at: int | None = None  # how many answers the bank had given when the auditor was unsure
     previous: str = ""
     counts: dict[str, int] = Field(default_factory=dict)
     roles: list[str] = Field(default_factory=list)
@@ -188,13 +188,16 @@ class State(BankFacts):
         """The policy clauses found for this case. Procedures and the playbook guide, but are not cited."""
         return tuple(sorted(clause for clause in self.rules if clause.startswith("DHP-")))
 
+    def unseen(self, v: Verdict) -> str | None:
+        return self.not_retrieved(v.cited_clauses, v.rationale, to_a_person=v.decision == "escalate")
+
     def mistake(self, v: Verdict, problem: str) -> str | None:
         """The Reflexion trigger of a refused verdict. A changed dispute type is a finding, not a mistake."""
         if problem.startswith(CHANGED):
             return None
         if self.ruled_out(v.decision, v.dispute_type):
             return "policy_contradiction"
-        if not v.cited_clauses or self.not_retrieved(v.cited_clauses):
+        if not v.cited_clauses or self.unseen(v):
             return "clause_not_retrieved"
         return "failed_validation"
 
@@ -208,7 +211,7 @@ class State(BankFacts):
             return issue
         if not v.cited_clauses:
             return "Cite the clauses you relied on."
-        if unseen := self.not_retrieved(v.cited_clauses):
+        if unseen := self.unseen(v):
             return unseen
         in_time = not any("refund" in c.rules_out for c in self.dates(v.dispute_type))
         if v.decision == "decline" and "DHP-2.9" in v.cited_clauses and self.disputed and in_time:

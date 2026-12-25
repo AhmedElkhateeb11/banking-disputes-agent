@@ -20,15 +20,15 @@ def refused(tmp_path: Path) -> Path:
     return tmp_path / "refused"
 
 
-def test_a_session_that_would_pass_the_limit_is_refused(ledger: Path) -> None:
-    assert not start(ledger, "L4", 240, NOW)
+def test_a_session_that_would_pass_the_limit_is_refused(ledger: Path, refused: Path) -> None:
+    assert not start(ledger, "L4", 240, NOW, refused)
     assert spent(load(ledger)) == 70
 
 
-def test_a_closed_session_costs_the_time_it_ran(ledger: Path) -> None:
-    assert start(ledger, "L4", 180, NOW)
+def test_a_closed_session_costs_the_time_it_ran(ledger: Path, refused: Path) -> None:
+    assert start(ledger, "L4", 180, NOW, refused)
     assert spent(load(ledger)) == pytest.approx(78.19)  # booked in full until it is closed
-    assert not start(ledger, "L4", 10, NOW)  # one at a time
+    assert not start(ledger, "L4", 10, NOW, refused)  # one at a time
     stop(ledger, NOW + timedelta(hours=1))
     assert spent(load(ledger)) == pytest.approx(72.73)
 

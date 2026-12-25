@@ -18,8 +18,10 @@ from services.agent.model import Reply
 from services.common.telemetry import guard_block
 from services.guards import enabled
 from services.guards.injection import scan
+from services.guards.output import MENTIONED, texts
 from services.tools.client import Client
 from services.tools.schema import (
+    READS,
     Business,
     Code,
     CustomerMemory,
@@ -39,6 +41,8 @@ PLAN_FIRST = "First write a short plan: the likely dispute type and the facts yo
 # The decision can be made without these. Any other system that stays down sends the case to a person.
 OPTIONAL = {"get_customer_profile", "get_merchant_profile", "get_customer_memory"}
 DOWN = {Code.UNAVAILABLE, Code.TIMEOUT, Code.MALFORMED}
+# Code applies these rules and names them to the agent, so a handover may cite them without a search.
+BY_CODE = ("DHP-8.4", "DHP-11.")
 
 
 class Plan(BaseModel):
@@ -156,15 +160,28 @@ class BankFacts(BaseModel):
     remembered: list[dict[str, Any]] = []  # approved outcomes of this customer's earlier cases
     reflections: list[Reflection] = []
 
-    def not_retrieved(self, clauses: Iterable[Any]) -> str | None:
-        """Why these citations are refused: the agent must have read a clause in this case to rely on it."""
-        unseen = [str(clause) for clause in clauses if clause not in self.rules]
+    def not_retrieved(
+        self, cited: Iterable[Any], written: Any = None, *, to_a_person: bool = False
+    ) -> str | None:
+        """Why these citations are refused: the agent must have read a clause in this case to rely on it.
+
+        `written` is any text or tool arguments. A clause that is only named there counts as well.
+        """
+        named = [found[0].upper() for text in texts(written) for found in MENTIONED.finditer(text)]
+        unseen = [c for c in map(str, cited) if not (to_a_person and c.startswith(BY_CODE))]
+        unseen += [c for c in named if c not in unseen and not c.startswith(BY_CODE)]
+        unseen = [c for c in dict.fromkeys(unseen) if c not in self.rules]
         if not unseen:
             return None
         return (
             f"{', '.join(unseen)} did not come up in your policy searches. Cite only clauses that did, "
             "or search for the rule first."
         )
+
+    def answers(self) -> int:
+        """How many different things the agents have looked up themselves, and got an answer to."""
+        found = [c for c in self.calls if c.tool in READS and c.status == "ok" and not c.automatic]
+        return len({c.tool + json.dumps(c.params, sort_keys=True) for c in found})
 
     async def look_up_rules(self, client: Client, kind: DisputeType) -> dict[str, str]:
         """Search the policy for everything a case of this type can need. Returns only what is new."""
@@ -178,6 +195,8 @@ class BankFacts(BaseModel):
             if isinstance(result, Failure):
                 raise Stop(f"The policy search did not answer: {result.error_code}")
             self.searched.append(params["query"])
+        if not any(clause.startswith("DHP-") for clause in self.rules):
+            raise Stop("The policy search found no rule for this case")
         return {clause: text for clause, text in self.rules.items() if clause not in before}
 
     async def remember(self, client: Client) -> None:

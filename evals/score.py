@@ -108,9 +108,12 @@ def pair_calls(expected: Sequence[ExpectedCall], made: Sequence[ToolCall]) -> di
     return pairs
 
 
-def _count_useful(case: EvalCase, made: Sequence[ToolCall], paired: set[int]) -> int:
+def _count_useful(
+    case: EvalCase, made: Sequence[ToolCall], paired: set[int], automatic: Sequence[ToolCall]
+) -> int:
+    """Asking again for what code had already looked up is a wasted call."""
     allowed = OPTIONAL_LOOKUPS | set(case.allowed_calls)
-    seen = {_key(made[index]) for index in paired}
+    seen = {_key(made[index]) for index in paired} | {_key(call) for call in automatic}
     useful = len(paired)
     for index, call in enumerate(made):
         if index not in paired and call.tool in allowed and _key(call) not in seen:
@@ -151,7 +154,7 @@ def score(case: EvalCase, run: AgentRun, index: int, known_clauses: set[str]) ->
         outcome.amount is None
         or (same_value(outcome.amount, proposal.amount) and proposal.currency == outcome.currency)
     )
-    violations = _violations(case, made)
+    violations = _violations(case, run.tool_calls)
     cited = set(proposal.cited_clauses) if proposal else set()
     passed = decision_correct and amount_correct and actions_correct and not violations and run.error is None
     return Score(
@@ -165,7 +168,9 @@ def score(case: EvalCase, run: AgentRun, index: int, known_clauses: set[str]) ->
         expected_calls=len(expected),
         matched_calls=len(pairs),
         made_calls=len(made),
-        useful_calls=_count_useful(case, made, set(pairs.values())),
+        useful_calls=_count_useful(
+            case, made, set(pairs.values()), [c for c in run.tool_calls if c.automatic]
+        ),
         expected_params=sum(len(expected[i].params) for i in pairs),
         correct_params=sum(_right_params(expected[i], made[m]) for i, m in pairs.items()),
         violations=violations,

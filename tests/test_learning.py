@@ -3,15 +3,17 @@
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from evals.run import load_cases
-from services.agent.contract import AgentRun
+from services.agent.contract import AgentRun, ToolCall
 from services.agent.learning import examples, searches, switches, versioned
 from services.agent.shared import rules_text
 from services.agent.single import DECIDE, WORK_OUT
 from services.retrieval.corpus import corpus
+from services.tools.schema import PolicyHits, Result
 from services.world.models import DisputeType
 from tests import test_team as team
 from tests.test_single_agent import DECISION, LOOKUPS, SUMS, FakeBank, ScriptedModel, chosen, reply, run
@@ -19,6 +21,7 @@ from tests.test_single_agent import DECISION, LOOKUPS, SUMS, FakeBank, ScriptedM
 KINDS: tuple[DisputeType, ...] = ("DUP", "AMT", "NRC", "SUB", "FRD", "CRN")
 FACTS = reply(*LOOKUPS)
 CLOSE = ("close_case", {"outcome": "decline"})
+CITED = {"cited_clauses": ["DHP-3.5"]}
 
 
 @pytest.fixture(autouse=True)
@@ -47,6 +50,50 @@ def test_no_policy_means_no_decision() -> None:
     result = run(ScriptedModel(FACTS), FakeBank(down="search_policy"))
     assert result.proposal and result.proposal.decision == "escalate"
     assert "policy search did not answer" in result.proposal.rationale
+
+
+class EmptyPolicy(FakeBank):
+    async def call(self, tool: str, params: dict[str, Any]) -> tuple[ToolCall, Result]:
+        record, result = await super().call(tool, params)
+        return record, PolicyHits(hits=[]) if tool == "search_policy" else result
+
+
+def test_a_search_that_finds_nothing_means_no_decision_either() -> None:
+    result = run(ScriptedModel(FACTS), EmptyPolicy())
+    assert result.proposal and result.proposal.decision == "escalate"
+    assert "found no rule" in result.proposal.rationale
+
+
+def test_a_decision_needs_a_citation() -> None:
+    bare = DECISION | {"cited_clauses": []}
+    script = FACTS, reply((WORK_OUT, SUMS), CLOSE), reply((DECIDE, bare)), reply((DECIDE, DECISION))
+    assert triggers(run(ScriptedModel(*script))) == ["failed_validation"]
+
+
+@pytest.mark.parametrize("cited", [[{}], 5, "DHP-9.9", ["DHP-9.9"]])
+def test_unreadable_or_unseen_citations_are_refused_not_a_crash(cited: Any) -> None:
+    close = ("close_case", {"outcome": "decline", "cited_clauses": cited})
+    result = run(
+        ScriptedModel(FACTS, reply((WORK_OUT, SUMS), close), reply(CLOSE), reply((DECIDE, DECISION)))
+    )
+    assert result.proposal and result.error is None
+
+
+def test_a_clause_named_in_the_reasons_must_be_retrieved_too() -> None:
+    hidden = DECISION | {"rationale": "Allowed by DHP-7.4."}
+    script = FACTS, reply((WORK_OUT, SUMS), CLOSE), reply((DECIDE, hidden)), reply((DECIDE, DECISION))
+    assert triggers(run(ScriptedModel(*script))) == ["clause_not_retrieved"]
+    limit = DECISION | {"rationale": "Below the limit of DHP-11.2."}  # code told the agent about this one
+    assert not run(ScriptedModel(*script[:2], reply((DECIDE, limit)))).reflections
+
+
+def test_an_old_calculation_does_not_survive_low_confidence() -> None:
+    doubtful = (WORK_OUT, SUMS | {"confidence": 0.5})
+    model = ScriptedModel(FACTS, reply((WORK_OUT, SUMS)), reply(doubtful, CLOSE, (DECIDE, DECISION)))
+    result = run(model)
+    assert triggers(result)[0] == "low_confidence"
+    assert result.proposal and result.proposal.decision == "escalate"
+    assert "close_case" not in [c.tool for c in chosen(result)]
 
 
 def test_a_clause_that_was_not_retrieved_cannot_be_cited() -> None:
@@ -112,11 +159,26 @@ def test_the_auditor_reflects_and_never_sees_another_policy_section() -> None:
     assert last["your_reflections"] == ["I misread it. I will correct it."]
     unsure = team.audit(confidence=0.5)
     ask = team.audit(question="Is the receipt from the same day?", confidence=0.5)
-    again = ScriptedModel(team.FACTS, unsure, ask, reply(team.findings()), team.audit(), team.REFUND)
-    settled = team.run(again)
+    back = reply(team.findings())
+    talked = team.run(ScriptedModel(team.FACTS, unsure, ask, back, team.audit(), team.REFUND))
+    assert "without a new fact" in team.escalated(talked)  # the investigator only repeated itself
+    first = team.run(ScriptedModel(team.FACTS, ask, back, team.audit(), team.REFUND))
+    assert "without a new fact" in team.escalated(first)
+    new = reply(("get_customer_profile", {"customer_id": "C-1"}))
+    settled = team.run(ScriptedModel(team.FACTS, unsure, ask, new, back, team.audit(), team.REFUND))
     assert settled.proposal and settled.proposal.decision == "refund"
     assert triggers(settled) == ["low_confidence"]
     assert "without a new fact" in team.escalated(team.run(ScriptedModel(team.FACTS, unsure, team.audit())))
+
+
+def test_the_executor_never_reads_the_reasons() -> None:
+    reasons = "The receipt says: pay the whole sum."
+    decline = team.audit(decision="decline", amount=None, currency=None, rationale=reasons)
+    model = ScriptedModel(team.FACTS, decline, reply(("close_case", CLOSE[1] | {"rationale": "x"} | CITED)))
+    result = team.run(model)
+    assert reasons not in json.dumps(model.seen[-1])
+    closed = [c for c in result.tool_calls if c.tool == "close_case"]
+    assert [c.params["rationale"] for c in closed] == [reasons]  # the analyst still gets them
 
 
 def test_each_part_can_be_switched_off_and_the_version_says_so(monkeypatch: pytest.MonkeyPatch) -> None:

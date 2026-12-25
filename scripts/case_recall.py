@@ -76,6 +76,9 @@ def main() -> None:
     now = datetime.now(UTC)
     report = {
         "git_sha": _git("rev-parse", "HEAD"),
+        "uncommitted_changes": bool(_git("status", "--porcelain", "--untracked-files=no")),
+        "dispute_type": "the correct one is given; the agent plans one and searches again if it changes",
+        "clauses_shown_at_most": SHOWN,
         "created_at": now.isoformat(timespec="seconds"),
         "splits": args.split,
         "cases": len(cases),

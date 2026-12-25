@@ -179,7 +179,8 @@ class Agents:
             except ValidationError as error:
                 raise Stop("Invalid investigation plan") from error
             s.likely_type, s.plan = parsed.likely_type, parsed.steps
-            await s.remember(self.clients["investigator"])
+            async with asyncio.timeout(self.tick(s)):
+                await s.remember(self.clients["investigator"])
             s.roles.append("investigator")
             earlier = f"This customer's earlier outcomes: {json.dumps(s.remembered)}"
             task = f"{earlier}\n\nInvestigate and submit the facts."
@@ -241,7 +242,8 @@ class Agents:
         s.rounds += 1
         before = len(s.calls)
         try:
-            await s.look_up_rules(self.clients["auditor"], s.likely_type)
+            async with asyncio.timeout(self.tick(s)):
+                await s.look_up_rules(self.clients["auditor"], s.likely_type)
         finally:
             s.roles.extend(["auditor"] * (len(s.calls) - before))
         parts = [prompt("auditor"), rules_text(s.rules), examples(s.likely_type)]
@@ -259,7 +261,10 @@ class Agents:
             await self.reflect(s, messages, reply, "failed_validation", f"{invalid} {problems(error)}")
             return self.retry(s, invalid)
         s.verdict = v
+        unsure = doubt(v)
         if v.question:
+            if unsure and s.unsure_at is None:
+                s.unsure_at = s.answers()
             return self.retry(s, v.question, v.question)
         if problem := s.problem(v):
             if any(c.needs_merchant for c in s.dates(s.likely_type)):
@@ -267,13 +272,12 @@ class Agents:
             if mistake := s.mistake(v, problem):
                 await self.reflect(s, messages, reply, mistake, problem)
             return self.retry(s, problem)
-        unsure = doubt(v)
         if switches()["reflexion"]:
-            if s.unsure_at is not None and s.returns <= s.unsure_at:
+            if s.unsure_at is not None and s.answers() <= s.unsure_at:
                 # Saying a higher number is not enough: only a new fact settles a doubt.
                 reason = "The auditor's confidence rose without a new fact."
                 raise Stop(unsure or Trigger("low_confidence", "DHP-11.4", reason))
-            s.unsure_at = s.returns if unsure else None
+            s.unsure_at = s.answers() if unsure else None
             if unsure and s.rounds < self.limits.auditor_rounds and s.returns < self.limits.returns:
                 problem = f"{unsure.reason} Ask for the one fact that would settle it in `question`."
                 await self.reflect(s, messages, reply, "low_confidence", problem)
@@ -297,9 +301,8 @@ class Agents:
             raise Stop("Missing approved decision")
         card = next((p.card_id for p in s.disputed.values()), None)
         approved = v.model_dump(mode="json", exclude={"confidence"}) | {"card_id": card}
-        if s.why:
-            # A suspicious document may be quoted in the analyst's escalation reason.
-            approved["rationale"] = "Protect the card pending analyst review."
+        # The reasons may quote a document or a customer, so the executor never reads them. Code adds them.
+        approved["rationale"] = "Written by the auditor, added by code."
         messages = [
             {"role": "system", "content": prompt("executor")},
             {"role": "user", "content": json.dumps(approved)},
@@ -319,7 +322,10 @@ class Agents:
                 if problem := disagreement(r, needed, v, card):
                     answer = refusal(problem)
                 else:
-                    answer = await self.bank(s, "executor", r.name, r.arguments or {})
+                    params = dict(r.arguments or {})
+                    if "rationale" in params:
+                        params["rationale"] = v.rationale
+                    answer = await self.bank(s, "executor", r.name, params)
                     needed.remove(r.name)
                 messages.append({"role": "tool", "tool_call_id": r.id, "content": answer})
             refused = refused + 1 if before == len(needed) else 0
