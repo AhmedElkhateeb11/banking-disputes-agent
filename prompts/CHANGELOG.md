@@ -5,6 +5,7 @@
 ## judge
 
 - **v1** (2026-12-25) rates facts and policy separately using the human questions. Round one uses the cited clauses. Round two and agent runs also supply the reference decision and rules, as the raters saw them in round two.
+- **v2** and **v3** (2026-12-25) were tried on round one only and dropped. v2 explains how to check facts one by one. v3 has v1's words and "medium" instead of "low" reasoning effort. Agreement with P5 (Cohen's kappa, facts / policy): v1 0.48 / 0.44, v2 0.33 / 0.44, v3 0.26 / 0.35. **v1 is final.** This was decided before round two was judged.
 
 ## single
 

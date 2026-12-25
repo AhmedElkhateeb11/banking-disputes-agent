@@ -136,7 +136,7 @@ class Model:
             answer = {"name": "answer", "strict": True, "schema": schema}
             body["response_format"] = {"type": "json_schema", "json_schema": answer}
         # Each model family has its own switch for keeping the hidden reasoning short.
-        reasoning = {"reasoning_effort": "low"} if self.name == "gpt-oss" else {"enable_thinking": False}
+        reasoning = {"reasoning_effort": self.pin["reasoning"]} if self.name == "gpt-oss" else {"enable_thinking": False}
         body["chat_template_kwargs"] = reasoning
         return body
 
