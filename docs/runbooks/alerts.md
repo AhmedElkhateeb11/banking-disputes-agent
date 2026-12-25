@@ -70,7 +70,29 @@ EscalationSpike fired at 01:04 UTC, during the earlier storm described below, an
 
 An earlier storm with 60% faulty sessions (`results/simulator/20261221T010013Z_fault_storm.json`) fired EscalationSpike but only reached 4.4% tool errors, so the storm was made heavier.
 
-CaseLatencyP95High needs a live model: a replayed case takes 0.2 s, while a case with the model takes 60 to 77 s.
+CaseLatencyP95High fired at 02:01 UTC on 25 December 2026 (no GPU, saved answers). A slow bank was the only change. Each tool call waited 3.5 seconds, just under the 4-second timeout, so its answer was still correct:
+
+| | p95 per case | Case errors | Result |
+|---|---:|---:|---|
+| Normal, 45 sessions | 0.4 s | 0 | `results/simulator/20261225T015407Z_steady.json` |
+| Slow bank, 80 sessions | 35.3 s | 0 | `results/simulator/20261225T015711Z_steady.json` |
+| After the repair, 90 sessions | 0.3 s | 0 | `results/simulator/20261225T020327Z_steady.json` |
+
+It fired about four and a half minutes after the slowdown began and cleared about four and a half minutes after the repair, because the rule looks at the last 5 minutes. The other alerts for broken tools and failed cases stayed quiet. The alert state is in `results/monitoring/20261225T020147Z_case_latency_firing.json`, and the p95 curve and alert history are in `results/monitoring/20261225T021000Z_case_latency_history.json`. Prometheus shows a p95 of up to 52 s, because it estimates inside the 30 to 60 second bucket.
+
+With a live model a case takes 60 to 77 s, so this alert also fires then: the 30-second target is not met on one L4.
+
+To repeat it, on a stack with faults allowed:
+
+```powershell
+docker compose exec banking python -m scripts.inject_fault banking slow --delay 3.5
+docker compose --profile sim run --rm simulator --sessions 80 --per-minute 14 --workers 8 --seed 22
+docker compose exec banking python -m scripts.inject_fault banking clear
+```
+
+GuardBlockSurge also fired near the end. Steady traffic holds 10% attacks, and at this pace that is more than 5 blocks in 10 minutes.
+
+![Grafana alert rules with CaseLatencyP95High firing](img/case_latency_firing.png)
 
 DriftDetected fired at 16:59 UTC on 21 December 2026, for claim type, merchant category and claim size, after 300 sessions in drift mode. The alert states are in `results/monitoring/20261221T165948Z_alerts_firing.json`.
 
