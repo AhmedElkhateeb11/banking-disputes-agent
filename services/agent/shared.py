@@ -1,6 +1,7 @@
 """Bank evidence and replay-safe messages shared by both agent versions."""
 
 import json
+from collections.abc import Iterable
 from contextlib import suppress
 from datetime import date
 from decimal import Decimal
@@ -10,19 +11,33 @@ from pydantic import BaseModel, ValidationError
 
 from services.agent import deadlines
 from services.agent.checks import not_theirs
-from services.agent.contract import CaseInput, Proposal, ToolCall
+from services.agent.contract import CaseInput, Proposal, Reflection, ToolCall
 from services.agent.escalation import Trigger, in_egp, trigger
+from services.agent.learning import searches
 from services.agent.model import Reply
 from services.common.telemetry import guard_block
 from services.guards import enabled
 from services.guards.injection import scan
-from services.tools.schema import Business, Code, Disputes, Entry, Evidence, Failure, History, Pending, Result
+from services.tools.client import Client
+from services.tools.schema import (
+    Business,
+    Code,
+    CustomerMemory,
+    Disputes,
+    Entry,
+    Evidence,
+    Failure,
+    History,
+    Pending,
+    PolicyHits,
+    Result,
+)
 from services.world.models import DisputeType, FraudScore, PastDispute
 
 MAX_RESULT_CHARS = 12_000
 PLAN_FIRST = "First write a short plan: the likely dispute type and the facts you need. JSON only."
-# The decision can be made without these two. Any other system that stays down sends the case to a person.
-OPTIONAL = {"get_customer_profile", "get_merchant_profile"}
+# The decision can be made without these. Any other system that stays down sends the case to a person.
+OPTIONAL = {"get_customer_profile", "get_merchant_profile", "get_customer_memory"}
 DOWN = {Code.UNAVAILABLE, Code.TIMEOUT, Code.MALFORMED}
 
 
@@ -73,8 +88,20 @@ def shown(result: Result) -> str:
         return '{"status": "pending_approval"}'
     if isinstance(result, Failure):
         return json.dumps({"error": result.error_code, "message": result.message})
+    if isinstance(result, PolicyHits):
+        # In the order of their IDs and without scores: a tiny difference between processors must not
+        # change what the model reads.
+        return rules_text({hit.clause_id: hit.text for hit in result.hits})
     text = json.dumps(result.model_dump(mode="json", exclude_none=True), ensure_ascii=False)
     return text if len(text) <= MAX_RESULT_CHARS else text[:MAX_RESULT_CHARS] + " [cut: result too long]"
+
+
+def rules_text(rules: dict[str, str]) -> str:
+    def place(clause: str) -> tuple[str, list[int]]:
+        name, _, number = clause.rpartition("-")
+        return name, [int(part) for part in number.split(".")]
+
+    return "\n".join(f"{clause} {rules[clause]}" for clause in sorted(rules, key=place))
 
 
 def said(reply: Reply) -> dict[str, Any]:
@@ -124,6 +151,42 @@ class BankFacts(BaseModel):
     history: dict[str, Entry] = {}
     merchants: dict[str, Business] = {}
     stated: dict[deadlines.Event, date] = {}
+    rules: dict[str, str] = {}  # the clauses that searches found in this case, the only ones it may cite
+    searched: list[str] = []
+    remembered: list[dict[str, Any]] = []  # approved outcomes of this customer's earlier cases
+    reflections: list[Reflection] = []
+
+    def not_retrieved(self, clauses: Iterable[Any]) -> str | None:
+        """Why these citations are refused: the agent must have read a clause in this case to rely on it."""
+        unseen = [str(clause) for clause in clauses if clause not in self.rules]
+        if not unseen:
+            return None
+        return (
+            f"{', '.join(unseen)} did not come up in your policy searches. Cite only clauses that did, "
+            "or search for the rule first."
+        )
+
+    async def look_up_rules(self, client: Client, kind: DisputeType) -> dict[str, str]:
+        """Search the policy for everything a case of this type can need. Returns only what is new."""
+        before = set(self.rules)
+        for params in searches(kind):
+            if params["query"] in self.searched:
+                continue
+            record, result = await client.call("search_policy", params)
+            self.calls.append(record.model_copy(update={"automatic": True}))
+            self.observe("search_policy", result)
+            if isinstance(result, Failure):
+                raise Stop(f"The policy search did not answer: {result.error_code}")
+            self.searched.append(params["query"])
+        return {clause: text for clause, text in self.rules.items() if clause not in before}
+
+    async def remember(self, client: Client) -> None:
+        """This customer's own earlier outcomes. The bank only ever returns the case's own customer."""
+        params = {"customer_id": self.case.customer_id}
+        record, result = await client.call("get_customer_memory", params)
+        self.calls.append(record.model_copy(update={"automatic": True}))
+        if isinstance(result, CustomerMemory):
+            self.remembered = [item.model_dump(mode="json", exclude={"case_id"}) for item in result.items]
 
     def observe(self, name: str, result: Result) -> None:
         for entry in result.transactions if isinstance(result, History) else [result]:
@@ -133,6 +196,8 @@ class BankFacts(BaseModel):
                     self.disputed[entry.txn_id] = entry
         if isinstance(result, Business):
             self.merchants[result.merchant_id] = result
+        if isinstance(result, PolicyHits):
+            self.rules |= {hit.clause_id: hit.text for hit in result.hits}
         if isinstance(result, Disputes):
             self.past = result.disputes
         elif isinstance(result, FraudScore) and result.txn_id in self.case.disputed_txn_ids:

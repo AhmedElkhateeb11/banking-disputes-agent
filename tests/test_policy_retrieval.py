@@ -99,8 +99,13 @@ def test_bad_query(params: dict[str, object]) -> None:
 
 def test_permissions() -> None:
     assert PolicyQuery(query="  test ").model_dump() == {"query": "test", "k": 5}
-    assert {role for role, tools in ROLES.items() if "search_policy" in tools} == {"analyst"}
-    assert reads.read(Identity("unit", "single"), "search_policy", {}) == failure(Code.DENIED)
+    assert {role for role, tools in ROLES.items() if "search_policy" in tools} == {
+        "analyst",
+        "auditor",
+        "single",
+    }
+    # The investigator reads what customers write, and the executor only acts.
+    assert reads.read(Identity("unit", "investigator"), "search_policy", {}) == failure(Code.DENIED)
     assert reads.read(Identity("unit", "analyst"), "search_policy", {}) == failure(Code.INVALID)
 
 

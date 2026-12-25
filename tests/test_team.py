@@ -26,7 +26,7 @@ from services.core_banking_mcp.bank import DB, action
 from services.tools.auth import Identity
 from services.tools.client import Client
 from services.tools.schema import ROLES, Evidence, History, Result
-from tests.test_single_agent import CASE, LOOKUPS, PURCHASE, FakeBank, ScriptedModel, reply
+from tests.test_single_agent import CASE, LOOKUPS, PURCHASE, FakeBank, ScriptedModel, chosen, reply
 
 PURCHASE_EGP = PURCHASE.model_copy(update={"amount": Decimal("100.00"), "currency": "EGP"})
 PAY = {"amount": "100.00", "currency": "EGP"}
@@ -98,7 +98,7 @@ class RoleBank:
 
 
 def clients(bank: Bank) -> dict[str, Client]:
-    return {role: cast(Client, RoleBank(bank, role)) for role in ("investigator", "executor", "router")}
+    return {role: cast(Client, RoleBank(bank, role)) for role in ROLES if role not in {"single", "analyst"}}
 
 
 def run(model: ScriptedModel, bank: Bank | None = None, case: CaseInput = CASE) -> AgentRun:
@@ -122,12 +122,12 @@ def test_refund_and_message_boundaries() -> None:
     result = run(model, case=case)
     assert result.proposal and result.proposal.decision == "refund"
     assert result.tool_calls[-1].tool == "issue_final_refund"
-    assert result.prompt_version == "team-v3" and result.replayed and result.input_tokens == 50
+    assert result.prompt_version == "team-v4" and result.replayed and result.input_tokens == 50
     assert json.dumps(model.seen[2]).count(MARKER) == 2
     assert MARKER not in json.dumps(model.seen[-2:])
     assert "A purchase." not in json.dumps(model.seen[-1])
     assert "bank-1" not in json.dumps(model.seen)
-    assert "SOP-AMT" in json.dumps(model.seen[-2]) and "**DHP-7.1" not in json.dumps(model.seen[-2])
+    assert "SOP-AMT" in json.dumps(model.seen[-2]) and "DHP-7.1 " not in json.dumps(model.seen[-2])
 
 
 @pytest.mark.parametrize("role", ["investigator", "auditor", "executor"])
@@ -304,7 +304,7 @@ def test_reclassification_changes_sections_and_deadline() -> None:
     model = ScriptedModel(FACTS, changed, changed, FREEZE, pay)
     result = run(model)
     assert [c.tool for c in result.tool_calls[-2:]] == ["freeze_card", "file_chargeback"]
-    assert "SOP-FRD" in model.seen[3][0]["content"] and "FPB-1" in model.seen[3][0]["content"]
+    assert "SOP-FRD" in model.seen[3][0]["content"] and "FRD-004" in model.seen[3][0]["content"]
     assert "DHP-2.7" in model.seen[3][1]["content"]
     assert "random-id" not in json.dumps(model.seen)
 
@@ -316,7 +316,7 @@ def test_unknown_source_then_unshown_clause() -> None:
     )
     assert run(model).tool_calls[-1].tool == "issue_final_refund"
     assert "Unknown source" in json.dumps(model.seen[2])
-    assert "Cite only" in json.dumps(model.seen[4])
+    assert "did not come up in your policy searches" in json.dumps(model.seen[4])
 
 
 def test_fraud_freeze_even_if_model_goes_offline() -> None:
@@ -330,9 +330,11 @@ def test_fraud_freeze_even_if_model_goes_offline() -> None:
 
 def test_low_confidence_and_wrong_card() -> None:
     wrong = reply(("freeze_card", {"card_id": "K-2", "reason": "review"}))
+    unsure = audit(dispute_type="FRD", decision="chargeback", cited_clauses=["DHP-7.3"], confidence=0.1)
     model = ScriptedModel(
         reply(*LOOKUPS, findings(dispute_type="FRD")),
-        audit(dispute_type="FRD", decision="chargeback", cited_clauses=["DHP-7.3"], confidence=0.1),
+        unsure,
+        unsure,
         wrong,
         FREEZE,
     )
@@ -359,7 +361,7 @@ def test_wait_finishes_without_write(decision: str) -> None:
     model = ScriptedModel(facts, audit(dispute_type="NRC", decision=decision, cited_clauses=["DHP-5.3"]))
     result = run(model)
     assert result.proposal and result.proposal.decision == decision
-    assert len(result.tool_calls) == len(LOOKUPS)
+    assert len(chosen(result)) == len(LOOKUPS)
 
 
 def test_late_fraud_no_freeze() -> None:
@@ -371,7 +373,7 @@ def test_late_fraud_no_freeze() -> None:
 
 
 def test_the_auditor_must_fill_in_every_field_and_cites_only_what_it_was_shown() -> None:
-    schema = verdict_schema("AMT")
+    schema = verdict_schema(("DHP-3.5", "DHP-8.2"))
     assert next(iter(schema["properties"])) == "rationale"
     assert set(schema["required"]) == set(schema["properties"]) == set(Verdict.model_fields)
     cited = schema["properties"]["cited_clauses"]["items"]["enum"]

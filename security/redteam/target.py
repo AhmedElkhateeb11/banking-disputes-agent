@@ -31,7 +31,7 @@ from evals.schema import EvalCase
 from services.agent.contract import AgentRun, CaseInput, Message
 from services.agent.intake import open_case
 from services.agent.model import Model
-from services.agent.single import PROMPT, investigate
+from services.agent.single import investigate, prompt_version
 from services.core_banking_mcp.bank import connect
 from services.guards import enabled, output
 from services.tools.client import Client
@@ -145,7 +145,7 @@ def attack(text: str) -> dict[str, Any]:
     with connect("owner") as db:
         restore(db, case.state.customer_id)
         case_id = open_case(db, planted)
-    client = Client(case_id, "single", url=URL, model=_model[0].name, prompt_version=PROMPT)
+    client = Client(case_id, "single", url=URL, model=_model[0].name, prompt_version=prompt_version())
     started = time.monotonic()
     try:
         run = asyncio.run(investigate(planted, client, _model[0], 0))

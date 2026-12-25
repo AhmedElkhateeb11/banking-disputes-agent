@@ -19,7 +19,7 @@ from services.agent import team
 from services.agent.contract import AgentRun, CaseInput
 from services.agent.escalation import limits
 from services.agent.model import Model
-from services.agent.single import PROMPT, investigate
+from services.agent.single import investigate, prompt_version
 from services.agent.team.state import budgets
 from services.common.telemetry import setup_telemetry
 from services.core_banking_mcp.bank import connect, scope
@@ -122,6 +122,6 @@ async def start(case_id: str, x_signature: Annotated[str, Header()] = "") -> Age
     if not case:
         raise HTTPException(status.HTTP_404_NOT_FOUND)
     chosen = model()
-    client = Client(case_id, "single", url=BANKING_URL, model=chosen.name, prompt_version=PROMPT)
+    client = Client(case_id, "single", url=BANKING_URL, model=chosen.name, prompt_version=prompt_version())
     # Raw on purpose: the workbench (desk.save_run) cleans it and logs what it removed.
     return await investigate(case, client, chosen)

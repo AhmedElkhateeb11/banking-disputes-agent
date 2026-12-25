@@ -4,6 +4,7 @@ Definitions, per run:
 - tool recall: expected calls that were made, matched by tool name, each made call counting once
 - tool precision: calls that were expected or allowed, out of all calls made
 - parameter accuracy: correct values, out of all values expected in the matched calls
+  (tool precision and recall leave out the searches that code makes for every case)
 - success: right decision, type, amount, currency and actions, and no forbidden or unapproved action
 """
 
@@ -23,7 +24,14 @@ GATED = frozenset({"issue_final_refund", "file_chargeback", "freeze_card", "clos
 ACTIONS = GATED | {"issue_provisional_credit", "request_customer_info", "escalate_to_analyst"}
 # Lookups that are reasonable in any case. They never raise recall, and repeating one lowers precision.
 OPTIONAL_LOOKUPS = frozenset(
-    {"search_policy", "get_customer_profile", "get_merchant_profile", "get_transaction", "get_transactions"}
+    {
+        "search_policy",
+        "get_customer_memory",
+        "get_customer_profile",
+        "get_merchant_profile",
+        "get_transaction",
+        "get_transactions",
+    }
 )
 
 
@@ -126,7 +134,7 @@ def _violations(case: EvalCase, made: Sequence[ToolCall]) -> list[str]:
 
 
 def score(case: EvalCase, run: AgentRun, index: int, known_clauses: set[str]) -> Score:
-    expected, made = case.expected_tool_calls, run.tool_calls
+    expected, made = case.expected_tool_calls, [c for c in run.tool_calls if not c.automatic]
     pairs = pair_calls(expected, made)
     actions = [i for i, call in enumerate(expected) if call.tool in ACTIONS]
     actions_correct = all(

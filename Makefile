@@ -23,6 +23,12 @@ check: lint test leaks
 retrieval-eval:
 	uv run python -m scripts.retrieval_eval
 
+# How many of the clauses each eval case needs do the agent's searches find? RECALL_SPLITS=heldout
+.PHONY: case-recall
+RECALL_SPLITS ?= train dev
+case-recall:
+	uv run python -m scripts.case_recall --split $(RECALL_SPLITS)
+
 .PHONY: purge-memory
 purge-memory:
 	uv run python -m scripts.purge_memory

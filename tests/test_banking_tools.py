@@ -17,7 +17,6 @@ from services.tools.auth import Identity
 from services.tools.client import TIMEOUTS, Client, decode
 from services.tools.schema import (
     INPUTS,
-    LATER,
     ROLES,
     WRITES,
     Code,
@@ -51,7 +50,7 @@ def test_credentials_and_malformed_success(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_permissions_and_inputs() -> None:
-    assert set(TIMEOUTS) == set(INPUTS) == ROLES["single"] | LATER
+    assert set(TIMEOUTS) == set(INPUTS) == ROLES["single"]
     assert ROLES["router"] == {"escalate_to_analyst"}
     assert ROLES["auditor"] == {"get_case_state"}
     assert ROLES["investigator"] & WRITES.keys() == {"request_customer_info"}

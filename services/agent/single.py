@@ -1,4 +1,7 @@
-"""One agent with every tool: plan, look up the facts, act, decide. Also the baseline for three agents."""
+"""One agent with every tool: plan, look up the facts, act, decide. Also the baseline for three agents.
+
+The policy is not in its prompt. It gets the clauses that searches found, and may cite no others.
+"""
 
 import json
 import time
@@ -8,11 +11,12 @@ from functools import cache
 from pathlib import Path
 from typing import Any, cast, get_args
 
-from pydantic import ValidationError
+from pydantic import Field, ValidationError
 
 from services.agent.checks import NEEDS, PAYS, WorkOut, mismatch, missing_lookups, work_out
-from services.agent.contract import AgentRun, CaseInput, Proposal, ToolCall
-from services.agent.escalation import context_package, doubt, limits, over_limit
+from services.agent.contract import AgentRun, CaseInput, Proposal, Reflection, ToolCall
+from services.agent.escalation import Trigger, context_package, doubt, limits, over_limit
+from services.agent.learning import MAX_REFLECTIONS, REFLECT, Lesson, examples, switches, versioned
 from services.agent.model import Model, ModelError, Reply, ToolRequest
 from services.agent.shared import (
     DOWN,
@@ -22,6 +26,7 @@ from services.agent.shared import (
     Stop,
     problems,
     refusal,
+    rules_text,
     said,
     screen,
     screen_case,
@@ -39,9 +44,8 @@ from services.tools.schema import (
 )
 from services.world.models import DisputeType
 
-VERSION = "v5"
-PROMPT = f"single-{VERSION}"
-MAX_TOOL_CALLS = 12
+VERSION = "v6"
+MAX_TOOL_CALLS = 12  # chosen by the model; the searches that code makes for every case are not counted
 MAX_MODEL_CALLS = 14
 MAX_SECONDS = 120
 DECIDE = "submit_decision"
@@ -49,14 +53,18 @@ WORK_OUT = "work_out"
 TOOLS = ROLES["single"] - {"get_case_state"}  # the conversation already holds everything in the case state
 
 
+class Sums(WorkOut):
+    confidence: float = Field(ge=0, le=1, description="How sure you are of the dispute type and the facts")
+
+
+def prompt_version() -> str:
+    return versioned(f"single-{VERSION}")
+
+
 @cache
 def system_prompt() -> str:
-    """The instructions, then the whole policy. It is the same for every case, so the server reads it once."""
-    policy = Path("data/policy")
-    files = [policy / "dispute_handling_policy.md", *sorted((policy / "sops").glob("*.md"))]
-    files.append(policy / "fraud_playbook.md")
-    parts = [Path(f"prompts/single/{VERSION}.md"), *files]
-    return "\n\n".join(path.read_text(encoding="utf-8").strip() for path in parts)
+    """The same for every case, so the server reads it once."""
+    return Path(f"prompts/single/{VERSION}.md").read_text(encoding="utf-8").strip()
 
 
 @cache
@@ -65,7 +73,7 @@ def tool_schemas() -> list[dict[str, Any]]:
     about = (
         "Calculator for the disputed amount and the dates. Use it once the facts are in, before any action."
     )
-    described.append((WORK_OUT, about, WorkOut.model_json_schema()))
+    described.append((WORK_OUT, about, Sums.model_json_schema()))
     described.append((DECIDE, "Submit the final decision. Call it once, last.", Proposal.model_json_schema()))
     return [
         {"type": "function", "function": {"name": name, "description": text, "parameters": schema}}
@@ -86,6 +94,9 @@ class Investigation:
         self.previous = ""
         self.replies: list[Reply] = []
         self.steps: list[str] = []
+        self.version = prompt_version()
+        self.refused: tuple[Trigger | None, Reflection] | None = None  # what to reflect on next
+        self.unsure_at: int | None = None  # how many answers the agent had when it said it was unsure
 
     def seconds(self) -> float:
         """Time spent. A replayed answer comes at once, so count the model's original waiting time instead."""
@@ -93,11 +104,12 @@ class Investigation:
         return time.monotonic() - self.started + unseen
 
     async def ask(self, **options: Any) -> Reply:
-        if len(self.replies) >= MAX_MODEL_CALLS:
+        steps = len(self.replies) - len(self.bank.reflections)  # reflections have their own limit
+        if steps >= MAX_MODEL_CALLS:
             raise Stop("step limit reached")
         if self.seconds() > MAX_SECONDS:
             raise Stop("time limit reached")
-        reply = await self.model.ask(self.messages, prompt_version=PROMPT, run=self.run, **options)
+        reply = await self.model.ask(self.messages, prompt_version=self.version, run=self.run, **options)
         self.replies.append(reply)
         self.messages.append(said(reply))
         return reply
@@ -111,7 +123,67 @@ class Investigation:
                 self.bank.likely_type, self.steps = plan.likely_type, plan.steps
                 span.set_attribute("plan.type", plan.likely_type)
                 span.set_attribute("plan.steps", " | ".join(plan.steps)[:1000])
-        self.messages.append({"role": "user", "content": "Now investigate and decide, using the tools."})
+        with graph_node("retrieve", "single") as span:
+            await self.bank.look_up_rules(self.client, self.bank.likely_type)
+            await self.bank.remember(self.client)
+            span.set_attribute("policy.clauses", len(self.bank.rules))
+        parts = [
+            f"# Policy clauses found for a {self.bank.likely_type} case\n\n{rules_text(self.bank.rules)}",
+            f"# This customer's earlier outcomes\n\n{json.dumps(self.bank.remembered)}",
+            examples(self.bank.likely_type),
+            "Now investigate and decide, using the tools.",
+        ]
+        self.messages.append({"role": "user", "content": "\n\n".join(filter(None, parts))})
+
+    def refuse(self, trigger: str, problem: str, why: Trigger | None = None) -> str:
+        """Refuse the model's work and, with Reflexion on, remember to make it think about the reason."""
+        if switches()["reflexion"] and not self.refused:
+            self.refused = (
+                why,
+                Reflection.model_validate({"trigger": trigger, "problem": problem, "lesson": ""}),
+            )
+        return refusal(problem)
+
+    async def reflect(self) -> None:
+        """One round of Reflexion. After the last round a person takes over."""
+        if not self.refused:
+            return
+        (why, what), self.refused = self.refused, None
+        if len(self.bank.reflections) >= MAX_REFLECTIONS:
+            raise Stop(why or f"still refused after {MAX_REFLECTIONS} reflections: {what.problem}")
+        with graph_node("reflect", "single") as span:
+            span.set_attribute("reflexion.trigger", what.trigger)
+            span.set_attribute("reflexion.round", len(self.bank.reflections) + 1)
+            self.messages.append({"role": "user", "content": REFLECT.format(problem=what.problem)})
+            reply = await self.ask(schema=Lesson.model_json_schema())
+            with suppress(ValidationError):
+                lesson = Lesson.model_validate_json(reply.content)
+                what = what.model_copy(update={"lesson": f"{lesson.mistake} {lesson.next_step}"})
+        self.bank.reflections.append(what)
+        self.messages.append({"role": "user", "content": "Now continue with the tools."})
+
+    def answers(self) -> int:
+        """How many different things the agent has looked up itself."""
+        found = [c for c in self.bank.calls if c.tool in READS and c.status == "ok" and not c.automatic]
+        return len({c.tool + json.dumps(c.params, sort_keys=True) for c in found})
+
+    def unsure(self, confidence: float) -> str | None:
+        """Low confidence sends the agent back to look further. Saying a higher number is not enough."""
+        if not switches()["reflexion"]:
+            return None  # then a doubtful decision goes to a person at once, as before
+        limit = limits()["confidence"]
+        reason = f"The agent's confidence is {confidence}, below {limit}."
+        if Decimal(str(confidence)) >= limit:
+            if self.unsure_at is not None and self.answers() <= self.unsure_at:
+                raise Stop(Trigger("low_confidence", "DHP-11.4", "The confidence rose without a new fact."))
+            self.unsure_at = None
+            return None
+        self.unsure_at = self.answers()
+        problem = (
+            f"Your confidence is {confidence}. Below {limit} a person has to decide. "
+            f"Look up what would settle it, then call {WORK_OUT} again."
+        )
+        return self.refuse("low_confidence", problem, Trigger("low_confidence", "DHP-11.4", reason))
 
     async def use(self, request: ToolRequest) -> str:
         """Run one tool. Mistakes go back to the model as text, so it can correct them."""
@@ -128,12 +200,16 @@ class Investigation:
         if request.name in judged and (why := self.bank.rule(request.arguments)):
             raise Stop(why, attempted=ToolCall(tool=request.name, params=request.arguments))
         if problem := self.against_dates(request.name, request.arguments):
-            return refusal(problem)
+            return self.refuse("policy_contradiction", problem)
+        if request.name == "close_case" and (
+            problem := self.bank.not_retrieved(request.arguments.get("cited_clauses") or [])
+        ):
+            return self.refuse("clause_not_retrieved", problem)
         signature = request.name + json.dumps(request.arguments, sort_keys=True)
         if signature == self.previous:
             raise Stop("loop: the same tool was called twice in a row with the same values")
         self.previous = signature
-        if len(self.bank.calls) >= MAX_TOOL_CALLS:
+        if sum(not call.automatic for call in self.bank.calls) >= MAX_TOOL_CALLS:
             raise Stop("tool call limit reached")
         record, result = await self.client.call(request.name, request.arguments)
         self.bank.calls.append(record)
@@ -162,11 +238,11 @@ class Investigation:
                 return True
         return bool(self.bank.sums and self.bank.sums["over_escalation_limit"])
 
-    def calculate(self, request: ToolRequest) -> str:
+    async def calculate(self, request: ToolRequest) -> str:
         if missing := missing_lookups(self.case, self.bank.calls):
             return refusal(f"Look these up first: {', '.join(missing)}")
         try:
-            sums = WorkOut.model_validate(request.arguments)
+            sums = Sums.model_validate(request.arguments)
             self.bank.stated = sums.stated()
         except ValidationError as error:
             return problems(error)
@@ -178,8 +254,12 @@ class Investigation:
             if any(c.tool == "get_merchant_profile" and c.error_code in DOWN for c in self.bank.calls):
                 raise Stop("get_merchant_profile did not answer, and an advisory could extend the deadline")
             return refusal(f"Look these up first: get_merchant_profile({merchant})")
+        if problem := self.unsure(sums.confidence):
+            return problem
         self.bank.likely_type = sums.dispute_type
         answer = work_out(sums, checks)
+        if found := await self.bank.look_up_rules(self.client, sums.dispute_type):
+            answer["policy"] = rules_text(found)  # the type is another one than planned
         self.bank.sums, self.bank.currency, self.bank.facts = answer, sums.currency, sums.facts
         return json.dumps(answer)
 
@@ -188,17 +268,19 @@ class Investigation:
         try:
             proposal = Proposal.model_validate(request.arguments)
         except ValidationError as error:
-            return None, problems(error)
+            return None, self.refuse("failed_validation", problems(error))
         if not self.bank.sums:
             return None, refusal(f"Call {WORK_OUT} before deciding")
+        if problem := self.bank.not_retrieved(proposal.cited_clauses):
+            return None, self.refuse("clause_not_retrieved", problem)
         if problem := mismatch(proposal, self.bank.calls):
-            return None, refusal(problem)
+            return None, self.refuse("failed_validation", problem)
         if self.escalated():  # the case is with a person now, so no other outcome is possible (DHP-11.1)
             return proposal.model_copy(update={"decision": "escalate"}), "{}"
         if why := self.bank.rule(request.arguments or {}) or doubt(proposal):
             raise Stop(why, proposal)
         if problem := self.bank.ruled_out(proposal.decision, proposal.dispute_type):
-            return None, refusal(problem)
+            return None, self.refuse("policy_contradiction", problem)
         return proposal, "{}"
 
     async def investigate(self) -> Proposal:
@@ -220,7 +302,7 @@ class Investigation:
                     if request.name == DECIDE:
                         decision, answer = self.decide(request)
                     elif request.name == WORK_OUT:
-                        answer = self.calculate(request)
+                        answer = await self.calculate(request)
                     else:
                         answer = await self.use(request)
                     self.messages.append({"role": "tool", "tool_call_id": request.id, "content": answer})
@@ -230,6 +312,7 @@ class Investigation:
                     )
                 if decision:
                     return decision
+                await self.reflect()
 
     async def hand_over(self, stop: Stop) -> tuple[Proposal, str | None]:
         """Never fail silently: escalate with what is known. Also returns an error if even that failed."""
@@ -300,5 +383,6 @@ async def investigate(case: CaseInput, client: Client, model: Model, run: int = 
         output_tokens=sum(reply.output_tokens for reply in work.replies),
         cost=sum(reply.cost for reply in work.replies),
         model=model.name,
-        prompt_version=PROMPT,
+        prompt_version=work.version,
+        reflections=work.bank.reflections,
     )
