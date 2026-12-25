@@ -80,7 +80,7 @@ CaseLatencyP95High fired at 02:01 UTC on 25 December 2026 (no GPU, saved answers
 
 It fired about four and a half minutes after the slowdown began and cleared about four and a half minutes after the repair, because the rule looks at the last 5 minutes. The other alerts for broken tools and failed cases stayed quiet. The alert state is in `results/monitoring/20261225T020147Z_case_latency_firing.json`, and the p95 curve and alert history are in `results/monitoring/20261225T021000Z_case_latency_history.json`. Prometheus shows a p95 of up to 52 s, because it estimates inside the 30 to 60 second bucket.
 
-With a live model a case takes 60 to 77 s, so this alert also fires then: the 30-second target is not met on one L4.
+With a live model a case takes 60 to 77 s, so this alert should fire in any live run: one L4 does not meet the 30-second target. That was not tested here.
 
 To repeat it, on a stack with faults allowed:
 
