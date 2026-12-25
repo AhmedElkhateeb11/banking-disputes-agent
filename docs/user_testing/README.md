@@ -9,7 +9,7 @@
 
 ## Results
 
-Four people so far: P1, P2, P3 and P4. The rubric asks for five. P1 and P2 knew the bank's policy from solving disputes by hand, P3 and P4 did not.
+**Five people have worked in the workbench.** P1 to P4 did the five tasks below. P5, the project's owner, did five other cases that were new to them, against the clock ([below](#does-it-save-time)). P5 has not filled in the SUS questions, so the SUS is from four people. P1 and P2 knew the bank's policy from solving disputes by hand, P3 and P4 did not.
 
 | Task | Solved | Without help | Trust in the agent, 1 to 5 | Median minutes |
 |---|---:|---:|---|---:|
@@ -30,6 +30,6 @@ What we learned:
 
 ## Does it save time?
 
-P5 solved five new cases with the workbench in 8.05 minutes, against 12.0 minutes for five cases of the same kinds by hand: **33% less, below our target of 50%**. This is one person and five cases, and the agent's own working time is not included.
+P5 handled five new cases with the workbench in 8.05 minutes. P5 had not seen them or their answers before. By the answer key 2 of 5 are solved, and three of the five cannot be compared fairly ([why](../../results/human/README.md)). The time compares with 12.0 minutes for five cases of the same kinds by hand: **33% less, below our target of 50%**. This is one person and five cases, and the agent's own working time is not included.
 
 Raw files, corrections and limits: [results/human/README.md](../../results/human/README.md). Reproduce: `uv run python -m scripts.human.score`.

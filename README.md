@@ -35,7 +35,7 @@ line behind each target in the `Makefile` also runs directly in PowerShell.
 | Number | Value | Command | Results |
 |---|---|---|---|
 | Disputes solved by hand (3 people, 20 cases) | 60%, median 2.3 min | `uv run python -m scripts.human.score` | [summary](results/human/summary.json) |
-| Workbench: tasks solved, SUS | 17 of 20, SUS 84 (4 people) | same | same |
+| Workbench: tasks solved, SUS | 17 of 20, SUS 84 (4 people; a fifth did other cases against the clock) | same | same |
 | Time saved with the workbench | 33% (1 person, 5 cases) | same | same |
 | Raters agree: policy / facts (Cohen's kappa) | 0.61 / 0.40 | same | same |
 | Policy search, 44 questions (hybrid) | recall@1 / 3 / 5: 0.74 / 0.90 / 0.91 | `make retrieval-eval` | [run](results/retrieval/20261224T214013Z_retrieval.json) |
