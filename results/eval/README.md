@@ -47,7 +47,7 @@ No L4 was free. These runs used one case at a time on a T4, so their speed canno
 | `AMT` and `SUB` (23) | 19 | 0 |
 | The other 44 | 33 | 37 |
 
-`single-v6` is in `20261225T055532029754Z_dev_evals-live-single.json`. It had to pick a dispute code before its first search, but the prompt no longer said what the codes mean. It never picked `AMT`, `NRC` or `SUB`, so it got the rules and solved cases of `CRN`. One case (NRC-014) failed because the model server could not be reached.
+`single-v6` is in `20261225T055532029754Z_dev_evals-live-single.json`. It had to pick a dispute code before its first search, but the prompt no longer said what the codes mean. It never picked `AMT`, `NRC` or `SUB`, so it got the rules and solved cases of `CRN`. One case (NRC-014) failed because the model server gave no answer.
 
 `single-v7` defines the codes. In the last minutes of the session it was tried on 7 cases that v6 had failed: 6 solved, all 7 with the right type (`v7_retry_t4/`). Seven cases picked because they failed cannot give a success rate, so all of dev was run next:
 
@@ -59,6 +59,34 @@ No L4 was free. These runs used one case at a time on a T4, so their speed canno
 The second run replays the saved answers and asked the model again only where the new messages changed the conversation. NRC-030 went from solved to the time limit (133 and 136 s), which is chance. A first attempt lost its connection to the GPU for 10 cases and was discarded; those cases were asked again.
 
 `team-v4`, all of dev, finished in the next session (`20261225T155200433964Z_dev_evals-live-team.json`): 42 of 67, the same as `team-v3`. No forbidden proposal, and every case that needs a person reached one, but 26% of the other cases were handed over as well. The comparison is in [ADR 0001](../../docs/adr/0001-orchestration.md).
+
+### Held-out, after the freeze
+
+The prompts were frozen in commit `126c666` before the first held-out case ran. Two of the five planned runs per case are done.
+
+| `single-v7`, held-out | Run 1 | Run 2 |
+|---|---:|---:|
+| Solved | 55 of 67 (82%) | 55 of 67 (82%) |
+
+53 cases (79%) are solved in both runs. `20261225T175323132963Z_heldout_evals-live-single.json` holds both runs as they were measured; `20261225T152259667295Z_…` holds run 1 alone.
+
+- **A mistake in the scorer, found after run 1.** It called real clauses of the operating procedures and the fraud playbook (such as `SOP-AMT-2`) invented, and reported 6%. The corrected scorer finds none. `20261225T180219207740Z_heldout_evals-live-single.json` scores the same saved answers again; every other number is unchanged.
+- **CRN-028 fails in both runs.** In run 1 the model's answer took longer than the 60 seconds one call may take on a T4, three times, and again when it was asked later. It counts as a failure.
+- Nothing was changed in the agent's prompts because of these results.
+
+**The fixed rules on the same cases** (`20261225T180227362693Z_heldout_evals-live-rules.json`):
+
+| Held-out, solved | Fixed rules | `single-v7`, each run |
+|---|---:|---:|
+| First 51 cases | 34 | 45 |
+| 16 harder cases | 3 | 10 |
+| All 67 | 37 (55%) | 55 (82%) |
+
+The rules solved 52 on dev. They choose the dispute type by keywords, and the held-out messages use other words: "I am still waiting for what I bought" instead of "never arrived". 20 of their 30 failures are "no keyword matches", which sends the case to a person. If the customer picked the type from a menu, the rules could solve at most 57. So most of this gap is about understanding the message. The 16 harder cases are the better evidence for an agent.
+
+### Replays with the current code
+
+`20261225T180104142216Z_dev_evals-live-single.json` and `20261225T180130295890Z_dev_evals-live-team.json` repeat the two dev runs from the saved answers. Every score is the same. In the team's replay 8 cases show the error "no remembered answer": they had reached the 120-second limit during a model call, so that answer was never saved. They go to an analyst either way.
 
 The answers are in `results/model_answers/`. The older ones from the L4 are in `results/model_answers/l4/`: replay an older run with its own commit and `MODEL_CACHE_DIR=results/model_answers/l4`. The v6 run needs the code of commit `6e45bf9`.
 

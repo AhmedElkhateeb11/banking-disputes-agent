@@ -6,8 +6,8 @@ docker compose --profile sim run --rm simulator --mode drift --sessions 120
 docker compose --profile sim --profile shadow run --rm simulator --shadow   # the team works copies
 
 Every session opens a real bank case from a dev eval case (`--splits` changes that), lets the agent
-service work on it over HTTP, and records what came back. The agent's own telemetry goes to the collector, so Grafana shows
-the traffic and the alerts in monitoring/alerts.yaml fire. Held-out cases are never used.
+service work on it over HTTP, and records what came back. The agent's own telemetry goes to the collector,
+so Grafana shows the traffic and the alerts in monitoring/alerts.yaml fire. Held-out cases are never used.
 
 Without MODEL_URL the agent answers from results/model_answers. A fault that the bank's retries absorb leaves
 the agent's questions unchanged, so those sessions still replay. A fault that reaches the model changes its

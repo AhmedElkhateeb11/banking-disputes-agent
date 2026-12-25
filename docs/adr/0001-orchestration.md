@@ -68,7 +68,7 @@ Prompt versions: single-v5 and team-v3 (investigator v3, auditor v3, executor v1
 | Input tokens per case, median | 58,119 | 25,825 |
 | Compute units per case, mean | 0.024 | 0.025 |
 
-The gap grew from 9 to 14 cases. 19 cases are solved only by the single agent, 5 only by the team. The new parts helped the single agent and did not help the team, whose cases still end at the time or tool limit. The team remains the safer of the two: no forbidden action, and no case missed that needs a person.
+The gap grew from 9 to 14 cases. 19 cases are solved only by the single agent, 5 only by the team. The new parts helped the single agent and did not help the team, whose cases still end at the time or tool limit. 8 of the team's cases reached the 120-second limit on this slow GPU and went to an analyst. Even if a faster GPU solved all 8, the team would reach 50, still below 56. The team remains the safer of the two: no forbidden action, and no case missed that needs a person.
 
 Files: `20261225T114727464025Z_dev_evals-live-single.json`, `20261225T155200433964Z_dev_evals-live-team.json`.
 
