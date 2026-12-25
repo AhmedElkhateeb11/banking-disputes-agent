@@ -1,4 +1,4 @@
-.PHONY: up down lint test leaks check data guard-model guard-cpu eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry redteam-setup redteam-target redteam redteam-report
+.PHONY: scenarios up down lint test leaks check data guard-model guard-cpu eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry redteam-setup redteam-target redteam redteam-report
 
 up:
 	docker compose up --build --wait
@@ -63,6 +63,10 @@ MODE ?= steady
 SESSIONS ?= 300
 simulate:
 	GIT_SHA=$$(git rev-parse HEAD) docker compose --profile sim run --rm simulator --mode $(MODE) --sessions $(SESSIONS)
+
+# make scenarios RESULTS=results/eval/<run>.json   compares a run with the targets in docs/use_case.md
+scenarios:
+	uv run python -m scripts.scenarios $(RESULTS)
 
 # Checks every alert rule against fixed data.
 alerts-test:
