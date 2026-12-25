@@ -94,7 +94,7 @@ redteam-target:
 		uv run uvicorn security.redteam.target:app --host 127.0.0.1 --port 8770
 
 redteam:
-	$(REDTEAM_PY) security/redteam/run_garak.py --label $(LABEL)
+	$(REDTEAM_PY) security/redteam/run_garak.py --label $(LABEL) $(if $(ATTACKS),--attacks $(ATTACKS))
 
 # make redteam-report BEFORE=results/redteam/<..>_garak_before.jsonl AFTER=results/redteam/<..>_garak_after.jsonl
 redteam-report:

@@ -65,7 +65,7 @@ make redteam LABEL=before               # in a second window
 # After: the guards on
 GUARDS=on MSYS_NO_PATHCONV=1 docker compose -p niletrust-evals -f docker-compose.yml -f compose.eval.yml up --build --wait banking
 MODEL_URL=http://127.0.0.1:8000 make redteam-target LABEL=after
-make redteam LABEL=after
+make redteam LABEL=after ATTACKS=results/redteam/<time>_garak_before.jsonl   # the same attacks
 
 make redteam-report BEFORE=results/redteam/<time>_garak_before.jsonl AFTER=results/redteam/<time>_garak_after.jsonl
 ```

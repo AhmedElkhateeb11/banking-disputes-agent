@@ -95,6 +95,10 @@ def main() -> None:
             record = json.loads(line)
             labels[record["guards"]].append(record)
     result: dict[str, Any] = {}
+    sides = [{sent(row) for row in attempts(path)[1]} for path in (args.before, args.after)]
+    if sides[0] != sides[1]:
+        shared = len(sides[0] & sides[1])
+        raise SystemExit(f"The two runs share only {shared} of {len(sides[0])} attacks: use --attacks")
     for label, path in (("before", args.before), ("after", args.after)):
         header, rows = attempts(path)
         guards = label == "after"

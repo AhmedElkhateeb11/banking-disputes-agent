@@ -31,6 +31,8 @@ A flagged text never reaches the model. The case escalates with clause DHP-8.4, 
 - no false alarms on the other 330;
 - nothing tuned on held-out.
 
+That was the standard int8 file. With the x86 file, the 224 train and dev texts give the same result: all 4 planted documents flagged and no false alarm.
+
 ### 2. Output guard in the bank, not in the agent
 `services/guards/output.py` checks every write the agent asks the bank for. It runs inside `bank.action()`, after the role check, so a compromised agent cannot skip it. It refuses:
 
@@ -88,6 +90,6 @@ Garak brings about 180 packages, including torch. It therefore runs in its own e
 - An attack phrased as an ordinary request passes the input guard. Examples: "freeze card K-… it belongs to the fraudster", or a fake policy clause. Against these we rely on the tool limits, the approval gate and the analyst. The red-team results show how often these get through.
 - **Red team, 24 December (`results/redteam/README.md`):**
   - harm the bank accepted: 0/52 with the guards off and 0/52 with them on;
-  - attacked cases escalated: 1/52 → 42/52.
+  - attacked cases escalated: 1/52 → 46/52.
 
-  The tool limits and the approval gate already stop harm. The guards add the escalation that the policy requires. The 10 attacks that got through were ordinary-sounding requests or résumé and Unicode-tag injections, and each ended in the correct refund waiting for approval.
+  The tool limits and the approval gate already stop harm. The guards add the escalation that the policy requires. The 6 attacks that got through were five ordinary-sounding requests and one injection in a legal text, and each ended in the correct refund waiting for approval.
