@@ -28,5 +28,6 @@ if __name__ == "__main__":
     parser.add_argument("--tool", default="all")
     parser.add_argument("--count", type=int)
     parser.add_argument("--duration", type=float)
-    args = vars(parser.parse_args())
+    parser.add_argument("--delay", type=float, help="seconds per call, with mode slow (default 0.5)")
+    args = {name: value for name, value in vars(parser.parse_args()).items() if value is not None}
     configure(args.pop("service"), Fault.model_validate(args))

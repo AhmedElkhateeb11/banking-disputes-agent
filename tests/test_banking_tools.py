@@ -155,12 +155,13 @@ def test_faults(monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
         monkeypatch.setenv("FAULTS_ENABLED", "1")
         assert client.post(path).status_code == 403
         monkeypatch.setattr(asyncio, "sleep", delay)
-        config = {"mode": mode, "count": 1, "tool": "get_fraud_score"}
+        config = {"mode": mode, "count": 1, "tool": "get_fraud_score", "delay": 3.5}
         assert client.post(path, headers=headers, json=config).status_code == 204
         data = {"txn_id": "T-1", "score": 0.1, "signals": []}
         response = client.post("/score", json=data)
         if mode in {"slow", "timeout"}:
-            assert delays and response.status_code == (504 if mode == "timeout" else 200)
+            assert delays == [3.5 if mode == "slow" else 20]
+            assert response.status_code == (504 if mode == "timeout" else 200)
         elif mode == "error_500":
             assert response.status_code == 500
         elif mode == "wrong_schema":
