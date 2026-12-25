@@ -328,13 +328,12 @@ DESCRIPTIONS = {
     "close_case": "Close the case with its outcome. Needs an analyst's approval.",
     "escalate_to_analyst": "Hand the case to an analyst with a summary, findings and a recommendation.",
 }
-# The agents get these tools in a later change with before/after evals, so saved model answers still match.
-LATER = {"search_policy", "get_customer_memory"}
 ROLES = {
-    "investigator": (set(READS) - {"get_case_state", *LATER}) | {"request_customer_info"},
-    "auditor": {"get_case_state"},
+    # The investigator reads untrusted text, so it does not search the policy. The auditor does.
+    "investigator": (set(READS) - {"get_case_state", "search_policy"}) | {"request_customer_info"},
+    "auditor": {"get_case_state", "search_policy"},
     "executor": ALWAYS_GATED | {"issue_provisional_credit"},
     "router": {"escalate_to_analyst"},
-    "single": set(INPUTS) - LATER,
+    "single": set(INPUTS),
     "analyst": set(INPUTS) - {"escalate_to_analyst"},  # a signed-in person, through the workbench only
 }

@@ -123,7 +123,8 @@ def context_package(
     incomplete: str | None = None,
 ) -> dict[str, Any]:
     """Everything DHP-11.8 asks for. The same shape as the `escalate_to_analyst` tool expects."""
-    done = [f"{call.tool}: {call.error_code or call.status.replace('_', ' ')}" for call in calls]
+    chosen = [call for call in calls if not call.automatic or call.error_code]
+    done = [f"{call.tool}: {call.error_code or call.status.replace('_', ' ')}" for call in chosen]
     cited = [why.clause, *(proposal.cited_clauses if proposal else [])]
     valid = [c for c in dict.fromkeys(cited) if re.fullmatch(r"[A-Z]{2,8}-\d{1,3}\.\d{1,3}", c)]
     package = {

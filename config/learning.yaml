@@ -1,0 +1,4 @@
+# Both can be switched off for a before/after run: AGENT_WITHOUT="reflexion,exemplars".
+# The prompt version in every result and span then names what was missing.
+reflexion: true
+exemplars: true

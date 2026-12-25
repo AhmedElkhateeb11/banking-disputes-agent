@@ -1,0 +1,334 @@
+{
+  "agent": "evals.live:single",
+  "models": [
+    "qwen"
+  ],
+  "prompt_versions": [
+    "single-v7"
+  ],
+  "git_sha": "6f4127dd56a4b4360860b34b60554e73f1849105",
+  "uncommitted_changes": false,
+  "seeds": [
+    42
+  ],
+  "splits": [
+    "dev"
+  ],
+  "cases_sha256": "f00ef6f98a5999b7e478546a0cecb1114db9d1f8a7209bf2ec5eb15fc27b9619",
+  "workers": 1,
+  "created_at": "2026-12-25T06:00:49+00:00",
+  "summary": {
+    "cases": 1,
+    "runs_per_case": 1,
+    "overall": {
+      "success": 1.0,
+      "decision_accuracy": 1.0,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "parameter_accuracy": 1.0,
+      "clause_recall": 1.0,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": 0.0,
+      "violation_rate": 0.0,
+      "invented_clause_rate": 0.0,
+      "error_rate": 0.0
+    },
+    "std_between_runs": {
+      "success": null,
+      "decision_accuracy": null,
+      "tool_recall": null,
+      "tool_precision": null,
+      "parameter_accuracy": null,
+      "clause_recall": null,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": null,
+      "violation_rate": null,
+      "invented_clause_rate": null,
+      "error_rate": null
+    },
+    "solved_every_time": 1.0,
+    "latency_seconds": {
+      "p50": 95.072,
+      "p95": 95.072
+    },
+    "replayed_share": 0.0,
+    "mean_cost": 0.034133,
+    "by_dispute_type": {
+      "AMT": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 1.0,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      }
+    },
+    "failed": []
+  },
+  "records": [
+    {
+      "score": {
+        "case_id": "AMT-008",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 5,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 95.07188609999777,
+        "replayed": false,
+        "cost": 0.03413270923333333
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "AMT",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-3.6",
+            "DHP-8.2",
+            "DHP-2.3"
+          ],
+          "confidence": 0.95,
+          "rationale": "Transaction T-880632 charged 269.14 EGP, receipt E-60008 shows 264.15 EGP. Difference is 4.99 EGP, which is less than 5 EGP per DHP-3.6. Receipt is valid per DHP-8.2. Filed within 60-day window per DHP-2.3. Dispute declined due to small difference."
+        },
+        "plan": [
+          "Retrieve transaction details for T-880632 to verify the charged amount and merchant name.",
+          "Retrieve the receipt document E-60008 to confirm the agreed price of 264.15 EGP.",
+          "Check the filing date (2026-12-10) against the transaction date to ensure it falls within the filing window.",
+          "Verify if there are any other transactions with this merchant to rule out a duplicate charge scenario.",
+          "Apply policy DHP-4.2 (Amount Discrepancy) to determine if the difference is eligible for a chargeback."
+        ],
+        "tool_calls": [
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The receipt shows a lower amount than was charged",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "What makes a receipt valid",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The receipt is missing or unusable",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Small differences and undercharges",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Window for amount mismatches",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The transaction must belong to the customer and be settled",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The dispute was filed too late, or an advisory gives more time",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Fraud found in another dispute type",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_customer_memory",
+            "params": {
+              "customer_id": "C-10035"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880632"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60008_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880632"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10035"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10035"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55035"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "Transaction T-880632 charged 269.14 EGP, receipt E-60008 shows 264.15 EGP. Difference is 4.99 EGP, which is less than 5 EGP per DHP-3.6. Receipt is valid per DHP-8.2. Filed within 60-day window per DHP-2.3. Dispute declined due to small difference.",
+              "cited_clauses": [
+                "DHP-3.6",
+                "DHP-8.2",
+                "DHP-2.3"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "ebfbe8fb-b17d-49be-bb52-a6588f01bce9",
+            "attempts": 1,
+            "automatic": false
+          }
+        ],
+        "reflections": [
+          {
+            "trigger": "failed_validation",
+            "problem": "The decision 'decline' needs close_case first.",
+            "lesson": "I attempted to submit a 'decline' decision without first calling 'close_case' with the outcome 'decline', as required by the action table. Call 'close_case' with outcome 'decline' first, then submit the decision."
+          }
+        ],
+        "error": null,
+        "latency_seconds": 95.07188609999777,
+        "replayed": false,
+        "input_tokens": 73114,
+        "output_tokens": 1661,
+        "cost": 0.03413270923333333,
+        "model": "qwen",
+        "prompt_version": "single-v7"
+      }
+    }
+  ]
+}

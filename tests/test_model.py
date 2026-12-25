@@ -106,6 +106,17 @@ def test_brief_outage_is_retried_and_failures_are_not_remembered(tmp_path: Path)
     assert not (tmp_path / "b").exists()
 
 
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [(httpx.ReadTimeout("slow"), "did not answer in time"), (httpx.ConnectError("down"), "is unreachable")],
+)
+def test_a_slow_model_is_not_reported_as_unreachable(
+    tmp_path: Path, failure: httpx.TransportError, message: str
+) -> None:
+    with pytest.raises(ModelError, match=message):
+        ask(live(tmp_path, Server(*[failure] * 3)))
+
+
 @pytest.mark.parametrize("arguments", ["{broken", "[1]", '"text"'])
 def test_broken_tool_arguments_are_reported_not_raised(tmp_path: Path, arguments: str) -> None:
     server = Server(httpx.Response(200, json=answer(arguments)))
@@ -119,3 +130,15 @@ def test_evals_count_the_servers_time_and_not_the_connection(tmp_path: Path) -> 
     first = ask(model)
     assert first.latency_seconds == 3 and first.waited < 3
     assert ask(Model(url="", cache_dir=tmp_path)).latency_seconds == 3
+
+
+def test_an_answer_names_the_gpu_that_gave_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    timed = answer() | {"timings": {"prompt_ms": 0, "predicted_ms": 3_600_000}}
+    monkeypatch.setenv("GPU_NAME", "T4")
+    transport = httpx.MockTransport(Server(httpx.Response(200, json=timed)))
+    model = Model("qwen", url="http://model", cache_dir=tmp_path, transport=transport, server_time=True)
+    assert ask(model).cost == pytest.approx(1.32)
+    assert json.loads((tmp_path / "qwen.jsonl").read_text("utf-8"))["gpu"] == "T4"
+    monkeypatch.setenv("GPU_NAME", "H100")
+    with pytest.raises(KeyError):
+        ask(live(tmp_path, Server()), run=1)

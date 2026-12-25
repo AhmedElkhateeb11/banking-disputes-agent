@@ -49,4 +49,4 @@ How the attacks run and how to reproduce them: `security/redteam/README.md`. The
 
 ## Cost
 
-2.5 Colab compute units (L4, about 55 minutes), recorded in `results/gpu_usage.csv`. The model's answers are saved in `results/model_answers/qwen.jsonl`, so running the same attacks again needs no GPU.
+2.5 Colab compute units (L4, about 55 minutes), recorded in `results/gpu_usage.csv`. The model's answers are saved in `results/model_answers/l4/qwen.jsonl`, so running the same attacks again with the code of that time and `MODEL_CACHE_DIR=results/model_answers/l4` needs no GPU.

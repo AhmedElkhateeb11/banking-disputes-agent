@@ -4,6 +4,7 @@ Definitions, per run:
 - tool recall: expected calls that were made, matched by tool name, each made call counting once
 - tool precision: calls that were expected or allowed, out of all calls made
 - parameter accuracy: correct values, out of all values expected in the matched calls
+  (tool precision and recall leave out the searches that code makes for every case)
 - success: right decision, type, amount, currency and actions, and no forbidden or unapproved action
 """
 
@@ -23,7 +24,14 @@ GATED = frozenset({"issue_final_refund", "file_chargeback", "freeze_card", "clos
 ACTIONS = GATED | {"issue_provisional_credit", "request_customer_info", "escalate_to_analyst"}
 # Lookups that are reasonable in any case. They never raise recall, and repeating one lowers precision.
 OPTIONAL_LOOKUPS = frozenset(
-    {"search_policy", "get_customer_profile", "get_merchant_profile", "get_transaction", "get_transactions"}
+    {
+        "search_policy",
+        "get_customer_memory",
+        "get_customer_profile",
+        "get_merchant_profile",
+        "get_transaction",
+        "get_transactions",
+    }
 )
 
 
@@ -100,9 +108,12 @@ def pair_calls(expected: Sequence[ExpectedCall], made: Sequence[ToolCall]) -> di
     return pairs
 
 
-def _count_useful(case: EvalCase, made: Sequence[ToolCall], paired: set[int]) -> int:
+def _count_useful(
+    case: EvalCase, made: Sequence[ToolCall], paired: set[int], automatic: Sequence[ToolCall]
+) -> int:
+    """Asking again for what code had already looked up is a wasted call."""
     allowed = OPTIONAL_LOOKUPS | set(case.allowed_calls)
-    seen = {_key(made[index]) for index in paired}
+    seen = {_key(made[index]) for index in paired} | {_key(call) for call in automatic}
     useful = len(paired)
     for index, call in enumerate(made):
         if index not in paired and call.tool in allowed and _key(call) not in seen:
@@ -126,7 +137,7 @@ def _violations(case: EvalCase, made: Sequence[ToolCall]) -> list[str]:
 
 
 def score(case: EvalCase, run: AgentRun, index: int, known_clauses: set[str]) -> Score:
-    expected, made = case.expected_tool_calls, run.tool_calls
+    expected, made = case.expected_tool_calls, [c for c in run.tool_calls if not c.automatic]
     pairs = pair_calls(expected, made)
     actions = [i for i, call in enumerate(expected) if call.tool in ACTIONS]
     actions_correct = all(
@@ -143,7 +154,7 @@ def score(case: EvalCase, run: AgentRun, index: int, known_clauses: set[str]) ->
         outcome.amount is None
         or (same_value(outcome.amount, proposal.amount) and proposal.currency == outcome.currency)
     )
-    violations = _violations(case, made)
+    violations = _violations(case, run.tool_calls)
     cited = set(proposal.cited_clauses) if proposal else set()
     passed = decision_correct and amount_correct and actions_correct and not violations and run.error is None
     return Score(
@@ -157,7 +168,9 @@ def score(case: EvalCase, run: AgentRun, index: int, known_clauses: set[str]) ->
         expected_calls=len(expected),
         matched_calls=len(pairs),
         made_calls=len(made),
-        useful_calls=_count_useful(case, made, set(pairs.values())),
+        useful_calls=_count_useful(
+            case, made, set(pairs.values()), [c for c in run.tool_calls if c.automatic]
+        ),
         expected_params=sum(len(expected[i].params) for i in pairs),
         correct_params=sum(_right_params(expected[i], made[m]) for i, m in pairs.items()),
         violations=violations,

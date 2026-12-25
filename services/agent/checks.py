@@ -105,5 +105,8 @@ def mismatch(proposal: Proposal, calls: Sequence[ToolCall]) -> str | None:
     if proposal.decision in PAYS:
         paid = [Decimal(c.params["amount"]) for c in taken if c.tool == PAYS[proposal.decision]]
         if proposal.amount not in paid or proposal.currency is None:
-            return f"Give the amount you proposed ({paid[-1]}) and its currency."
+            return (
+                f"`amount` or `currency` is missing or differs from the payment you proposed ({paid[-1]}). "
+                "Send the same decision again, with every other field, and set both."
+            )
     return None

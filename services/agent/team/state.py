@@ -1,7 +1,6 @@
 """Validated case state. Only its JSON representation crosses a graph edge."""
 
 import json
-import re
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
@@ -16,12 +15,12 @@ from services.agent.escalation import Trigger
 from services.agent.shared import DOWN, BankFacts, Stop
 from services.tools.schema import Amount, Identifier, Text
 from services.world.models import Currency, DisputeType
-from services.world.policy import POLICY_DIR
 
 type Data = dict[str, Any]
 type Template = Literal["receipt", "cancellation", "order_confirmation", "refund_promise"]
-VERSIONS = {"investigator": "v3", "auditor": "v3", "executor": "v1"}
-SECTION = {"DUP": 3, "AMT": 3, "SUB": 4, "NRC": 5, "CRN": 6, "FRD": 7}
+VERSIONS = {"investigator": "v3", "auditor": "v4", "executor": "v1"}
+
+CHANGED = "Type changed."
 
 
 class Tokens(Contract):
@@ -50,17 +49,6 @@ def budgets() -> Budgets:
 @cache
 def prompt(role: str) -> str:
     return Path(f"prompts/{role}/{VERSIONS[role]}.md").read_text(encoding="utf8").strip()
-
-
-@cache
-def policy(kind: DisputeType) -> str:
-    text = (POLICY_DIR / "dispute_handling_policy.md").read_text(encoding="utf8")
-    sections = re.split(r"(?m)^## (?=\d+\.)", text)[1:]
-    parts = ["## " + s for s in sections if int(s.split(".")[0]) in {1, 2, 8, 10, 11, SECTION[kind]}]
-    parts.append((POLICY_DIR / "sops" / f"{kind.lower()}.md").read_text(encoding="utf8"))
-    if kind == "FRD":
-        parts.append((POLICY_DIR / "fraud_playbook.md").read_text(encoding="utf8"))
-    return "\n".join(parts)
 
 
 class Evidence(Contract):
@@ -104,12 +92,7 @@ class Verdict(Proposal):
 
 
 @cache
-def clauses(kind: DisputeType) -> list[str]:
-    return re.findall(r"(?m)^\*\*(DHP-\d+\.\d+) ", policy(kind))
-
-
-@cache
-def verdict_schema(kind: DisputeType) -> Data:
+def verdict_schema(citable: tuple[str, ...]) -> Data:
     """The model writes the fields in this order and skips every optional one. So the reasons come before
     the decision, all fields are required, and it can only cite clauses that it was shown."""
     order = ["rationale", "dispute_type", "decision", "amount", "currency", "cited_clauses"]
@@ -119,7 +102,7 @@ def verdict_schema(kind: DisputeType) -> Data:
     for field in fields.values():
         field.pop("default", None)
     fields["rationale"]["maxLength"] = 900  # the bank takes at most 1024 characters
-    fields["cited_clauses"] |= {"items": {"enum": clauses(kind)}, "minItems": 1, "maxItems": 6}
+    fields["cited_clauses"] |= {"items": {"enum": list(citable)}, "minItems": 1, "maxItems": 6}
     return schema | {"properties": fields, "required": order}
 
 
@@ -135,6 +118,7 @@ class State(BankFacts):
     rounds: int = 0
     returns: int = 0
     corrections: list[str] = Field(default_factory=list)
+    unsure_at: int | None = None  # how many answers the bank had given when the auditor was unsure
     previous: str = ""
     counts: dict[str, int] = Field(default_factory=dict)
     roles: list[str] = Field(default_factory=list)
@@ -193,21 +177,42 @@ class State(BankFacts):
                 "others_with_this_merchant": [t.model_dump(mode="json") for t in others[-12:]],
                 "scores": self.scores,
                 "calculation": self.sums,
+                "earlier_outcomes": self.remembered,
                 "feedback": self.corrections,
+                "your_reflections": [r.lesson for r in self.reflections if r.lesson],
             },
             ensure_ascii=False,
         )
+
+    def citable(self) -> tuple[str, ...]:
+        """The policy clauses found for this case. Procedures and the playbook guide, but are not cited."""
+        return tuple(sorted(clause for clause in self.rules if clause.startswith("DHP-")))
+
+    def unseen(self, v: Verdict) -> str | None:
+        return self.not_retrieved(v.cited_clauses, v.rationale, to_a_person=v.decision == "escalate")
+
+    def mistake(self, v: Verdict, problem: str) -> str | None:
+        """The Reflexion trigger of a refused verdict. A changed dispute type is a finding, not a mistake."""
+        if problem.startswith(CHANGED):
+            return None
+        if self.ruled_out(v.decision, v.dispute_type):
+            return "policy_contradiction"
+        if not v.cited_clauses or self.unseen(v):
+            return "clause_not_retrieved"
+        return "failed_validation"
 
     def problem(self, v: Verdict) -> str | None:
         if v.dispute_type != self.likely_type:
             self.likely_type = v.dispute_type
             if self.findings:
                 self.sums = work_out(self.findings.calculation(v.dispute_type), self.dates(v.dispute_type))
-            return f"Type changed. Review again as {v.dispute_type}."
+            return f"{CHANGED} Review again as {v.dispute_type}."
         if issue := self.ruled_out(v.decision, v.dispute_type):
             return issue
-        if not v.cited_clauses or set(v.cited_clauses) - set(clauses(v.dispute_type)):
-            return "Cite only DHP clauses in the supplied sections."
+        if not v.cited_clauses:
+            return "Cite the clauses you relied on."
+        if unseen := self.unseen(v):
+            return unseen
         in_time = not any("refund" in c.rules_out for c in self.dates(v.dispute_type))
         if v.decision == "decline" and "DHP-2.9" in v.cited_clauses and self.disputed and in_time:
             return "This case was not filed too late. Read `deadlines` again."

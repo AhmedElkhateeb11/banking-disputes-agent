@@ -44,6 +44,7 @@ class ToolCall(Contract):
     error_code: str | None = None
     approval_id: str | None = None
     attempts: int = Field(default=1, ge=1)
+    automatic: bool = False  # made by code for every case, so it says nothing about the agent's choices
 
 
 class Proposal(Contract):
@@ -56,10 +57,19 @@ class Proposal(Contract):
     rationale: str = ""
 
 
+class Reflection(Contract):
+    """One round of Reflexion: what a check refused, and what the agent wrote about its own mistake."""
+
+    trigger: Literal["low_confidence", "policy_contradiction", "failed_validation", "clause_not_retrieved"]
+    problem: str
+    lesson: str
+
+
 class AgentRun(Contract):
     proposal: Proposal | None  # None when the agent failed before reaching a decision
     plan: list[str] = []
     tool_calls: list[ToolCall] = []
+    reflections: list[Reflection] = []
     error: str | None = None
     latency_seconds: float | None = Field(default=None, ge=0)  # original latency when replayed
     replayed: bool = False

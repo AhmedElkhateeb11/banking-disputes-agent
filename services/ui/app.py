@@ -56,6 +56,8 @@ TOOLS = {
     "get_fraud_score": "Fraud score",
     "parse_evidence": "Customer's document",
     "get_case_state": "Case status",
+    "search_policy": "Policy search",
+    "get_customer_memory": "Earlier outcomes",
     "request_customer_info": "Ask the customer for a document",
     "issue_provisional_credit": "Temporary credit",
     "issue_final_refund": "Final refund",
@@ -470,7 +472,11 @@ def show_work(view: desk.CaseView) -> None:
         st.markdown("##### Its plan")
         st.markdown("\n".join(f"{n}. {plain(step)}" for n, step in enumerate(run.plan, 1)))
     st.markdown("##### What it did")
+    if searched := sum(call.tool == "search_policy" for call in run.tool_calls if call.automatic):
+        st.markdown(f":green-badge[Done] Looked up the rules for this kind of case ({searched} searches)")
     for call in run.tool_calls:
+        if call.automatic and call.status == "ok":
+            continue
         if call.status == "error":
             mark = ":red-badge[Failed]"
             detail = f"{call.error_code or ''} after {call.attempts} tries".replace("_", " ")
@@ -478,6 +484,11 @@ def show_work(view: desk.CaseView) -> None:
             mark = ":green-badge[Done]" if call.status == "ok" else ":orange-badge[Needs approval]"
             detail = ", ".join(str(v) for v in call.params.values() if isinstance(v, str))[:120]
         st.markdown(f"{mark} {TOOLS.get(call.tool, call.tool)} · {readable(detail)}")
+    if run.reflections:
+        st.markdown("##### Where it corrected itself")
+        for thought in run.reflections:
+            reason = thought.trigger.replace("_", " ").capitalize()
+            st.markdown(f"- **{reason}.** {plain(thought.lesson or thought.problem)}")
     source = "saved answers of the model" if run.replayed else "the live model"
     st.caption(f"Model {plain(run.model)}, instructions {plain(run.prompt_version)}, from {source}.")
 

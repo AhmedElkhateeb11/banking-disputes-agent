@@ -61,6 +61,14 @@ def config() -> dict[str, Any]:
     return loaded
 
 
+def gpu() -> tuple[str, float]:
+    """The GPU behind MODEL_URL and its price in units per hour. An unknown name fails before any work."""
+    known = config()["gpu"]
+    prices = {known["name"]: known["units_per_hour"]} | known["others"]
+    name = os.getenv("GPU_NAME", known["name"])
+    return name, prices[name]
+
+
 def parse(answer: dict[str, Any], latency: float, cost: float) -> Reply:
     try:
         choice = answer["choices"][0]
@@ -128,8 +136,11 @@ class Model:
             answer = {"name": "answer", "strict": True, "schema": schema}
             body["response_format"] = {"type": "json_schema", "json_schema": answer}
         # Each model family has its own switch for keeping the hidden reasoning short.
-        reasoning = {"reasoning_effort": "low"} if self.name == "gpt-oss" else {"enable_thinking": False}
-        body["chat_template_kwargs"] = reasoning
+        body["chat_template_kwargs"] = (
+            {"reasoning_effort": self.pin["reasoning"]}
+            if self.name == "gpt-oss"
+            else {"enable_thinking": False}
+        )
         return body
 
     def key(self, body: dict[str, Any], prompt_version: str, run: int) -> str:
@@ -170,6 +181,7 @@ class Model:
     async def live(self, body: dict[str, Any], timeout: float) -> Reply:
         if not self.url:
             raise CacheMiss("No remembered answer for this question, and MODEL_URL is not set")
+        problem = "is unreachable"
         started = time.perf_counter()  # failed attempts count too: the case waited for them
         for attempt in range(1, ATTEMPTS + 1):
             try:
@@ -183,15 +195,16 @@ class Model:
                     waited = latency = time.perf_counter() - started
                     if self.server_time and (own := answer.get("timings")):
                         latency = (own["prompt_ms"] + own["predicted_ms"]) / 1000
-                    cost = latency / 3600 * config()["gpu"]["units_per_hour"]
+                    cost = latency / 3600 * gpu()[1]
                     return parse(answer, latency, cost).model_copy(update={"waited": waited})
-            except httpx.TransportError:
-                pass
+            except httpx.TransportError as error:
+                timed_out = isinstance(error, httpx.ReadTimeout)
+                problem = "did not answer in time" if timed_out else "is unreachable"
             except (httpx.HTTPStatusError, ValueError) as error:
                 raise ModelError("The model server refused the request") from error
             if attempt < ATTEMPTS:
                 await asyncio.sleep(0.5 * 2 ** (attempt - 1))
-        raise ModelError("The model server is unreachable")
+        raise ModelError(f"The model server {problem}")
 
     def remember(self, key: str, prompt_version: str, run: int, reply: Reply) -> None:
         entry = {
@@ -200,7 +213,7 @@ class Model:
             "engine": self.engine,
             "prompt_version": prompt_version,
             "run": run,
-            "gpu": config()["gpu"]["name"],
+            "gpu": gpu()[0],
             "asked_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "reply": reply.model_dump(mode="json"),
         }

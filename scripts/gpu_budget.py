@@ -72,6 +72,15 @@ def start(ledger: Path, gpu: str, minutes: int, now: datetime, refused: Path = R
     return True
 
 
+def switch(ledger: Path, gpu: str) -> None:
+    """The first GPU was full and the user allowed one other: keep the same booking, under its name."""
+    rows = load(ledger)
+    if not rows or rows[-1]["ended"]:
+        raise ValueError("There is no open booking to switch")
+    rows[-1]["gpu"] = gpu
+    save(ledger, rows)
+
+
 def stop(ledger: Path, now: datetime) -> None:
     rows = load(ledger)
     if rows and not rows[-1]["ended"]:
@@ -94,12 +103,15 @@ def cancel(ledger: Path, now: datetime, refused: Path = REFUSED) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Book and close GPU sessions.")
-    parser.add_argument("action", choices=["start", "stop", "cancel"])
+    parser.add_argument("action", choices=["start", "switch", "stop", "cancel"])
     parser.add_argument("--gpu", default="L4")
     parser.add_argument("--minutes", type=int, default=60, choices=range(10, 241), metavar="10-240")
     args = parser.parse_args(argv)
     if args.action == "start":
         return 0 if start(LEDGER, args.gpu, args.minutes, datetime.now(UTC)) else 1
+    if args.action == "switch":
+        switch(LEDGER, args.gpu)
+        return 0
     if args.action == "cancel":
         cancel(LEDGER, datetime.now(UTC))
         print("No GPU now. Do not retry: ask the user to try again in one or two hours.", file=sys.stderr)

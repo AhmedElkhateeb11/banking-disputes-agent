@@ -15,6 +15,7 @@ from langgraph.graph.state import CompiledStateGraph
 from services.agent.checks import missing_lookups
 from services.agent.contract import AgentRun, CaseInput, Proposal
 from services.agent.escalation import Trigger, context_package, limits
+from services.agent.learning import versioned
 from services.agent.model import Model, ModelError
 from services.agent.shared import Stop
 from services.agent.team.agents import PROMPT, Agents
@@ -171,9 +172,9 @@ def route(snapshot: Snapshot) -> str:
 
 
 def clients(case_id: str, model: Model, url: str) -> dict[str, Client]:
-    roles: list[Role] = ["investigator", "executor", "router"]
+    roles: list[Role] = ["investigator", "auditor", "executor", "router"]
     return {
-        r: Client(case_id, r, url=url, model=model.name, prompt_version=PROMPT, stable_writes=True)
+        r: Client(case_id, r, url=url, model=model.name, prompt_version=versioned(PROMPT), stable_writes=True)
         for r in roles
     }
 
@@ -217,5 +218,6 @@ async def investigate(
         output_tokens=state.output_tokens,
         cost=state.cost,
         model=model.name,
-        prompt_version=PROMPT,
+        prompt_version=versioned(PROMPT),
+        reflections=state.reflections,
     )

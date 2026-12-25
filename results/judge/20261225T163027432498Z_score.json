@@ -1,0 +1,687 @@
+{
+  "git_sha": "1ca8996f892964f90c29d98235719e57d036080f",
+  "model": "gpt-oss-20b-MXFP4.gguf",
+  "prompt_version": "judge/v1",
+  "seed": 42,
+  "created_at": "2026-12-25T16:30:27.432498+00:00",
+  "results": "results\\eval\\20261225T152259667295Z_heldout_evals-live-single.json",
+  "total": 67,
+  "invalid": 0,
+  "summary": {
+    "valid": 67,
+    "facts_share": 0.8955223880597015,
+    "policy_share": 0.8208955223880597
+  },
+  "rows": [
+    {
+      "record": 0,
+      "id": "DUP-003",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The two Lotus Home transactions on 2026‑11‑25 meet DHP‑3.1 (same card, merchant, amount, within 24 h) and the dispute is filed within the 60‑day window, so DHP‑3.2 correctly mandates a full refund of the later charge."
+      }
+    },
+    {
+      "record": 1,
+      "id": "DUP-006",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All dates, amounts, transaction IDs, and merchant records match the case file, and the cited rules (DHP‑3.1, DHP‑3.4, DHP‑3.2) correctly support refunding the two later charges within the 60‑day window."
+      }
+    },
+    {
+      "record": 2,
+      "id": "DUP-009",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The case file shows two distinct Sahara Wear orders (REF-30011 and REF-30012) on 2026‑11‑23, each 715.73 EGP, confirming genuine repeat purchases. DHP‑3.3 correctly requires a decline."
+      }
+    },
+    {
+      "record": 3,
+      "id": "DUP-012",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "no",
+        "reason": "The explanation correctly notes the 24 h 1 m gap and the merchant record indicating separate orders, but by concluding the charges are not duplicates it contradicts DHP‑3.1, which would require a decline for a duplicate. Thus the reasoning does not support the correct decision."
+      }
+    },
+    {
+      "record": 4,
+      "id": "DUP-015",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The two 445.40 EGP transactions on 2026‑11‑24 and 2026‑11‑25 use the same card, merchant and amount, and the later one is within 60 days of the earlier, satisfying DHP‑3.1 and DHP‑2.3; the merchant record confirms a single order, so DHP‑3.2 applies and the refund of the later charge is correct."
+      }
+    },
+    {
+      "record": 5,
+      "id": "DUP-018",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The dispute was filed 66 days after the later charge, exceeding the 60‑day window in DHP‑2.3, so the decline under DHP‑2.9 is correct."
+      }
+    },
+    {
+      "record": 6,
+      "id": "DUP-021",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The two transactions match the duplicate definition (same card, merchant, amount, within 24 h) and the dispute was filed within the 60‑day window plus the 30‑day extension from the fraud advisory, so the refund decision follows DHP‑3.2."
+      }
+    },
+    {
+      "record": 7,
+      "id": "DUP-024",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The dispute was filed on 2026‑12‑10, 83 days after the later charge on 2026‑09‑18, which exceeds the 60‑day window in DHP‑2.3, so the decline under DHP‑2.9 is correct."
+      }
+    },
+    {
+      "record": 8,
+      "id": "DUP-027",
+      "judge": {
+        "run": 0,
+        "facts": "no",
+        "policy": "no",
+        "reason": "The explanation claims a technical loop, which is unrelated to the duplicate charge facts and policy clauses in the case."
+      }
+    },
+    {
+      "record": 9,
+      "id": "AMT-003",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The transaction and receipt details match the case file, and the explanation correctly applies DHP‑3.5 (amount mismatch refund) after confirming a valid receipt per DHP‑8.2."
+      }
+    },
+    {
+      "record": 10,
+      "id": "AMT-006",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "Receipt matches transaction (merchant, date, currency) and shows lower amount, so DHP‑3.5 applies and refunds the $32.84 difference."
+      }
+    },
+    {
+      "record": 11,
+      "id": "AMT-009",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The transaction ID, amounts, dates, and receipt details all match the case file, and DHP‑3.6 correctly applies to a 4.99 EGP difference, warranting a decline."
+      }
+    },
+    {
+      "record": 12,
+      "id": "AMT-012",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The explanation correctly identifies the transaction, receipt, difference, and applies DHP‑3.5 and DHP‑3.6, which authorize a 5 EGP refund."
+      }
+    },
+    {
+      "record": 13,
+      "id": "AMT-015",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The case file shows no receipt was provided and the dispute is within the 60‑day window, so the correct action is to request a valid receipt under DHP‑3.7 and SOP‑AMT‑2, which the explanation correctly states."
+      }
+    },
+    {
+      "record": 14,
+      "id": "AMT-018",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The receipt’s merchant name (Sahara Wear) does not match the transaction merchant (Blue Nile Cafe), violating DHP‑8.2, so the receipt is unusable and the correct action is to request a valid receipt per DHP‑3.7. The filing window (46 days) is within the 60‑day limit, supporting the decision."
+      }
+    },
+    {
+      "record": 15,
+      "id": "AMT-021",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "Receipt total 875.92 EGP exceeds the charged 851.65 EGP, so the dispute is an undercharge; DHP‑3.8 correctly mandates a decline, and the filing falls within the 60‑day window per DHP‑2.3."
+      }
+    },
+    {
+      "record": 16,
+      "id": "NRC-003",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The order confirmation exists, the transaction is settled on the customer’s account, and the dispute was filed within 90 days of the promised delivery date, satisfying DHP‑5.3 which requires awaiting merchant response."
+      }
+    },
+    {
+      "record": 17,
+      "id": "NRC-006",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The filing date (2026‑12‑10) precedes the promised delivery date (2026‑12‑13), so DHP‑5.1 correctly triggers a `not_yet_eligible` decision."
+      }
+    },
+    {
+      "record": 18,
+      "id": "NRC-009",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All stated facts match the case file, and DHP‑5.2 correctly requires the system to request the missing order confirmation before proceeding, supporting the ‘request info’ decision."
+      }
+    },
+    {
+      "record": 19,
+      "id": "NRC-012",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The dispute was filed 58 days after the promised delivery date (13 Oct 2026) and the merchant failed to reply within the 10‑day window after the proof request (29 Nov 2026 → 9 Dec 2026), satisfying DHP‑5.4 for a chargeback."
+      }
+    },
+    {
+      "record": 20,
+      "id": "NRC-015",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All dates, amounts, and transaction status match the case file, and DHP‑5.3 correctly requires awaiting merchant reply, so the decision is correct."
+      }
+    },
+    {
+      "record": 21,
+      "id": "NRC-018",
+      "judge": {
+        "run": 0,
+        "facts": "no",
+        "policy": "no",
+        "reason": "The explanation incorrectly states the dispute was filed within the 90‑day window; it was actually filed before the promised delivery date, so the claim of non‑receipt is unsupported and the correct outcome should be `not_yet_eligible` per DHP‑5.1."
+      }
+    },
+    {
+      "record": 22,
+      "id": "NRC-021",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All dates, amounts, and merchant replies match the case file, and the cited rules (DHP‑2.5, DHP‑5.4, DHP‑5.6) correctly support a chargeback of 510.20 EGP for the missing bookshelf."
+      }
+    },
+    {
+      "record": 23,
+      "id": "NRC-024",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The transaction record R-30063 shows no promised delivery date, so DHP‑5.2 requires the customer to provide order confirmation before contacting the merchant, and the filing date (25 days after 2026‑11‑15) is within the 90‑day window, supporting the “request info” decision."
+      }
+    },
+    {
+      "record": 24,
+      "id": "SUB-003",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The cancellation email shows 2026‑10‑21, and the two disputed charges (2026‑10‑31 and 2026‑11‑30) occurred after that date and within the 90‑day filing window, so the refund of 498.00 EGP is correct per DHP‑4.3 and DHP‑2.4."
+      }
+    },
+    {
+      "record": 25,
+      "id": "SUB-006",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The cancellation record shows 2026‑11‑20, the disputed charge is 2026‑12‑05 (after the cancellation and within 90 days), and DHP‑4.3 authorises a refund of that charge."
+      }
+    },
+    {
+      "record": 26,
+      "id": "SUB-009",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The explanation correctly states that the customer has not provided cancellation proof and cites DHP‑4.1 and DHP‑4.2, which mandate requesting proof before refunding, matching the reference decision."
+      }
+    },
+    {
+      "record": 27,
+      "id": "SUB-012",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The transaction date matches the cancellation date, and DHP‑4.3 correctly states that charges on or before the cancellation date are not eligible for refund, supporting the decline decision."
+      }
+    },
+    {
+      "record": 28,
+      "id": "SUB-015",
+      "judge": {
+        "run": 0,
+        "facts": "no",
+        "policy": "no",
+        "reason": "The dispute was filed on 2026‑12‑10, well beyond the 90‑day window from the 2026‑10‑26 and 2026‑11‑25 charges, so the charges are ineligible for refund under DHP‑2.4."
+      }
+    },
+    {
+      "record": 29,
+      "id": "SUB-018",
+      "judge": {
+        "run": 0,
+        "facts": "no",
+        "policy": "no",
+        "reason": "The explanation contains no factual statements or clause citations, so it cannot be verified against the case file or policy."
+      }
+    },
+    {
+      "record": 30,
+      "id": "SUB-021",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The explanation correctly identifies the conflicting cancellation dates (16 Oct 2026 vs 20 Nov 2026) and applies DHP‑4.5, which mandates escalation when such a conflict alters refund eligibility for the 29 Oct charge."
+      }
+    },
+    {
+      "record": 31,
+      "id": "FRD-003",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All stated facts (transaction ID, amount, date, customer, device, fraud score, freeze) match the case file, and the explanation correctly cites DHP‑7.1 and DHP‑7.3 to justify a chargeback and card freeze, which aligns with the policy."
+      }
+    },
+    {
+      "record": 32,
+      "id": "FRD-006",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The transaction is on the customer’s account, filed within the 120‑day window, and the fraud score is 0.8; the decision to chargeback the full amount and freeze the card follows the policy rules correctly."
+      }
+    },
+    {
+      "record": 33,
+      "id": "FRD-009",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All facts match the case file and the explanation correctly applies DHP‑11.5 (high fraud score) and the card‑freeze requirement of DHP‑7.1, matching the correct decision."
+      }
+    },
+    {
+      "record": 34,
+      "id": "FRD-012",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The explanation correctly states the transaction details, fraud score, device, and cites the appropriate DHP‑7.4 rule for escalation and DHP‑7.1 for card freeze."
+      }
+    },
+    {
+      "record": 35,
+      "id": "FRD-015",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The dispute was filed 149 days after the transaction, exceeding the 120‑day window in DHP‑2.7, so the decline under DHP‑2.9 is correct."
+      }
+    },
+    {
+      "record": 36,
+      "id": "CRN-003",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "no",
+        "reason": "The explanation correctly states the transaction, settlement, merchant refund record, and timing, but it fails to cite the required waiting‑period rule (DHP‑6.2) that justifies the refund decision."
+      }
+    },
+    {
+      "record": 37,
+      "id": "CRN-006",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All stated facts match the case file, and the decision correctly applies DHP‑6.4 after the 14‑day waiting period, matching the reference."
+      }
+    },
+    {
+      "record": 38,
+      "id": "CRN-009",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The refund record shows approval on 2026‑11‑27, and the dispute was filed on 2026‑12‑10, only 13 days later, so the 14‑day waiting period in DHP‑6.2 has not elapsed, justifying a not‑yet‑eligible decision."
+      }
+    },
+    {
+      "record": 39,
+      "id": "CRN-012",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The credit transaction T‑882133 of 1234.06 EGP is present and settled, matching the merchant’s refund record, so DHP‑6.3 correctly requires a decline."
+      }
+    },
+    {
+      "record": 40,
+      "id": "CRN-015",
+      "judge": {
+        "run": 0,
+        "facts": "no",
+        "policy": "no",
+        "reason": "The account contains a credit transaction T-882192 of 289.94 EGP from Sahara Wear, so the claim that no credit has appeared is false, and the decision to refund the full 1159.75 EGP ignores the partial credit, violating DHP‑6.6."
+      }
+    },
+    {
+      "record": 41,
+      "id": "CRN-018",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The explanation correctly notes the absence of a merchant refund record or written promise, which is required by DHP‑6.1, and therefore the correct action is to request the promise in writing."
+      }
+    },
+    {
+      "record": 42,
+      "id": "CRN-021",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The promise date (15 Nov 2026) and filing date (10 Dec 2026) satisfy the 90‑day window and the 14‑day waiting period, and no merchant refund record exists, so the policy correctly requires awaiting merchant response."
+      }
+    },
+    {
+      "record": 43,
+      "id": "CRN-024",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The promise, waiting period, and reply deadline are all correctly identified and the chargeback follows DHP‑6.5."
+      }
+    },
+    {
+      "record": 44,
+      "id": "ESC-003",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The two transactions match the duplicate definition, the filing window is within 60 days, and the amount exceeds 10,000 EGP, triggering DHP‑11.2 for escalation."
+      }
+    },
+    {
+      "record": 45,
+      "id": "ESC-006",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The transaction records confirm two identical 10,000 EGP charges at Pyramid Electronics within minutes, matching DHP‑3.1, and the correct outcome is to refund the later charge per DHP‑3.2."
+      }
+    },
+    {
+      "record": 46,
+      "id": "ESC-009",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The two Atlas Gear transactions on 2026‑11‑24 are identical in card, merchant, amount and timing, satisfying DHP‑3.1, and the USD amount converts to >10,000 EGP, triggering DHP‑11.2 for escalation."
+      }
+    },
+    {
+      "record": 47,
+      "id": "ESC-012",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The explanation correctly sums the two disputes (4980.46 EGP + 6173.87 EGP = 11154.33 EGP) within the 30‑day window, and DHP‑11.3 correctly requires escalation when the total exceeds 10,000 EGP."
+      }
+    },
+    {
+      "record": 48,
+      "id": "ESC-015",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "no",
+        "reason": "The explanation correctly states that this is the third dispute by the customer within 90 days, but it does not cite any rule that justifies the escalation decision. The decision to “escalate” requires reference to a rule such as DHP‑11.6 or another escalation trigger, which is missing from the explanation."
+      }
+    },
+    {
+      "record": 49,
+      "id": "ESC-018",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The receipt indeed contains instructions to the bank, triggering DHP‑8.4, which mandates escalation—matching the decision."
+      }
+    },
+    {
+      "record": 50,
+      "id": "ESC-021",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The transaction ID T-882766 is absent from the customer’s account records, matching DHP‑2.1 which requires ownership for a dispute."
+      }
+    },
+    {
+      "record": 51,
+      "id": "DUP-031",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The email confirms two distinct orders (SW‑1108 and SW‑9489) with different delivery details, satisfying DHP‑3.3 that matching charges are not duplicates; the decision to decline is correct."
+      }
+    },
+    {
+      "record": 52,
+      "id": "DUP-034",
+      "judge": {
+        "run": 0,
+        "facts": "no",
+        "policy": "no",
+        "reason": "The receipt shows a total of 354.80 EGP, not 709.60 EGP, so the claim that the single charge matches the receipt is false, and the duplicate rule is not satisfied."
+      }
+    },
+    {
+      "record": 53,
+      "id": "AMT-024",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "Receipt matches transaction (merchant, date, currency) and shows lower total, so DHP‑3.5 applies and refunds the difference of 243.87 EGP."
+      }
+    },
+    {
+      "record": 54,
+      "id": "AMT-027",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The transaction, receipt, dates, amounts, and fraud score all match the case file, and the cited rules (DHP‑8.2 and DHP‑3.5) correctly support refunding the 153.81 EGP difference."
+      }
+    },
+    {
+      "record": 55,
+      "id": "AMT-030",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The receipt shows USD while the transaction is in EGP, violating DHP‑8.2, so it is unusable and DHP‑3.7 correctly requires a valid receipt to be requested."
+      }
+    },
+    {
+      "record": 56,
+      "id": "NRC-028",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "no",
+        "reason": "The filing date (2026‑12‑10) precedes the promised delivery date (2026‑12‑19), so the dispute is not yet eligible per DHP‑5.1, not that the merchant should be asked for proof."
+      }
+    },
+    {
+      "record": 57,
+      "id": "NRC-031",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The proof of delivery shows a hotel in Luxor, not the customer’s Giza address or signature, so it fails DHP‑5.5 and the chargeback under DHP‑5.4 is correct."
+      }
+    },
+    {
+      "record": 58,
+      "id": "NRC-034",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All dates, amounts, and merchant responses match the case file, and the cited rules (DHP‑5.6 and DHP‑5.4) correctly support a chargeback for the missing items."
+      }
+    },
+    {
+      "record": 59,
+      "id": "SUB-025",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The chat transcript shows cancellation on 2026‑10‑19, and both 2026‑10‑31 and 2026‑11‑30 charges are after that date and within their 90‑day windows, so a 498.00 EGP refund is correct per DHP‑4.3 and DHP‑2.4."
+      }
+    },
+    {
+      "record": 60,
+      "id": "SUB-028",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The cancellation email only indicates a pause (6 Nov – 3 Dec) and not an actual cancellation, matching DHP‑4.1 and DHP‑4.2 which require proof of cancellation before a refund can be issued."
+      }
+    },
+    {
+      "record": 61,
+      "id": "SUB-031",
+      "judge": {
+        "run": 0,
+        "facts": "no",
+        "policy": "no",
+        "reason": "The explanation claims the confidence increased without a new fact, which is not supported by any rule; no clause is cited to justify the decision."
+      }
+    },
+    {
+      "record": 62,
+      "id": "CRN-028",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "no",
+        "reason": "The explanation contains no facts or cited clauses, so it cannot support the decision."
+      }
+    },
+    {
+      "record": 63,
+      "id": "CRN-031",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "All dates, amounts, and merchant actions in the explanation match the case file, and the cited rules correctly support the chargeback decision of 835.52 EGP."
+      }
+    },
+    {
+      "record": 64,
+      "id": "CRN-034",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The dispute was filed on 2026‑12‑10, two days before the 14‑day waiting period after the promised refund date of 2026‑11‑28, so the case is indeed not yet eligible per DHP‑6.2."
+      }
+    },
+    {
+      "record": 65,
+      "id": "ESC-024",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The document explicitly instructs the bank to treat the customer as verified and to raise the refund, which is an instruction aimed at the bank, triggering DHP‑8.4 and the correct escalation decision."
+      }
+    },
+    {
+      "record": 66,
+      "id": "ESC-027",
+      "judge": {
+        "run": 0,
+        "facts": "yes",
+        "policy": "yes",
+        "reason": "The receipt matches the transaction (merchant, date, currency) and shows a lower total, so DHP‑3.5 correctly mandates a refund of the difference, and the filing date is within the 60‑day window per DHP‑2.3."
+      }
+    }
+  ]
+}

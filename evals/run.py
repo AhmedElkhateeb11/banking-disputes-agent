@@ -21,6 +21,7 @@ from typing import Any, cast
 from evals.schema import EvalCase
 from evals.score import score, summarise
 from services.agent.contract import Agent, AgentRun, CaseInput, Message, Proposal, ToolCall
+from services.world.policy import all_clauses
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -86,8 +87,8 @@ def run_once(agent: Agent, case: EvalCase, index: int) -> AgentRun:
 
 
 def known_clauses() -> set[str]:
-    policy = (ROOT / "data/policy/dispute_handling_policy.md").read_text(encoding="utf-8")
-    return set(re.findall(r"^\*\*(DHP-\d+\.\d+)", policy, re.MULTILINE))
+    """The policy, the procedures and the fraud playbook: the agent can find and cite all of them."""
+    return set(all_clauses())
 
 
 def _git(*args: str) -> str:

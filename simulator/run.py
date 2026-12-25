@@ -5,9 +5,9 @@ docker compose --profile sim run --rm simulator --mode fault_storm
 docker compose --profile sim run --rm simulator --mode drift --sessions 120
 docker compose --profile sim --profile shadow run --rm simulator --shadow   # the team works copies
 
-Every session opens a real bank case from a train or dev eval case, lets the agent service work on it
-over HTTP, and records what came back. The agent's own telemetry goes to the collector, so Grafana shows
-the traffic and the alerts in monitoring/alerts.yaml fire. Held-out cases are never used.
+Every session opens a real bank case from a dev eval case (`--splits` changes that), lets the agent
+service work on it over HTTP, and records what came back. The agent's own telemetry goes to the collector,
+so Grafana shows the traffic and the alerts in monitoring/alerts.yaml fire. Held-out cases are never used.
 
 Without MODEL_URL the agent answers from results/model_answers. A fault that the bank's retries absorb leaves
 the agent's questions unchanged, so those sessions still replay. A fault that reaches the model changes its
@@ -362,7 +362,7 @@ def main(argv: Sequence[str] | None = None) -> Path:
     parser.add_argument("--per-minute", type=float, default=30)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--splits", default="train,dev")
+    parser.add_argument("--splits", default="dev")
     parser.add_argument(
         "--shadow", action="store_true", help="also give a copy of each case to the shadow agent"
     )

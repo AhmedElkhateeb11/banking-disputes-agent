@@ -40,8 +40,8 @@ owner-only policy row. Each closure adds that many calendar months to its write
 timestamp. Reseeding changes future writes only. Forced row-level security
 allows the reader to select only rows for the signed case's customer with
 `expires_at > now()`. The tool checks the requested customer too. Analysts get
-the newest 20 entries, with ID breaking timestamp ties. Agent access awaits
-before/after evaluations.
+the newest 20 entries, with ID breaking timestamp ties. The agents read it
+since ADR 0012.
 
 There is no update policy. The owner-only purge enables deletion within its
 transaction, limited by the expiry policy, and records one audit event for each
