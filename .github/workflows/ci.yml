@@ -63,6 +63,8 @@ jobs:
       - run: grep -m1 "model name" /proc/cpuinfo; grep -m1 -oE "avx512_vnni|avx_vnni" /proc/cpuinfo || echo "no VNNI"
       - run: make guard-model
       - run: uv run pytest -q tests/test_guards.py -k classifier
+        env:
+          GUARD_MODEL_REQUIRED: "1"  # without the model this test must fail here, not be skipped
       - run: make eval-gate
       - if: failure()
         run: docker compose logs --no-color banking seed
