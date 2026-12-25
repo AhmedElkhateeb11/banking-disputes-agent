@@ -269,7 +269,12 @@ class Investigation:
         if not self.bank.sums:
             return None, refusal(f"Call {WORK_OUT} before deciding")
         if not proposal.cited_clauses:
-            return None, self.refuse("failed_validation", "Cite the policy clauses you relied on.")
+            # Name the field: told only to "cite the clauses", the model kept citing them in the rationale.
+            empty = (
+                f"`cited_clauses` is empty. Call {DECIDE} again with the same values and list every clause "
+            )
+            empty += "you relied on in `cited_clauses`. Naming them in the rationale is not enough."
+            return None, self.refuse("failed_validation", empty)
         person = self.escalated() or proposal.decision == "escalate"
         if problem := self.bank.not_retrieved(proposal.cited_clauses, proposal.rationale, to_a_person=person):
             return None, self.refuse("clause_not_retrieved", problem)

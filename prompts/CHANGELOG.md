@@ -13,6 +13,7 @@
 - **v5** (2026-12-20): v4 took day 13 of a 14-day wait for day 14 and proposed the refund. The same kind of mistake, comparing a date with a limit, was behind about a third of its failures on training and dev. `work_out` now compares every date with the policy in code (`services/agent/deadlines.py`), and the code refuses a decision that the dates rule out. The prompt no longer explains deadlines.
 - **v6** (2026-12-25): the policy is no longer in the prompt. The agent gets the clauses that searches found for the likely dispute type, can search for more, and may cite only those. It also gets two to four solved train cases of the same type, and `work_out` asks how sure it is. Refused work is followed by a written reflection (ADR 0012).
 - **v7** (2026-12-25): defines the six dispute codes. v6 had to pick a code before its first search, but the definitions had left the prompt together with the policy. On dev it never picked `AMT`, `NRC` or `SUB`, so those cases got the clauses and solved cases of `CRN`: 37 of 67 solved, against 52 for v5.
+  - Same prompt, clearer refusals (2026-12-25): on dev, v7 named its clauses in the rationale but left `cited_clauses` empty, was told only to "cite the clauses", and sent the same decision until its reflections ran out (3 cases). A fourth case dropped fields after "give the amount". Both messages now name the field to fill in.
 
 ## team-v4
 
