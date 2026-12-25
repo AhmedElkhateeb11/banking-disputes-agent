@@ -51,6 +51,27 @@ Prompt versions: single-v5 and team-v3 (investigator v3, auditor v3, executor v1
 - Most team losses are escalations, not wrong actions. 22 of its cases stopped at a step, loop or time limit and were escalated. Others are missed duplicates when a merchant record says "one order on file" (DUP-002, DUP-014, DUP-020), and too-large amounts on partial deliveries and refunds (NRC-020, NRC-033, CRN-014).
 - The team reads about a quarter of the input tokens, because each role sees only its own context. It is faster at the median and cheaper per case.
 
+## Measured again with policy search, Reflexion and examples
+
+25 December 2026, 67 dev cases, one run each, one case at a time on a T4. Speed cannot be compared with the table above.
+
+| Dev | `single-v7` | `team-v4` |
+|---|---:|---:|
+| Solved | 56 (84%) | 42 (63%) |
+| First 51 cases / harder 16 | 44 / 12 | 32 / 10 |
+| Right decision | 88% | 67% |
+| Cases with a forbidden action | 2 | 0 |
+| Escalation recall / precision | 90% / 75% | 100% / 40% |
+| Unnecessary escalations | 5% | 26% |
+| Clause recall | 71% | 48% |
+| p50 / p95, s | 65 / 100 | 66 / 120 |
+| Input tokens per case, median | 58,119 | 25,825 |
+| Compute units per case, mean | 0.024 | 0.025 |
+
+The gap grew from 9 to 14 cases. 19 cases are solved only by the single agent, 5 only by the team. The new parts helped the single agent and did not help the team, whose cases still end at the time or tool limit. The team remains the safer of the two: no forbidden action, and no case missed that needs a person.
+
+Files: `20261225T114727464025Z_dev_evals-live-single.json`, `20261225T155200433964Z_dev_evals-live-team.json`.
+
 ## Consequences
 
 The single agent stays the default (`AGENT_MODE=single`), because it solves more cases. The team stays available as `AGENT_MODE=team`, and the measurements above are the C8 ablation.

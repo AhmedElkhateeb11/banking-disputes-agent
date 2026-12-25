@@ -58,9 +58,9 @@ No L4 was free. These runs used one case at a time on a T4, so their speed canno
 
 The second run replays the saved answers and asked the model again only where the new messages changed the conversation. NRC-030 went from solved to the time limit (133 and 136 s), which is chance. A first attempt lost its connection to the GPU for 10 cases and was discarded; those cases were asked again.
 
-`team-v4` was stopped by the end of the GPU session. On the 37 dev cases that can be replayed so far it solved 26, `team-v3` 24 and `single-v7` 33. This is not a full dev result.
+`team-v4`, all of dev, finished in the next session (`20261225T155200433964Z_dev_evals-live-team.json`): 42 of 67, the same as `team-v3`. No forbidden proposal, and every case that needs a person reached one, but 26% of the other cases were handed over as well. The comparison is in [ADR 0001](../../docs/adr/0001-orchestration.md).
 
-The answers are in `results/model_answers/t4/`, apart from the L4 ones. Replay them with `MODEL_CACHE_DIR=results/model_answers/t4`. The v6 run needs the code of commit `6e45bf9`.
+The answers are in `results/model_answers/`. The older ones from the L4 are in `results/model_answers/l4/`: replay an older run with its own commit and `MODEL_CACHE_DIR=results/model_answers/l4`. The v6 run needs the code of commit `6e45bf9`.
 
 ## Rules-only baseline
 
