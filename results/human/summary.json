@@ -462,6 +462,17 @@
       ]
     }
   },
+  "usability": {
+    "people": 5,
+    "sus_mean": 85.5,
+    "sus": {
+      "P5": 90.0,
+      "P1": 82.5,
+      "P2": 87.5,
+      "P3": 82.5,
+      "P4": 85.0
+    }
+  },
   "files": [
     "manual_P1.json",
     "manual_P2.json",
@@ -469,12 +480,13 @@
     "ratings2_P1.json",
     "ratings2_P5.json",
     "ratings_P5.json",
+    "sus_P5.json",
     "timed_P5.json",
     "workbench_P1.json",
     "workbench_P2.json",
     "workbench_P3.json",
     "workbench_P4.json"
   ],
-  "git_sha": "8e120edd070c16b45057eb7a4b8eb556d4bbc5b8",
-  "created_at": "2026-12-25T20:01:02+00:00"
+  "git_sha": "5cd40ac26d1c65d3eb02d203fe15f59326420d31",
+  "created_at": "2026-12-25T20:06:09+00:00"
 }

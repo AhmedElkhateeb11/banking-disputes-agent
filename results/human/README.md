@@ -47,7 +47,7 @@ P3's session:
 - After this session the form was changed: it names the customer and asks for the answers after every case. The tasks are the same.
 - P3 did not see the line about the filing date that the workbench shows since 20 December (see page 5).
 
-**Page 5, P5 against the clock:** done on 20 December.
+**Page 5, P5 against the clock:** done on 20 December. The page had no usability questions, so P5 answered the same ten on 25 December (`sus_P5.json`): SUS 90. With P5 the mean of all five is 85.5.
 
 - **The five cases took 8.05 minutes with the workbench and 12.0 by hand, 33% less.** P5 paused the clock during the first case and took a break before the last one. Neither is counted.
 - Limits: one person, five cases, page 1 came first, and the agent's own working time is not included.

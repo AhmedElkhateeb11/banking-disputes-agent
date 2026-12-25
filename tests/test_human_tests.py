@@ -179,6 +179,11 @@ def test_sus_runs_from_0_to_100() -> None:
     best = {f"sus{i}": "5" if i % 2 else "1" for i in range(1, 11)}
     assert sus(best) == 100
     assert sus({k: "3" for k in best}) == 50
+    # Somebody whose page had no questions can answer them in a file of their own.
+    asked = {"kind": "sus", "person": "P5", "answers": [], "final": best}
+    assert summarise([asked])["usability"] == {"people": 1, "sus_mean": 100, "sus": {"P5": 100}}
+    with pytest.raises(ValueError, match="same participant code"):
+        summarise([asked, asked])
 
 
 def test_one_person_can_do_two_pages() -> None:

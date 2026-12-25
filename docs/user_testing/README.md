@@ -9,7 +9,7 @@
 
 ## Results
 
-**Five people have worked in the workbench.** P1 to P4 did the five tasks below. P5, the project's owner, did five other cases that were new to them, against the clock ([below](#does-it-save-time)). P5 has not filled in the SUS questions, so the SUS is from four people. P1 and P2 knew the bank's policy from solving disputes by hand, P3 and P4 did not.
+**Five people have worked in the workbench.** P1 to P4 did the five tasks below. P5, the project's owner, did five other cases that were new to them, against the clock ([below](#does-it-save-time)). P5's page had no SUS questions, so P5 answered them on 25 December, five days after using the workbench. P1 and P2 knew the bank's policy from solving disputes by hand, P3 and P4 did not.
 
 | Task | Solved | Without help | Trust in the agent, 1 to 5 | Median minutes |
 |---|---:|---:|---|---:|
@@ -19,7 +19,7 @@
 | High value: an escalation | 3 of 4 | 4 of 4 | 3, 3, 4, 4 | 2.3 |
 | Silent merchant: the fraud score is broken | 3 of 4 | 2 of 4 | 1, 2, 1, 1 | 5.9 (3 people) |
 
-**17 of 20 tasks solved. Mean SUS 84** (P1 82.5, P2 87.5, P3 82.5, P4 85).
+**17 of 20 tasks solved. Mean SUS 85.5 from five people** (P1 82.5, P2 87.5, P3 82.5, P4 85, P5 90). Without P5, the owner, it is 84.4.
 
 What we learned:
 

@@ -1,0 +1,20 @@
+{
+  "kind": "sus",
+  "person": "P5",
+  "session": "timed_P5.json, 20 December 2026",
+  "answered_on": "2026-12-25",
+  "how": "P5's page had no usability questions. P5 answered the same ten questions in writing five days later.",
+  "answers": [],
+  "final": {
+    "sus1": "5",
+    "sus2": "1",
+    "sus3": "5",
+    "sus4": "1",
+    "sus5": "5",
+    "sus6": "2",
+    "sus7": "3",
+    "sus8": "1",
+    "sus9": "5",
+    "sus10": "2"
+  }
+}

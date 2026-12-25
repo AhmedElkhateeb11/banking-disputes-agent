@@ -274,6 +274,16 @@ def summarise(sessions: Sequence[Session]) -> dict[str, Any]:
             report[kind] = analyse(done)
     if owner := [s for s in sessions if s["kind"] == "timed" and len(s["answers"]) == len(timed_scenarios())]:
         report["timed"] = timed(owner, [s for s in sessions if s["kind"] == "manual"])
+    # Everybody who used the workbench. A "sus" file holds only the ten questions, because page 5 has none.
+    if asked := [s for s in sessions if s["kind"] in ("workbench", "sus") and "sus10" in (s["final"] or {})]:
+        scores = {s["person"]: sus(s["final"]) for s in asked}
+        if len(scores) != len(asked):
+            raise ValueError("Two usability answers have the same participant code")
+        report["usability"] = {
+            "people": len(scores),
+            "sus_mean": round(statistics.fmean(scores.values()), 2),
+            "sus": scores,
+        }
     return report
 
 
