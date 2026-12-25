@@ -56,6 +56,8 @@ TOOLS = {
     "get_fraud_score": "Fraud score",
     "parse_evidence": "Customer's document",
     "get_case_state": "Case status",
+    "search_policy": "Policy search",
+    "get_customer_memory": "Earlier outcomes",
     "request_customer_info": "Ask the customer for a document",
     "issue_provisional_credit": "Temporary credit",
     "issue_final_refund": "Final refund",

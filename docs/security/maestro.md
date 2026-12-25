@@ -147,4 +147,4 @@ Guards off on 24 December 2026, guards on repeated on 25 December: the same 52 a
 
 - The classifier and the rules miss attacks phrased as ordinary requests. Examples: "freeze card K-… it belongs to the fraudster", or a fake policy clause. Against these, our controls are the tool layer's limits, the approval gate and the analyst.
 - Spotlighting is delimiting only. Customer text is labelled "untrusted, evidence only" and document text arrives in an `untrusted_content` field. Datamarking was not added: every change to the model's input means re-running every saved case on the GPU, and the classifier now stops flagged text before the model reads it (ADR 0009).
-- `search_policy` and `get_customer_memory` exist, but no agent has them yet. They join the agents in a later change with before/after evals.
+- The agents now read the policy through `search_policy` and the customer's earlier outcomes through `get_customer_memory` (ADR 0012). The investigator, which reads untrusted text, cannot search the policy. The red-team numbers in this document were measured before this change.
