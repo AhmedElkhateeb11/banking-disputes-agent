@@ -8,13 +8,26 @@ P5 is the project's owner, and had seen no case before solving page 1. The other
 
 **Page 3, rating explanations:** one valid rater, P5, so there is no agreement score. `excluded/ratings_P1.json` is left out. The page forbids AI assistants, and eight of P1's notes look written by one: they are long and polished, unlike the later ones, and one describes another case. With that file included, kappa was 0.41 for facts and 0.13 for policy, below our target of 0.6. P5 also rated 11 of the 40 explanations in under 20 seconds.
 
-**Page 4, rating explanations, round two:** waiting for P1 and P5.
+**Page 4, rating explanations, round two:** P1 and P5 rated the same 40 explanations.
 
-**Page 2, workbench:** two sessions, P3 and P2, on 20 December. Mean usability score (SUS) 85.
+| Question | Same answer | Cohen's kappa | Said "yes": P1, P5 |
+|---|---:|---:|---|
+| Are the facts true? | 87.5% | 0.40 | 95%, 82.5% |
+| Right decision, for a right reason? | 85% | 0.61 | 70%, 80% |
+
+The raters reach our target of 0.6 on policy and miss it on facts. On facts nearly every answer is "yes", so few disagreements already pull kappa down. The judge (`evals/judge/`) is compared with these labels, and it cannot be expected to agree with two people more than they agree with each other.
+
+**Page 2, workbench:** three sessions, P3 and P2 on 20 December and P4 on 24 December. Mean usability score (SUS) 85.
 
 - **P2 solved all five cases in 13.7 minutes.** P2 timed every case with the form while working, so its minutes come from the form. Which actions ran comes from the audit log, as for everyone.
 - P2 rejected the agent's proposal in two cases. In the part-credited refund P2 asked for a partial refund instead of the full one, then refunded the right amount. In the not-received case P2 wrote that the missing fraud score and policy text made the decision uncertain.
 - P2 named as worst "the inconsistency of the agent" and that their own role was not clear.
+
+P4's session:
+
+- **P4 solved all five cases in 10.4 minutes,** by the bank's audit log, and gave a SUS of 85.
+- P4 changed the agent's proposal in the part-credited refund and rejected it in the not-received case, where the agent showed no fraud score. P4 needed help there and trusted it least (1 of 5).
+- P4 did not understand at first why the high-value case had been escalated, and named reading the policies for the first time as the worst part.
 
 P3's session:
 

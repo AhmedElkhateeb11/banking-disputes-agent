@@ -1,5 +1,9 @@
 # Prompt changelog
 
+## judge
+
+- **v1** (2026-12-25) rates facts and policy separately using the human questions. Round one uses the cited clauses. Round two and agent runs also supply the reference decision and rules, as the raters saw them in round two.
+
 ## single
 
 - **v1** (2026-12-16): first version. One agent with every tool. The full policy, procedures and fraud playbook are added below the prompt because policy search does not exist yet.

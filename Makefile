@@ -19,6 +19,14 @@ leaks:
 
 check: lint test leaks
 
+.PHONY: judge-validate judge-score
+ROUND ?= 2
+judge-validate:
+	uv run python -m evals.judge.validate --round $(ROUND)
+
+judge-score:
+	uv run python -m evals.judge.score --results "$(RESULTS)"
+
 .PHONY: retrieval-eval
 retrieval-eval:
 	uv run python -m scripts.retrieval_eval
