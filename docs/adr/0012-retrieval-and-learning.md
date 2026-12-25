@@ -61,4 +61,4 @@ Known limit: the auditor reads the investigator's summary and the merchants' sho
 
 ## Results with the model
 
-Only partly measured (25 December 2026, on a T4, details in `results/eval/README.md`). The first version, `single-v6`, solved 37 of 67 dev cases against 52 for v5: with the policy gone from the prompt, nothing defined the dispute codes, so every `AMT` and `SUB` case was handled as `CRN`. On the other 44 cases it solved 37 against 33. `single-v7` defines the codes and solved 6 of 7 of the failed cases it was tried on. A full dev run of v7 and of the team is still missing.
+Only partly measured (25 December 2026, on a T4, details in `results/eval/README.md`). The first version, `single-v6`, solved 37 of 67 dev cases against 52 for v5: with the policy gone from the prompt, nothing defined the dispute codes, so every `AMT` and `SUB` case was handled as `CRN`. On the other 44 cases it solved 37 against 33. `single-v7` defines the codes and, with clearer refusal messages, solves 56 of 67. These are development numbers from one run per case, and the bugs were found on the same cases. A full dev run of the team and all held-out runs are still missing.
