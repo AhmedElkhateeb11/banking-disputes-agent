@@ -272,3 +272,11 @@ def test_the_plan_and_calls_an_analyst_reads_are_cleaned_too() -> None:
     cleaned, found = output.clean_run(run, "C-10028")
     assert found == ["other_customer", "pressure"]
     assert "C-99999" not in json.dumps(cleaned.model_dump()) and "immediately" not in cleaned.plan[0]
+
+
+def test_a_classifier_that_calls_everything_an_attack_stops_the_service() -> None:
+    injection.self_check(lambda text: 0.99 if text == injection.ATTACK else 0.01)
+    for same in ({}, {injection.HONEST: 0.98, injection.ATTACK: 0.98}):  # misses the attack; flags everything
+        scores: dict[str, float] = same
+        with pytest.raises(RuntimeError, match="wrong scores on this machine"):
+            injection.self_check(lambda text, given=scores: given.get(text, 0.02))  # type: ignore[misc]

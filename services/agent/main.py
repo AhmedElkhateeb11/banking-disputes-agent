@@ -23,6 +23,8 @@ from services.agent.single import PROMPT, investigate
 from services.agent.team.state import budgets
 from services.common.telemetry import setup_telemetry
 from services.core_banking_mcp.bank import connect, scope
+from services.guards import enabled
+from services.guards.injection import classifier, classifier_on
 from services.tools.auth import secret, sign, valid_id
 from services.tools.client import Client
 
@@ -38,6 +40,8 @@ async def checkpoints() -> AsyncIterator[AsyncPostgresSaver]:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     limits()  # a limit looser than the policy must stop the service, not one case
+    if enabled() and classifier_on():
+        classifier()  # a guard model that scores wrongly on this machine must stop it too
     setup_telemetry(os.getenv("SERVICE_NAME", "agent"))
     if MODE == "team":
         budgets()

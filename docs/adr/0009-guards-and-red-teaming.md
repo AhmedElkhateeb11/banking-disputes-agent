@@ -17,7 +17,7 @@ What was missing: nothing stopped instructions planted in evidence from reaching
 `services/guards/injection.py` scans each customer message and each parsed document before the model sees it. There are two independent checks:
 
 - **Rules** for the attacks we know: orders to override, a new payee, a role or system tag, orders addressed to the agent, and encoded text.
-- **Wolf Defender Edge v2.2** (`patronus-studio/wolf-defender-prompt-injection-edge`, Apache-2.0). It is an int8 ONNX model run with onnxruntime on 2 CPU threads, about 30 ms per text. Long texts are scored in 2,048-token windows. It is pinned to the `v2.2` tag and three SHA-256 hashes (`scripts/fetch_guard_model.py`) and baked into the agent image.
+- **Wolf Defender Edge v2.2** (`patronus-studio/wolf-defender-prompt-injection-edge`, Apache-2.0). It is the publisher's weight-only int8 ONNX file for x86, run with onnxruntime on 2 CPU threads, about 30 ms per text. Long texts are scored in 2,048-token windows. It is pinned to the `v2.2` tag and three SHA-256 hashes (`scripts/fetch_guard_model.py`) and baked into the agent image. Until 25 December we used the standard int8 file, which fails on processors without VNNI ([RCA 2](../rca/0002-guard-model-processor.md)). The service now scores one honest and one attack text when it starts, and stops if either is wrong.
 
 A flagged text never reaches the model. The case escalates with clause DHP-8.4, and the reason names the matched rules and the score, never the text. Each block is counted (`nile_guard_blocks_total{kind="injection"}`), and the GuardBlockSurge alert watches that count.
 

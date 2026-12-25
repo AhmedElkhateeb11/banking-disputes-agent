@@ -54,11 +54,15 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
       - run: docker compose -f docker-compose.yml -f compose.eval.yml up --build --wait --wait-timeout 180 banking
-      # The input guard's classifier (58 MB, pinned by hash in the script): downloaded once, then cached.
+      # The input guard's classifier (64 MB, pinned by hash in the script): downloaded once, then cached.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/guard-model
           key: guard-model-${{ hashFiles('scripts/fetch_guard_model.py') }}
+      # Which processor this machine has: the guard model once failed only on some of them (docs/rca/0002).
+      - run: grep -m1 "model name" /proc/cpuinfo; grep -m1 -oE "avx512_vnni|avx_vnni" /proc/cpuinfo || echo "no VNNI"
+      - run: make guard-model
+      - run: uv run pytest -q tests/test_guards.py -k classifier
       - run: make eval-gate
       - if: failure()
         run: docker compose logs --no-color banking seed
