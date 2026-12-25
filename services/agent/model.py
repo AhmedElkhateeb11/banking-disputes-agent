@@ -61,6 +61,14 @@ def config() -> dict[str, Any]:
     return loaded
 
 
+def gpu() -> tuple[str, float]:
+    """The GPU behind MODEL_URL and its price in units per hour. An unknown name fails before any work."""
+    known = config()["gpu"]
+    prices = {known["name"]: known["units_per_hour"]} | known["others"]
+    name = os.getenv("GPU_NAME", known["name"])
+    return name, prices[name]
+
+
 def parse(answer: dict[str, Any], latency: float, cost: float) -> Reply:
     try:
         choice = answer["choices"][0]
@@ -183,7 +191,7 @@ class Model:
                     waited = latency = time.perf_counter() - started
                     if self.server_time and (own := answer.get("timings")):
                         latency = (own["prompt_ms"] + own["predicted_ms"]) / 1000
-                    cost = latency / 3600 * config()["gpu"]["units_per_hour"]
+                    cost = latency / 3600 * gpu()[1]
                     return parse(answer, latency, cost).model_copy(update={"waited": waited})
             except httpx.TransportError:
                 pass
@@ -200,7 +208,7 @@ class Model:
             "engine": self.engine,
             "prompt_version": prompt_version,
             "run": run,
-            "gpu": config()["gpu"]["name"],
+            "gpu": gpu()[0],
             "asked_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "reply": reply.model_dump(mode="json"),
         }

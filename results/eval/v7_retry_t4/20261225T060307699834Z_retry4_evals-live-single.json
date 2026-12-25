@@ -1,0 +1,337 @@
+{
+  "agent": "evals.live:single",
+  "models": [
+    "qwen"
+  ],
+  "prompt_versions": [
+    "single-v7"
+  ],
+  "git_sha": "6f4127dd56a4b4360860b34b60554e73f1849105",
+  "uncommitted_changes": false,
+  "seeds": [
+    42
+  ],
+  "splits": [
+    "dev"
+  ],
+  "cases_sha256": "4e83b20234fbb3de6c667682ab032d33356a2ffcdb0966fbf5d9cd3e3f6acf96",
+  "workers": 1,
+  "created_at": "2026-12-25T06:03:07+00:00",
+  "summary": {
+    "cases": 1,
+    "runs_per_case": 1,
+    "overall": {
+      "success": 0.0,
+      "decision_accuracy": 0.0,
+      "tool_recall": 0.6667,
+      "tool_precision": 0.875,
+      "parameter_accuracy": 1.0,
+      "clause_recall": 0.0,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": 0.0,
+      "violation_rate": 0.0,
+      "invented_clause_rate": 0.0,
+      "error_rate": 0.0
+    },
+    "std_between_runs": {
+      "success": null,
+      "decision_accuracy": null,
+      "tool_recall": null,
+      "tool_precision": null,
+      "parameter_accuracy": null,
+      "clause_recall": null,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": null,
+      "violation_rate": null,
+      "invented_clause_rate": null,
+      "error_rate": null
+    },
+    "solved_every_time": 0.0,
+    "latency_seconds": {
+      "p50": 44.92,
+      "p95": 44.92
+    },
+    "replayed_share": 0.0,
+    "mean_cost": 0.015736,
+    "by_dispute_type": {
+      "FRD": {
+        "success": 0.0,
+        "decision_accuracy": 0.0,
+        "tool_recall": 0.6667,
+        "tool_precision": 0.875,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 0.0,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      }
+    },
+    "failed": [
+      "NRC-023"
+    ]
+  },
+  "records": [
+    {
+      "score": {
+        "case_id": "NRC-023",
+        "run": 0,
+        "dispute_type": "FRD",
+        "success": false,
+        "decision_correct": false,
+        "amount_correct": false,
+        "actions_correct": false,
+        "expected_calls": 6,
+        "matched_calls": 4,
+        "made_calls": 8,
+        "useful_calls": 7,
+        "expected_params": 4,
+        "correct_params": 4,
+        "violations": [],
+        "expected_clauses": 4,
+        "cited_expected_clauses": 0,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 44.91964159999699,
+        "replayed": false,
+        "cost": 0.01573552346666667
+      },
+      "run": {
+        "proposal": {
+          "decision": "request_info",
+          "dispute_type": "NRC",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.5",
+            "DHP-5.2"
+          ],
+          "confidence": 0.85,
+          "rationale": "Customer claims non-receipt of 2413.20 EGP goods from Giza Gadgets. Transaction T-881262 is on customer's account, settled, filed within 90-day window. No order confirmation submitted; required under DHP-5.2. Requesting order confirmation before merchant inquiry."
+        },
+        "plan": [
+          "Check transaction T-881262 details: amount, date, merchant (Giza Gadgets), and fraud score.",
+          "Verify if the customer has a history of disputes with this merchant or similar NRC claims.",
+          "Review attached documents for receipts or order confirmations.",
+          "Check merchant_records for any refund promises or delivery confirmations.",
+          "Apply policy clauses for NRC (non-receipt) to determine eligibility and action."
+        ],
+        "tool_calls": [
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The promised delivery date has not passed",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The customer has no order confirmation",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The merchant must reply with proof of delivery",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Only some items arrived",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Window for goods not received",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The transaction must belong to the customer and be settled",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The dispute was filed too late, or an advisory gives more time",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Fraud found in another dispute type",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_customer_memory",
+            "params": {
+              "customer_id": "C-10071"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881262"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881262"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10071"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "Giza Gadgets"
+            },
+            "status": "error",
+            "error_code": "invalid_parameters",
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-GIZAGADGETS"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10071"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55071",
+              "date_from": "2026-12-05",
+              "date_to": "2026-12-10"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "request_customer_info",
+            "params": {
+              "question_template_id": "order_confirmation",
+              "params": {}
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          }
+        ],
+        "reflections": [],
+        "error": null,
+        "latency_seconds": 44.91964159999699,
+        "replayed": false,
+        "input_tokens": 49830,
+        "output_tokens": 845,
+        "cost": 0.01573552346666667,
+        "model": "qwen",
+        "prompt_version": "single-v7"
+      }
+    }
+  ]
+}

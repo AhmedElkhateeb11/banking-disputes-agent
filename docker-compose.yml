@@ -137,6 +137,7 @@ services:
     volumes:
       - ./config:/app/config:ro
       - ./prompts:/app/prompts:ro
+      - ./data/exemplars:/app/data/exemplars:ro
       - ./data/policy:/app/data/policy:ro
       - ./results/model_answers:/app/results/model_answers:ro
     depends_on:

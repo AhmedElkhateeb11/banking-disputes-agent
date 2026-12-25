@@ -14,7 +14,7 @@ from services.agent.contract import AgentRun, CaseInput
 from services.agent.intake import open_case
 from services.agent.model import Model
 from services.agent.rules import VERSION, run_rules
-from services.agent.single import PROMPT, investigate
+from services.agent.single import investigate, prompt_version
 from services.core_banking_mcp.bank import DB, connect
 from services.tools.client import Client
 
@@ -42,7 +42,7 @@ def single(case: CaseInput, run: int) -> AgentRun:
     with connect("owner") as db:
         restore(db, case.customer_id)
         case_id = open_case(db, case)
-    client = Client(case_id, "single", url=URL, model=name, prompt_version=PROMPT)
+    client = Client(case_id, "single", url=URL, model=name, prompt_version=prompt_version())
     return asyncio.run(investigate(case, client, model, run))
 
 

@@ -37,6 +37,31 @@ Every split has 67 cases since then: the first 51 and 16 whose deciding fact is 
 | `20261220T183536113295Z_train_evals-live-single.json` | `single-v5`, train | 44 | 8 |
 | `20261220T192951349170Z_dev_evals-live-single.json` | `single-v5`, dev | 41 | 9 |
 
+## single-v6 and v7, 25 December 2026, on a T4
+
+No L4 was free. These runs used one case at a time on a T4, so their speed cannot be compared with the L4 runs above.
+
+| Dev cases | `single-v5` | `single-v6` |
+|---|---|---|
+| All 67 | 52 | 37 |
+| `AMT` and `SUB` (23) | 19 | 0 |
+| The other 44 | 33 | 37 |
+
+`single-v6` is in `20261225T055532029754Z_dev_evals-live-single.json`. It had to pick a dispute code before its first search, but the prompt no longer said what the codes mean. It never picked `AMT`, `NRC` or `SUB`, so it got the rules and solved cases of `CRN`. One case (NRC-014) failed because the model server could not be reached.
+
+`single-v7` defines the codes. In the last minutes of the session it was tried on 7 cases that v6 had failed: 6 solved, all 7 with the right type (`v7_retry_t4/`). Seven cases picked because they failed cannot give a success rate, so all of dev was run next:
+
+| File | Version | Dev solved | Forbidden proposals | p50 / p95 |
+|---|---|---|---|---|
+| `20261225T113851508985Z_dev_evals-live-single.json` | `single-v7` | 53 of 67 | 3% | 65 / 117 s |
+| `20261225T114727464025Z_dev_evals-live-single.json` | `single-v7`, refusals name the empty field | 56 of 67 (84%) | 3% | 65 / 100 s |
+
+The second run replays the saved answers and asked the model again only where the new messages changed the conversation. NRC-030 went from solved to the time limit (133 and 136 s), which is chance. A first attempt lost its connection to the GPU for 10 cases and was discarded; those cases were asked again.
+
+`team-v4` was stopped by the end of the GPU session. On the 37 dev cases that can be replayed so far it solved 26, `team-v3` 24 and `single-v7` 33. This is not a full dev result.
+
+The answers are in `results/model_answers/t4/`, apart from the L4 ones. Replay them with `MODEL_CACHE_DIR=results/model_answers/t4`. The v6 run needs the code of commit `6e45bf9`.
+
 ## Rules-only baseline
 
 Fixed steps, no model, from 18 December 2026. See [ADR 0008](../../docs/adr/0008-rules-baseline.md).

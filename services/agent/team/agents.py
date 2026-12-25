@@ -3,6 +3,7 @@
 import asyncio
 import json
 import time
+from contextlib import suppress
 from decimal import Decimal
 from functools import cache
 from typing import Any
@@ -11,8 +12,9 @@ from opentelemetry import trace
 from pydantic import ValidationError
 
 from services.agent.checks import NEEDS, not_theirs
-from services.agent.contract import Proposal
+from services.agent.contract import Proposal, Reflection
 from services.agent.escalation import Trigger, doubt
+from services.agent.learning import REFLECT, Lesson, examples, switches
 from services.agent.model import Model, Reply, ToolRequest
 from services.agent.shared import (
     PLAN_FIRST,
@@ -21,6 +23,7 @@ from services.agent.shared import (
     describe,
     problems,
     refusal,
+    rules_text,
     said,
     screen,
     screen_case,
@@ -33,14 +36,14 @@ from services.agent.team.state import (
     Findings,
     State,
     Verdict,
-    policy,
     prompt,
     verdict_schema,
 )
+from services.common.telemetry import graph_node
 from services.tools.client import Client
 from services.tools.schema import DESCRIPTIONS, INPUTS, READS, ROLES, Failure, Role
 
-PROMPT = "team-v3"
+PROMPT = "team-v4"
 SUBMIT = "submit_findings"
 
 
@@ -176,7 +179,12 @@ class Agents:
             except ValidationError as error:
                 raise Stop("Invalid investigation plan") from error
             s.likely_type, s.plan = parsed.likely_type, parsed.steps
-            s.messages.extend([said(plan), {"role": "user", "content": "Investigate and submit the facts."}])
+            async with asyncio.timeout(self.tick(s)):
+                await s.remember(self.clients["investigator"])
+            s.roles.append("investigator")
+            earlier = f"This customer's earlier outcomes: {json.dumps(s.remembered)}"
+            task = f"{earlier}\n\nInvestigate and submit the facts."
+            s.messages.extend([said(plan), {"role": "user", "content": task}])
         reply = await self.ask(s, "investigator", s.messages, tools=schemas("investigator"))
         s.messages.append(said(reply))
         if not reply.tool_requests:
@@ -200,6 +208,22 @@ class Agents:
         if why := s.rule({}):
             raise Stop(why)
 
+    async def reflect(self, s: State, messages: list[Data], reply: Reply, trigger: str, problem: str) -> None:
+        """One round of Reflexion. The lesson goes into the case state, and the next review reads it."""
+        if not switches()["reflexion"] or s.rounds >= self.limits.auditor_rounds:
+            return  # the last round is over, so nobody would read it
+        ask = [*messages, said(reply), {"role": "user", "content": REFLECT.format(problem=problem)}]
+        lesson = ""
+        with graph_node("reflect", "auditor") as span:
+            span.set_attribute("reflexion.trigger", trigger)
+            span.set_attribute("reflexion.round", len(s.reflections) + 1)
+            answer = await self.ask(s, "auditor", ask, schema=Lesson.model_json_schema())
+            with suppress(ValidationError):
+                found = Lesson.model_validate_json(answer.content)
+                lesson = f"{found.mistake} {found.next_step}"
+        what = {"trigger": trigger, "problem": problem, "lesson": lesson}
+        s.reflections.append(Reflection.model_validate(what))
+
     def retry(self, s: State, reason: str, question: str | None = None) -> None:
         s.corrections.append(reason)
         trace.get_current_span().add_event("audit.retry", {"round": s.rounds + 1, "reason": reason})
@@ -216,26 +240,50 @@ class Agents:
 
     async def auditor(self, s: State) -> None:
         s.rounds += 1
+        before = len(s.calls)
+        try:
+            async with asyncio.timeout(self.tick(s)):
+                await s.look_up_rules(self.clients["auditor"], s.likely_type)
+        finally:
+            s.roles.extend(["auditor"] * (len(s.calls) - before))
+        parts = [prompt("auditor"), rules_text(s.rules), examples(s.likely_type)]
         messages = [
-            {"role": "system", "content": prompt("auditor") + "\n" + policy(s.likely_type)},
+            {"role": "system", "content": "\n\n".join(filter(None, parts))},
             {"role": "user", "content": s.audit_input()},
         ]
-        reply = await self.ask(s, "auditor", messages, schema=verdict_schema(s.likely_type))
+        reply = await self.ask(s, "auditor", messages, schema=verdict_schema(s.citable()))
         if reply.tool_requests:
             return self.retry(s, "No tools are allowed. Give a JSON verdict.")
         try:
             v = Verdict.model_validate_json(reply.content)
-        except ValidationError:
-            return self.retry(s, "Invalid verdict. Follow the supplied JSON schema.")
+        except ValidationError as error:
+            invalid = "Invalid verdict. Follow the supplied JSON schema."
+            await self.reflect(s, messages, reply, "failed_validation", f"{invalid} {problems(error)}")
+            return self.retry(s, invalid)
         s.verdict = v
+        unsure = doubt(v)
         if v.question:
+            if unsure and s.unsure_at is None:
+                s.unsure_at = s.answers()
             return self.retry(s, v.question, v.question)
         if problem := s.problem(v):
             if any(c.needs_merchant for c in s.dates(s.likely_type)):
                 return self.retry(s, problem, "Check the merchant profile for the new deadline.")
+            if mistake := s.mistake(v, problem):
+                await self.reflect(s, messages, reply, mistake, problem)
             return self.retry(s, problem)
+        if switches()["reflexion"]:
+            if s.unsure_at is not None and s.answers() <= s.unsure_at:
+                # Saying a higher number is not enough: only a new fact settles a doubt.
+                reason = "The auditor's confidence rose without a new fact."
+                raise Stop(unsure or Trigger("low_confidence", "DHP-11.4", reason))
+            s.unsure_at = s.answers() if unsure else None
+            if unsure and s.rounds < self.limits.auditor_rounds and s.returns < self.limits.returns:
+                problem = f"{unsure.reason} Ask for the one fact that would settle it in `question`."
+                await self.reflect(s, messages, reply, "low_confidence", problem)
+                return self.retry(s, problem)
         s.proposal = Proposal.model_validate(v.model_dump(exclude={"question", "ask_customer_for"}))
-        if why := doubt(v) or s.rule(v.model_dump() if v.decision in {"refund", "chargeback"} else {}):
+        if why := unsure or s.rule(v.model_dump() if v.decision in {"refund", "chargeback"} else {}):
             raise Stop(why)
         s.route = "done"
         if v.decision == "request_info":
@@ -253,9 +301,8 @@ class Agents:
             raise Stop("Missing approved decision")
         card = next((p.card_id for p in s.disputed.values()), None)
         approved = v.model_dump(mode="json", exclude={"confidence"}) | {"card_id": card}
-        if s.why:
-            # A suspicious document may be quoted in the analyst's escalation reason.
-            approved["rationale"] = "Protect the card pending analyst review."
+        # The reasons may quote a document or a customer, so the executor never reads them. Code adds them.
+        approved["rationale"] = "Written by the auditor, added by code."
         messages = [
             {"role": "system", "content": prompt("executor")},
             {"role": "user", "content": json.dumps(approved)},
@@ -275,7 +322,10 @@ class Agents:
                 if problem := disagreement(r, needed, v, card):
                     answer = refusal(problem)
                 else:
-                    answer = await self.bank(s, "executor", r.name, r.arguments or {})
+                    params = dict(r.arguments or {})
+                    if "rationale" in params:
+                        params["rationale"] = v.rationale
+                    answer = await self.bank(s, "executor", r.name, params)
                     needed.remove(r.name)
                 messages.append({"role": "tool", "tool_call_id": r.id, "content": answer})
             refused = refused + 1 if before == len(needed) else 0

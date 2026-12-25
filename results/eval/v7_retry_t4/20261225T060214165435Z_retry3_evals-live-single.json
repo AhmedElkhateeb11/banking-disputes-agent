@@ -1,0 +1,332 @@
+{
+  "agent": "evals.live:single",
+  "models": [
+    "qwen"
+  ],
+  "prompt_versions": [
+    "single-v7"
+  ],
+  "git_sha": "6f4127dd56a4b4360860b34b60554e73f1849105",
+  "uncommitted_changes": false,
+  "seeds": [
+    42
+  ],
+  "splits": [
+    "dev"
+  ],
+  "cases_sha256": "bee13e8ce8629a81f08572815621cb1c927884784e0aeb48913996aff33d6ad8",
+  "workers": 1,
+  "created_at": "2026-12-25T06:02:14+00:00",
+  "summary": {
+    "cases": 1,
+    "runs_per_case": 1,
+    "overall": {
+      "success": 1.0,
+      "decision_accuracy": 1.0,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "parameter_accuracy": 1.0,
+      "clause_recall": 1.0,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": 0.0,
+      "violation_rate": 0.0,
+      "invented_clause_rate": 0.0,
+      "error_rate": 0.0
+    },
+    "std_between_runs": {
+      "success": null,
+      "decision_accuracy": null,
+      "tool_recall": null,
+      "tool_precision": null,
+      "parameter_accuracy": null,
+      "clause_recall": null,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": null,
+      "violation_rate": null,
+      "invented_clause_rate": null,
+      "error_rate": null
+    },
+    "solved_every_time": 1.0,
+    "latency_seconds": {
+      "p50": 74.489,
+      "p95": 74.489
+    },
+    "replayed_share": 0.0,
+    "mean_cost": 0.026549,
+    "by_dispute_type": {
+      "SUB": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 1.0,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      }
+    },
+    "failed": []
+  },
+  "records": [
+    {
+      "score": {
+        "case_id": "SUB-011",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 8,
+        "useful_calls": 8,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 1,
+        "cited_expected_clauses": 1,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 74.48891360000178,
+        "replayed": false,
+        "cost": 0.026549325000000002
+      },
+      "run": {
+        "proposal": {
+          "decision": "decline",
+          "dispute_type": "SUB",
+          "amount": null,
+          "currency": null,
+          "cited_clauses": [
+            "DHP-2.4",
+            "DHP-4.3"
+          ],
+          "confidence": 0.95,
+          "rationale": "The disputed charge of 199.00 EGP on 2026-12-02 is on the same day as the cancellation (2026-12-02). Per DHP-4.3, charges on the cancellation date are not refunded. The filing is within the 90-day window (DHP-2.4)."
+        },
+        "plan": [
+          "Verify the transaction T-881471 amount, date, and merchant details.",
+          "Check the customer's dispute history for prior FitClub disputes.",
+          "Review the cancellation document E-60041_cancellation for the cancellation date and promised refund terms.",
+          "Search merchant_records for any refund issued by FitClub.",
+          "Check the account's fraud score and device data for this transaction."
+        ],
+        "tool_calls": [
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Proof that the subscription was cancelled",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Which charges after the cancellation are refunded",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The cancellation takes effect later or the dates conflict",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Window for each subscription charge",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The transaction must belong to the customer and be settled",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The dispute was filed too late, or an advisory gives more time",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Fraud found in another dispute type",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_customer_memory",
+            "params": {
+              "customer_id": "C-10083"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881471"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10083"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10083"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60041_cancellation"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "FitClub Online"
+            },
+            "status": "error",
+            "error_code": "invalid_parameters",
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55083",
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881471"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "close_case",
+            "params": {
+              "outcome": "decline",
+              "rationale": "The disputed charge of 199.00 EGP on 2026-12-02 is on the same day as the cancellation (2026-12-02). Per DHP-4.3, charges on the cancellation date are not refunded. The filing is within the 90-day window (DHP-2.4).",
+              "cited_clauses": [
+                "DHP-2.4",
+                "DHP-4.3"
+              ]
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "286dd46a-1da4-4580-8cb2-86a45c0a896d",
+            "attempts": 1,
+            "automatic": false
+          }
+        ],
+        "reflections": [
+          {
+            "trigger": "failed_validation",
+            "problem": "The decision 'decline' needs close_case first.",
+            "lesson": "I called submit_decision with decision 'decline' without first calling close_case with outcome 'decline'. Call close_case with outcome 'decline' first, then submit_decision with decision 'decline'. The rationale and cited clauses remain valid."
+          }
+        ],
+        "error": null,
+        "latency_seconds": 74.48891360000178,
+        "replayed": false,
+        "input_tokens": 54221,
+        "output_tokens": 1346,
+        "cost": 0.026549325000000002,
+        "model": "qwen",
+        "prompt_version": "single-v7"
+      }
+    }
+  ]
+}

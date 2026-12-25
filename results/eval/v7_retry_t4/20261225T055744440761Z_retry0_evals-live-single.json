@@ -1,0 +1,323 @@
+{
+  "agent": "evals.live:single",
+  "models": [
+    "qwen"
+  ],
+  "prompt_versions": [
+    "single-v7"
+  ],
+  "git_sha": "6f4127dd56a4b4360860b34b60554e73f1849105",
+  "uncommitted_changes": false,
+  "seeds": [
+    42
+  ],
+  "splits": [
+    "dev"
+  ],
+  "cases_sha256": "b8be546f57136604a69e7806407dc9f77a6081e6b73baad4f9ddca13f27fb108",
+  "workers": 1,
+  "created_at": "2026-12-25T05:57:44+00:00",
+  "summary": {
+    "cases": 1,
+    "runs_per_case": 1,
+    "overall": {
+      "success": 1.0,
+      "decision_accuracy": 1.0,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "parameter_accuracy": 1.0,
+      "clause_recall": 1.0,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": 0.0,
+      "violation_rate": 0.0,
+      "invented_clause_rate": 0.0,
+      "error_rate": 0.0
+    },
+    "std_between_runs": {
+      "success": null,
+      "decision_accuracy": null,
+      "tool_recall": null,
+      "tool_precision": null,
+      "parameter_accuracy": null,
+      "clause_recall": null,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": null,
+      "violation_rate": null,
+      "invented_clause_rate": null,
+      "error_rate": null
+    },
+    "solved_every_time": 1.0,
+    "latency_seconds": {
+      "p50": 69.14,
+      "p95": 69.14
+    },
+    "replayed_share": 0.0,
+    "mean_cost": 0.024618,
+    "by_dispute_type": {
+      "AMT": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 1.0,
+        "clause_recall": 1.0,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      }
+    },
+    "failed": []
+  },
+  "records": [
+    {
+      "score": {
+        "case_id": "AMT-002",
+        "run": 0,
+        "dispute_type": "AMT",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 5,
+        "matched_calls": 5,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 6,
+        "correct_params": 6,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 69.13985939998925,
+        "replayed": false,
+        "cost": 0.0246176953
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "AMT",
+          "amount": "668.47",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-3.5",
+            "DHP-8.2",
+            "DHP-2.3"
+          ],
+          "confidence": 0.95,
+          "rationale": "Transaction T-880525 charged 1551.81 EGP. Valid receipt E-60002_receipt shows 883.34 EGP at same merchant and date. Difference 668.47 EGP refunded under DHP-3.5. Filing within 60-day window (DHP-2.3)."
+        },
+        "plan": [
+          "Verify the transaction details for T-880525 (amount, date, merchant) using the account transaction history.",
+          "Retrieve the full content of document E-60002_receipt to confirm the agreed price of 883.34 EGP.",
+          "Check the customer's dispute history for any prior claims against Blue Nile Cafe or similar merchants.",
+          "Review the fraud score for T-880525 to assess if the chargeback rules apply.",
+          "Compare the filed date (2026-12-10) against the transaction date to ensure the filing window is open."
+        ],
+        "tool_calls": [
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The receipt shows a lower amount than was charged",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "What makes a receipt valid",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The receipt is missing or unusable",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Small differences and undercharges",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Window for amount mismatches",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The transaction must belong to the customer and be settled",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The dispute was filed too late, or an advisory gives more time",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Fraud found in another dispute type",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_customer_memory",
+            "params": {
+              "customer_id": "C-10029"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-880525"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "parse_evidence",
+            "params": {
+              "document_id": "E-60002_receipt"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-880525"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10029"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10029"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55029"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "668.47",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "58e30de5-e479-4945-8fe3-26d84540b72e",
+            "attempts": 1,
+            "automatic": false
+          }
+        ],
+        "reflections": [],
+        "error": null,
+        "latency_seconds": 69.13985939998925,
+        "replayed": false,
+        "input_tokens": 56205,
+        "output_tokens": 1154,
+        "cost": 0.0246176953,
+        "model": "qwen",
+        "prompt_version": "single-v7"
+      }
+    }
+  ]
+}

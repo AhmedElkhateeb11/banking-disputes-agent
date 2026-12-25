@@ -1,7 +1,7 @@
 # 0010 — Use reciprocal rank fusion for policy search
 
 **Decision** — Use hybrid search (BM25 and dense, fused by reciprocal rank) for `search_policy`.
-The agents get the tool in a later change, with before/after evals.
+The agents use it since ADR 0012.
 
 ## Context
 

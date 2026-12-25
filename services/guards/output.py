@@ -118,12 +118,20 @@ def clean_run(run: AgentRun, customer_id: str) -> tuple[AgentRun, list[str]]:
     if not enabled():
         return run, []
     proposal, found = clean_proposal(run.proposal, customer_id) if run.proposal else (None, [])
-    shown = {"plan": run.plan, "calls": [call.params for call in run.tool_calls]}
+    lessons = [reflection.model_dump() for reflection in run.reflections]
+    shown = {"plan": run.plan, "calls": [call.params for call in run.tool_calls], "lessons": lessons}
     found = [*found, *(kind for kind in problems(shown, customer_id) if kind not in found)]
     if not found:
         return run, []
     calls = [call.model_copy(update={"params": clean(call.params, customer_id)}) for call in run.tool_calls]
+    thoughts = [
+        r.model_copy(
+            update={"problem": clean(r.problem, customer_id), "lesson": clean(r.lesson, customer_id)}
+        )
+        for r in run.reflections
+    ]
     cleaned = {"proposal": proposal, "plan": clean(run.plan, customer_id), "tool_calls": calls}
+    cleaned["reflections"] = thoughts
     return run.model_copy(update=cleaned), found
 
 

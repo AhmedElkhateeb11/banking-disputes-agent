@@ -1,0 +1,65 @@
+{
+  "git_sha": "6a3afeaa05d7c67647021a578369a6bf2d9cc4f5",
+  "uncommitted_changes": false,
+  "dispute_type": "the correct one is given; the agent plans one and searches again if it changes",
+  "clauses_shown_at_most": 25,
+  "created_at": "2026-12-25T02:28:18+00:00",
+  "splits": [
+    "train",
+    "dev"
+  ],
+  "cases": 134,
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "seed": 0,
+  "prompt_version": "none",
+  "not_counted": [
+    "DHP-1.",
+    "DHP-11.",
+    "DHP-8.1",
+    "DHP-8.4"
+  ],
+  "results": {
+    "customer_message": {
+      "clause_recall": 0.5243,
+      "cases_with_every_clause": 0.5821,
+      "clauses_shown": 25.0,
+      "missed": {
+        "DHP-7.1": 12,
+        "DHP-3.2": 10,
+        "DHP-7.3": 8,
+        "DHP-3.1": 6,
+        "DHP-2.3": 6,
+        "DHP-2.9": 6,
+        "DHP-8.2": 6,
+        "DHP-2.10": 6,
+        "DHP-3.3": 4,
+        "DHP-2.8": 4,
+        "DHP-3.7": 4,
+        "DHP-5.1": 4,
+        "DHP-7.6": 4,
+        "DHP-5.3": 4,
+        "DHP-3.4": 2,
+        "DHP-2.2": 2,
+        "DHP-7.2": 2,
+        "DHP-7.4": 2,
+        "DHP-2.7": 2,
+        "DHP-6.6": 2,
+        "DHP-5.4": 2
+      }
+    },
+    "one_long_question": {
+      "clause_recall": 0.9903,
+      "cases_with_every_clause": 0.9851,
+      "clauses_shown": 25.0,
+      "missed": {
+        "DHP-2.9": 2
+      }
+    },
+    "short_standard_questions": {
+      "clause_recall": 1.0,
+      "cases_with_every_clause": 1.0,
+      "clauses_shown": 24.9,
+      "missed": {}
+    }
+  }
+}

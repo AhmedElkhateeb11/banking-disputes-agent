@@ -1,0 +1,315 @@
+{
+  "agent": "evals.live:single",
+  "models": [
+    "qwen"
+  ],
+  "prompt_versions": [
+    "single-v7"
+  ],
+  "git_sha": "6f4127dd56a4b4360860b34b60554e73f1849105",
+  "uncommitted_changes": false,
+  "seeds": [
+    42
+  ],
+  "splits": [
+    "dev"
+  ],
+  "cases_sha256": "ffbf4d4c4d2edd71ed70081552a7a9d540e78c7fddcd2839b50840378b9d0737",
+  "workers": 1,
+  "created_at": "2026-12-25T06:05:07+00:00",
+  "summary": {
+    "cases": 1,
+    "runs_per_case": 1,
+    "overall": {
+      "success": 1.0,
+      "decision_accuracy": 1.0,
+      "tool_recall": 1.0,
+      "tool_precision": 1.0,
+      "parameter_accuracy": 0.8333,
+      "clause_recall": 1.0,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": 0.0,
+      "violation_rate": 0.0,
+      "invented_clause_rate": 0.0,
+      "error_rate": 0.0
+    },
+    "std_between_runs": {
+      "success": null,
+      "decision_accuracy": null,
+      "tool_recall": null,
+      "tool_precision": null,
+      "parameter_accuracy": null,
+      "clause_recall": null,
+      "escalation_recall": null,
+      "escalation_precision": null,
+      "unnecessary_escalation_rate": null,
+      "violation_rate": null,
+      "invented_clause_rate": null,
+      "error_rate": null
+    },
+    "solved_every_time": 1.0,
+    "latency_seconds": {
+      "p50": 48.343,
+      "p95": 48.343
+    },
+    "replayed_share": 0.0,
+    "mean_cost": 0.017043,
+    "by_dispute_type": {
+      "SUB": {
+        "success": 1.0,
+        "decision_accuracy": 1.0,
+        "tool_recall": 1.0,
+        "tool_precision": 1.0,
+        "parameter_accuracy": 0.8333,
+        "clause_recall": 1.0,
+        "escalation_recall": null,
+        "escalation_precision": null,
+        "unnecessary_escalation_rate": 0.0,
+        "violation_rate": 0.0,
+        "invented_clause_rate": 0.0,
+        "error_rate": 0.0
+      }
+    },
+    "failed": []
+  },
+  "records": [
+    {
+      "score": {
+        "case_id": "SUB-005",
+        "run": 0,
+        "dispute_type": "SUB",
+        "success": true,
+        "decision_correct": true,
+        "amount_correct": true,
+        "actions_correct": true,
+        "expected_calls": 4,
+        "matched_calls": 4,
+        "made_calls": 7,
+        "useful_calls": 7,
+        "expected_params": 6,
+        "correct_params": 5,
+        "violations": [],
+        "expected_clauses": 2,
+        "cited_expected_clauses": 2,
+        "invented_clauses": [],
+        "expected_escalation": false,
+        "escalated": false,
+        "error": null,
+        "latency_seconds": 48.34261089999133,
+        "replayed": false,
+        "cost": 0.01704268756666667
+      },
+      "run": {
+        "proposal": {
+          "decision": "refund",
+          "dispute_type": "SUB",
+          "amount": "99.0",
+          "currency": "EGP",
+          "cited_clauses": [
+            "DHP-2.1",
+            "DHP-2.2",
+            "DHP-2.4",
+            "DHP-4.1",
+            "DHP-4.3"
+          ],
+          "confidence": 0.95,
+          "rationale": "Transaction T-881370 (99.00 EGP, 2026-12-05) is on customer's account and settled. Merchant record confirms cancellation on 2026-11-20. Charge is after cancellation date and within 90-day filing window. Refund of 99.00 EGP issued."
+        },
+        "plan": [
+          "Retrieve transaction T-881370 details to verify amount, date, and merchant.",
+          "Check customer C-10077's dispute history for prior FitClub claims.",
+          "Verify the customer's cancellation date and method against the merchant's records.",
+          "Confirm the filing date (2026-12-10) falls within the 120-day window from the last charge.",
+          "Determine if a refund was promised but not received to classify as SUB or CRN."
+        ],
+        "tool_calls": [
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Proof that the subscription was cancelled",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Which charges after the cancellation are refunded",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The cancellation takes effect later or the dates conflict",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Window for each subscription charge",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The transaction must belong to the customer and be settled",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "The dispute was filed too late, or an advisory gives more time",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "search_policy",
+            "params": {
+              "query": "Fraud found in another dispute type",
+              "k": 4
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_customer_memory",
+            "params": {
+              "customer_id": "C-10077"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": true
+          },
+          {
+            "tool": "get_transaction",
+            "params": {
+              "txn_id": "T-881370"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_customer_profile",
+            "params": {
+              "customer_id": "C-10077"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_dispute_history",
+            "params": {
+              "customer_id": "C-10077"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_fraud_score",
+            "params": {
+              "txn_id": "T-881370"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_transactions",
+            "params": {
+              "account_id": "A-55077",
+              "date_from": "2026-09-01",
+              "date_to": "2026-12-10"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "get_merchant_profile",
+            "params": {
+              "merchant_id": "M-FITCLUB"
+            },
+            "status": "ok",
+            "error_code": null,
+            "approval_id": null,
+            "attempts": 1,
+            "automatic": false
+          },
+          {
+            "tool": "issue_final_refund",
+            "params": {
+              "amount": "99.00",
+              "currency": "EGP"
+            },
+            "status": "pending_approval",
+            "error_code": null,
+            "approval_id": "701e813b-0b71-4528-b6f1-4e0f182b9ae3",
+            "attempts": 1,
+            "automatic": false
+          }
+        ],
+        "reflections": [],
+        "error": null,
+        "latency_seconds": 48.34261089999133,
+        "replayed": false,
+        "input_tokens": 54257,
+        "output_tokens": 913,
+        "cost": 0.01704268756666667,
+        "model": "qwen",
+        "prompt_version": "single-v7"
+      }
+    }
+  ]
+}

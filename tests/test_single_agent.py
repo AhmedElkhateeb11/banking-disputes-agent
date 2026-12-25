@@ -12,8 +12,10 @@ import yaml
 
 from services.agent.contract import AgentRun, CaseInput, Message, ToolCall
 from services.agent.escalation import CONFIG, checked
+from services.agent.learning import searches
 from services.agent.model import Model, ModelError, Reply, ToolRequest
 from services.agent.single import DECIDE, TOOLS, WORK_OUT, describe, investigate, system_prompt, tool_schemas
+from services.retrieval.corpus import corpus
 from services.tools.client import Client
 from services.tools.schema import (
     ALWAYS_GATED,
@@ -22,13 +24,16 @@ from services.tools.schema import (
     READS,
     Applied,
     Code,
+    CustomerMemory,
     Disputes,
     Entry,
     Pending,
+    PolicyHit,
+    PolicyHits,
     Result,
     failure,
 )
-from services.world.models import FraudScore, PastDispute
+from services.world.models import DisputeType, FraudScore, PastDispute
 
 CASE = CaseInput(
     case_id="CASE-1",
@@ -46,6 +51,7 @@ SUMS = {
     "subtract": ["963.61"],
     "currency": "EGP",
     "dates": [],
+    "confidence": 0.9,
 }
 LOOKUPS: list[tuple[str, dict[str, Any] | None]] = [
     ("get_dispute_history", {"customer_id": "C-1"}),
@@ -75,8 +81,12 @@ class ScriptedModel:
     def __init__(self, *script: Reply | Exception) -> None:
         self.script = [reply(content=PLAN), *script]
         self.seen: list[list[dict[str, Any]]] = []
+        self.refusals: list[str] = []  # what it was told to reflect on
 
-    async def ask(self, messages: list[dict[str, Any]], **_: Any) -> Reply:
+    async def ask(self, messages: list[dict[str, Any]], **options: Any) -> Reply:
+        if (options.get("schema") or {}).get("title") == "Lesson":
+            self.refusals.append(messages[-1]["content"])
+            return reply(content='{"mistake": "I misread it.", "next_step": "I will correct it."}')
         self.seen.append(json.loads(json.dumps(messages)))
         answer = self.script.pop(0) if len(self.script) > 1 else self.script[0]
         if isinstance(answer, Exception):
@@ -102,6 +112,25 @@ PURCHASE = Entry(
 )
 
 
+SECTIONS = {"DUP": "3", "AMT": "3", "SUB": "4", "NRC": "5", "CRN": "6", "FRD": "7"}
+
+
+def search(query: str) -> PolicyHits:
+    """Every clause of the section that a standard question is about, from the real policy text."""
+    kinds = [kind for kind in SECTIONS if {"query": query, "k": 4} in searches(cast(DisputeType, kind))]
+    wanted = {"2"} if len(kinds) == len(SECTIONS) else {SECTIONS[kind] for kind in kinds}
+    found = [c for c in corpus() if c.clause_id.startswith(tuple(f"DHP-{number}." for number in wanted))]
+    found += [c for c in corpus() if c.clause_id.startswith(tuple(f"SOP-{k}-" for k in kinds[:1]))]
+    return PolicyHits(
+        hits=[PolicyHit(clause_id=c.clause_id, text=c.text, score=1, source=c.source) for c in found]
+    )
+
+
+def chosen(result: AgentRun) -> list[ToolCall]:
+    """The calls the agent decided on, without the searches that code makes for every case."""
+    return [call for call in result.tool_calls if not call.automatic]
+
+
 class FakeBank:
     case_id = "bank-1"
 
@@ -119,6 +148,10 @@ class FakeBank:
             code = Code.MISSING
         if code:
             return ToolCall(tool=tool, params=params, status="error", error_code=code), failure(code)
+        if tool == "search_policy":
+            return ToolCall(tool=tool, params=params), search(params["query"])
+        if tool == "get_customer_memory":
+            return ToolCall(tool=tool, params=params), CustomerMemory(items=[])
         if tool == "escalate_to_analyst" and "context_package" in params:
             INPUTS[tool].model_validate(params)
         if tool == "get_fraud_score":
@@ -158,7 +191,7 @@ def test_a_case_from_plan_to_decision() -> None:
     )
     result = run(model)
     assert result.proposal and result.proposal.decision == "decline" and result.error is None
-    assert [c.status for c in result.tool_calls] == ["ok", "ok", "ok", "pending_approval"]
+    assert [c.status for c in chosen(result)] == ["ok", "ok", "ok", "pending_approval"]
     assert result.replayed and result.input_tokens == 40 and result.cost == 2
     assert result.latency_seconds and result.latency_seconds >= 4  # the original waiting time
     # A random ID in the conversation would make every answer impossible to replay.
@@ -183,7 +216,7 @@ def test_mistakes_go_back_to_the_model() -> None:
     )
     result = run(model)
     assert result.proposal and result.proposal.decision == "decline"
-    assert [call.tool for call in result.tool_calls] == [name for name, _ in LOOKUPS] + ["close_case"]
+    assert [call.tool for call in chosen(result)] == [name for name, _ in LOOKUPS] + ["close_case"]
     assert "Look these up first" in json.dumps(model.seen[-1])
     assert "needs close_case first" in json.dumps(model.seen[-1])
 
@@ -217,7 +250,7 @@ def test_a_payment_over_the_limit_is_refused() -> None:
         reply(("escalate_to_analyst", {"reason": "high value"}), ("close_case", {"outcome": "decline"})),
         reply((DECIDE, DECISION | {"decision": "escalate"})),
     )
-    tools = [call.tool for call in run(model).tool_calls]
+    tools = [call.tool for call in chosen(run(model))]
     assert tools == [name for name, _ in LOOKUPS] + ["escalate_to_analyst"]
 
 
@@ -287,7 +320,7 @@ def test_nothing_runs_after_an_outage_in_the_same_answer() -> None:
     batch = reply(LOOKUPS[2], LOOKUPS[0], LOOKUPS[1], (WORK_OUT, SUMS), *last)
     result = run(ScriptedModel(batch), FakeBank(down="get_fraud_score"))
     assert result.proposal and result.proposal.cited_clauses == ["DHP-11.7"]
-    tools = [call.tool for call in result.tool_calls]
+    tools = [call.tool for call in chosen(result)]
     assert tools == ["get_fraud_score", "get_dispute_history", "get_transactions", "escalate_to_analyst"]
 
 
@@ -390,6 +423,6 @@ def test_a_policy_reason_comes_before_a_failure() -> None:
 
 def test_what_the_model_is_told() -> None:
     assert "CASE-1" not in describe(CASE)
-    assert "**DHP-13.4" in system_prompt() and "SOP-SUB-5" in system_prompt() and "FPB-10" in system_prompt()
+    assert "**DHP-" not in system_prompt()  # the clauses come from searches
     assert {s["function"]["name"] for s in tool_schemas()} == TOOLS | {WORK_OUT, DECIDE}
     assert DESCRIPTIONS.keys() == INPUTS.keys()

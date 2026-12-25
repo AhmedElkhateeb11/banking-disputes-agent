@@ -1,0 +1,43 @@
+# What code asks `search_policy` for every case, once the likely dispute type is known.
+# Questions about the rules find the clauses a case needs. The customer's own words find only half of them
+# (docs/adr/0012-retrieval-and-learning.md). Written with the train and dev splits.
+clauses_per_question: 4
+always:
+  - The transaction must belong to the customer and be settled
+  - The dispute was filed too late, or an advisory gives more time
+  - Fraud found in another dispute type
+DUP:
+  - When are two charges duplicates
+  - Which duplicate charge is refunded
+  - Matching charges with two separate orders
+  - Window for duplicate charges
+AMT:
+  - The receipt shows a lower amount than was charged
+  - What makes a receipt valid
+  - The receipt is missing or unusable
+  - Small differences and undercharges
+  - Window for amount mismatches
+NRC:
+  - The promised delivery date has not passed
+  - The customer has no order confirmation
+  - The merchant must reply with proof of delivery
+  - Only some items arrived
+  - Window for goods not received
+SUB:
+  - Proof that the subscription was cancelled
+  - Which charges after the cancellation are refunded
+  - The cancellation takes effect later or the dates conflict
+  - Window for each subscription charge
+FRD:
+  - Freeze the card for an unauthorised transaction
+  - The evidence supports the fraud claim
+  - The payment came from the customer's usual device
+  - Compare the fraud score, device and location
+  - Window for unauthorised transactions
+CRN:
+  - Written promise or merchant refund record
+  - Waiting period after the promised refund date
+  - A credit from the merchant has already arrived in full or in part
+  - The merchant has no refund record and does not reply
+  - The merchant has ten days to reply to the bank
+  - Window for a refund that was not credited

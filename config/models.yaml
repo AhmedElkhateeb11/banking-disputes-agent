@@ -49,5 +49,7 @@ sampling:
 gpu:
   name: L4
   units_per_hour: 2.73
+  # Set GPU_NAME=T4 for an eval run on a T4, so its answers get the right name and rate (25 December 2026).
+  others: {T4: 1.32}
   # Hard limit for the whole project, set by the owner. scripts/gpu_budget.py refuses to go past it.
   project_limit_units: 80
