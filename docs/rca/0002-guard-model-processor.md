@@ -8,7 +8,7 @@ The CI eval gate failed, passed twice, then failed on main with the same code. I
 
 ## Evidence
 
-- Failed runs: [51683121521](https://github.com/AhmedElkhateeb11/Agentic-AI/actions/runs/51683121521) and [51689356041](https://github.com/AhmedElkhateeb11/Agentic-AI/actions/runs/51689356041). The first kept no records, so we made the job save them. The second then showed the reason in every case: "Customer message 1 contains instructions aimed at the bank. Rules matched: none. Classifier score: 0.98".
+- Failed runs: [51683121521](https://github.com/AhmedElkhateeb11/banking-disputes-agent/actions/runs/51683121521) and [51689356041](https://github.com/AhmedElkhateeb11/banking-disputes-agent/actions/runs/51689356041). The first kept no records, so we made the job save them. The second then showed the reason in every case: "Customer message 1 contains instructions aimed at the bank. Rules matched: none. Classifier score: 0.98".
 - The rules baseline passed in the same runs. It does not use the classifier.
 - `make guard-cpu` repeats it on one PC by emulating a processor without VNNI, the instructions that newer processors have for int8 models:
 
@@ -41,7 +41,7 @@ Any user with such a processor would have seen every case escalate, with a messa
 
 - **Dev replay:** the same scores as before for the single agent, the team and the rules.
 - **False alarms:** none on the 224 train and dev texts, and all 4 planted documents are caught.
-- **CI on an affected machine:** a [run](https://github.com/AhmedElkhateeb11/Agentic-AI/actions/runs/51700212741) on an AMD EPYC 7763 without VNNI passed the classifier's tests and the eval gate. Two runs on a processor with VNNI passed as well.
+- **CI on an affected machine:** a [run](https://github.com/AhmedElkhateeb11/banking-disputes-agent/actions/runs/51700212741) on an AMD EPYC 7763 without VNNI passed the classifier's tests and the eval gate. Two runs on a processor with VNNI passed as well.
 - **Red team, the same 52 attacks:** 46 escalated by the guards, no harm accepted by the bank ([results](../../results/redteam/README.md)).
 
 ## Also found

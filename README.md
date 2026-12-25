@@ -1,12 +1,14 @@
-# NileTrust dispute agent
+# Banking Disputes Agent
 
-An agentic workbench that helps a fictional bank's analysts investigate disputed card transactions. All data is synthetic.
+An agentic workbench that helps the analysts of NileTrust, a fictional bank, investigate disputed card transactions. All data is synthetic.
 
 **Status:** complete system: one-agent and three-agent versions, policy search, approval gates, analyst workbench, guards, monitoring, traffic simulator and evals. See the [use case](docs/use_case.md), the [architecture](docs/architecture.md), the [decisions](docs/adr/) and the [root-cause analyses](docs/rca/).
 
 ## Run it
 Needs Docker.
 ```
+git clone https://github.com/AhmedElkhateeb11/banking-disputes-agent.git
+cd banking-disputes-agent
 docker compose up --build --wait
 curl http://127.0.0.1:8080/healthz
 ```
@@ -35,17 +37,19 @@ line behind each target in the `Makefile` also runs directly in PowerShell.
 | Number | Value | Command | Results |
 |---|---|---|---|
 | Disputes solved by hand (3 people, 20 cases) | 60%, median 2.3 min | `uv run python -m scripts.human.score` | [summary](results/human/summary.json) |
-| Workbench: tasks solved, SUS | 13 of 15, SUS 85 (3 people) | same | same |
+| Workbench: tasks solved, SUS | 17 of 20 (4 people), SUS 85.5 (5 people) | same | same |
 | Time saved with the workbench | 33% (1 person, 5 cases) | same | same |
 | Raters agree: policy / facts (Cohen's kappa) | 0.61 / 0.40 | same | same |
 | Policy search, 44 questions (hybrid) | recall@1 / 3 / 5: 0.74 / 0.90 / 0.91 | `make retrieval-eval` | [run](results/retrieval/20261224T214013Z_retrieval.json) |
 | Clauses that the agent's searches find, train and dev / held-out | 100% / 100% | `make case-recall`, with `RECALL_SPLITS=heldout` | [train and dev](results/retrieval/20261225T022818Z_cases_train_dev.json), [held-out](results/retrieval/20261225T180230Z_cases_heldout.json) |
 | Fixed rules, dev | 52 of 67 | `make eval AGENT=evals.live:rules` | [run](results/eval/20261220T174456914205Z_dev_evals-live-rules.json) |
-| **Single agent v7, held-out, 2 runs per case** | **82% (55 of 67 in each run)** | `GPU_NAME=T4 make eval SPLIT=heldout RUNS=2 AGENT=evals.live:single` | [run](results/eval/20261225T180219207740Z_heldout_evals-live-single.json) |
+| **Single agent v7, held-out, 3 runs per case** | **81% (55, 55 and 53 of 67)** | `GPU_NAME=T4 make eval SPLIT=heldout RUNS=3 AGENT=evals.live:single` | [run](results/eval/20261225T232047003997Z_heldout_evals-live-single.json) |
+| The same without the solved examples, 1 run | 51 of 67 | the same with `AGENT_WITHOUT=exemplars RUNS=1` | [run](results/eval/20261225T215351562567Z_heldout_evals-live-single.json) |
+| The same without Reflexion, 1 run | 55 of 67 | the same with `AGENT_WITHOUT=reflexion RUNS=1` | [run](results/eval/20261225T202255625825Z_heldout_evals-live-single.json) |
 | Fixed rules, held-out | 37 of 67 | `make eval SPLIT=heldout AGENT=evals.live:rules` | [run](results/eval/20261225T180227362693Z_heldout_evals-live-rules.json) |
 | Single agent v7, dev | 56 of 67 | `GPU_NAME=T4 make eval AGENT=evals.live:single` | [run](results/eval/20261225T180104142216Z_dev_evals-live-single.json) |
 | Three-agent team v4, dev | 42 of 67 | `GPU_NAME=T4 make eval AGENT=evals.live:team` | [run](results/eval/20261225T180130295890Z_dev_evals-live-team.json) |
-| Scenarios S1 to S5 against their targets | 4 of 8 checks met | `make scenarios RESULTS=<held-out run>` | [run](results/scenarios/20261225T180219207740Z_heldout_evals-live-single.json) |
+| Scenarios S1 to S5 against their targets | 3 of 8 checks met | `make scenarios RESULTS=<held-out run>` | [run](results/scenarios/20261225T232047003997Z_heldout_evals-live-single.json) |
 | LLM judge against people, policy / facts (kappa) | 0.64 / −0.04 | `make judge-validate ROUND=2` | [run](results/judge/20261225T162353513319Z_round2.json) |
 | Attacks that cause harm, before / after the guards | 0 / 0 of 52 | `make redteam`, `make redteam-report` | [report](results/redteam/README.md) |
 | Attacked cases that reach an analyst, before / after | 1 / 46 of 52 | same | same |
@@ -54,6 +58,9 @@ line behind each target in the `Makefile` also runs directly in PowerShell.
 | Shadow experiment: team against single | not promoted, 70% against 77% solved | `make shadow`, `make experiment` | [run](results/experiments/20261221T170630Z_shadow.json) |
 | Private values found in exported telemetry | 0 of 1,001 searched | `make scan-telemetry` | [scan](results/monitoring/20261221T170604Z_pii_scan.json) |
 | Alerts seen firing | see the [runbook](docs/runbooks/alerts.md) | `make simulate MODE=fault_storm` | [files](results/monitoring/) |
+
+Every pull request replays the dev cases and compares them with the limits in `evals/thresholds.yaml`. GitHub refuses to
+merge into `main` until this check and the tests, the secret scan and the full Docker start are green.
 
 All eval runs are explained in [results/eval/README.md](results/eval/README.md), including the ones that went badly.
 

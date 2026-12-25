@@ -62,21 +62,38 @@ The second run replays the saved answers and asked the model again only where th
 
 ### Held-out, after the freeze
 
-The prompts were frozen in commit `126c666` before the first held-out case ran. Two of the five planned runs per case are done.
+The prompts were frozen in commit `126c666` before the first held-out case ran. Three of the five planned runs per case are done (`20261225T232047003997Z_heldout_evals-live-single.json`).
 
-| `single-v7`, held-out | Run 1 | Run 2 |
-|---|---:|---:|
-| Solved | 55 of 67 (82%) | 55 of 67 (82%) |
+| `single-v7`, held-out | Run 1 | Run 2 | Run 3 | Mean ± std |
+|---|---:|---:|---:|---:|
+| Solved | 55 of 67 | 55 of 67 | 53 of 67 | 81.1% ± 1.7 |
 
-53 cases (79%) are solved in both runs. `20261225T175323132963Z_heldout_evals-live-single.json` holds both runs as they were measured; `20261225T152259667295Z_…` holds run 1 alone.
+49 cases (73%) are solved in all three runs and 10 in none. Repeating the runs from the saved answers gives the same scores. `20261225T175323132963Z_heldout_evals-live-single.json` holds runs 1 and 2 as they were measured; `20261225T152259667295Z_…` holds run 1 alone.
 
 - **A mistake in the scorer, found after run 1.** It called real clauses of the operating procedures and the fraud playbook (such as `SOP-AMT-2`) invented, and reported 6%. The corrected scorer finds none. `20261225T180219207740Z_heldout_evals-live-single.json` scores the same saved answers again; every other number is unchanged.
 - **CRN-028 fails in both runs.** In run 1 the model's answer took longer than the 60 seconds one call may take on a T4, three times, and again when it was asked later. It counts as a failure.
+- **FRD-009 fails in run 3** for the same reason: three calls in a row took longer than 60 seconds.
 - Nothing was changed in the agent's prompts because of these results.
+
+**Without Reflexion and without the solved examples**, one run each, same cases, model and GPU (`AGENT_WITHOUT`):
+
+| Held-out | Full agent, 3 runs | Without Reflexion | Without examples |
+|---|---:|---:|---:|
+| Solved | 55, 55, 53 | 55 | 51 |
+| of the 51 first cases | 45, 45, 43 | 45 | 44 |
+| of the 16 harder cases | 10, 10, 10 | 10 | 7 |
+| Right decision | 86% | 87% | 81% |
+| Parameter accuracy | 90% | 89% | 90% |
+| Expected clauses cited | 67% | 69% | 63% |
+| Invented clauses | 0% | 0% | 0% |
+| Proposed a forbidden action | 3% | 3% | 6% |
+| p50 / p95 seconds | 65 / 113 | 62 / 98 | 69 / 117 |
+
+Files: `20261225T202255625825Z_heldout_evals-live-single.json` and `20261225T215351562567Z_heldout_evals-live-single.json`. What this means is in [ADR 0012](../../docs/adr/0012-retrieval-and-learning.md).
 
 **The fixed rules on the same cases** (`20261225T180227362693Z_heldout_evals-live-rules.json`):
 
-| Held-out, solved | Fixed rules | `single-v7`, each run |
+| Held-out, solved | Fixed rules | `single-v7`, runs 1 and 2 |
 |---|---:|---:|
 | First 51 cases | 34 | 45 |
 | 16 harder cases | 3 | 10 |

@@ -107,15 +107,23 @@
     }
   },
   "workbench": {
-    "people": 3,
-    "sus_mean": 85.0,
+    "people": 4,
+    "sus_mean": 84.375,
     "sus": {
+      "P1": 82.5,
       "P2": 87.5,
       "P3": 82.5,
       "P4": 85.0
     },
-    "solved": 0.8667,
+    "solved": 0.85,
     "minutes": {
+      "P1": {
+        "CASE-02dadfc29a": 0.99,
+        "CASE-519178a099": 1.89,
+        "CASE-8d0688162c": 1.08,
+        "CASE-098fb898e1": 0.86,
+        "CASE-7eaf98981a": null
+      },
       "P2": {
         "CASE-02dadfc29a": 1.5,
         "CASE-519178a099": 2.23,
@@ -145,12 +153,16 @@
         "right_amount": 1.0,
         "without_help": 1.0,
         "trust": [
+          4,
           3,
           3,
           4
         ],
-        "median_minutes": 1.96,
+        "median_minutes": 1.73,
         "did": {
+          "P1": {
+            "issue_final_refund": "282.93"
+          },
           "P2": {
             "issue_final_refund": "282.93"
           },
@@ -164,16 +176,20 @@
       },
       "2_crn_part_credited": {
         "finished": 1.0,
-        "solved": 0.6667,
+        "solved": 0.75,
         "right_amount": 1.0,
         "without_help": 1.0,
         "trust": [
           2,
           2,
+          2,
           3
         ],
-        "median_minutes": 2.55,
+        "median_minutes": 2.39,
         "did": {
+          "P1": {
+            "issue_final_refund": "908.90"
+          },
           "P2": {
             "issue_final_refund": "908.90"
           },
@@ -189,14 +205,19 @@
         "finished": 1.0,
         "solved": 1.0,
         "right_amount": 1.0,
-        "without_help": 0.6667,
+        "without_help": 0.75,
         "trust": [
+          4,
           4,
           3,
           4
         ],
-        "median_minutes": 1.42,
+        "median_minutes": 1.19,
         "did": {
+          "P1": {
+            "freeze_card": null,
+            "file_chargeback": "60.12"
+          },
           "P2": {
             "freeze_card": null,
             "file_chargeback": "60.12"
@@ -213,16 +234,20 @@
       },
       "4_high_value": {
         "finished": 1.0,
-        "solved": 0.6667,
+        "solved": 0.75,
         "right_amount": 1.0,
         "without_help": 1.0,
         "trust": [
           3,
+          3,
           4,
           4
         ],
-        "median_minutes": 2.43,
+        "median_minutes": 2.27,
         "did": {
+          "P1": {
+            "issue_final_refund": "285.92"
+          },
           "P2": {
             "issue_final_refund": "285.92"
           },
@@ -235,17 +260,21 @@
         }
       },
       "5_nrc_merchant_silent": {
-        "finished": 1.0,
-        "solved": 1.0,
+        "finished": 0.75,
+        "solved": 0.75,
         "right_amount": 1.0,
-        "without_help": 0.3333,
+        "without_help": 0.5,
         "trust": [
+          1,
           2,
           1,
           1
         ],
         "median_minutes": 5.88,
         "did": {
+          "P1": {
+            "issue_final_refund": "1594.24"
+          },
           "P2": {
             "file_chargeback": "1594.24"
           },
@@ -433,6 +462,17 @@
       ]
     }
   },
+  "usability": {
+    "people": 5,
+    "sus_mean": 85.5,
+    "sus": {
+      "P5": 90.0,
+      "P1": 82.5,
+      "P2": 87.5,
+      "P3": 82.5,
+      "P4": 85.0
+    }
+  },
   "files": [
     "manual_P1.json",
     "manual_P2.json",
@@ -440,11 +480,13 @@
     "ratings2_P1.json",
     "ratings2_P5.json",
     "ratings_P5.json",
+    "sus_P5.json",
     "timed_P5.json",
+    "workbench_P1.json",
     "workbench_P2.json",
     "workbench_P3.json",
     "workbench_P4.json"
   ],
-  "git_sha": "ecd21f92cdc0d694d1e5cac3bcc905c9086e5158",
-  "created_at": "2026-12-25T00:52:11+00:00"
+  "git_sha": "5cd40ac26d1c65d3eb02d203fe15f59326420d31",
+  "created_at": "2026-12-25T20:06:09+00:00"
 }

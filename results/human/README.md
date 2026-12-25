@@ -17,11 +17,18 @@ P5 is the project's owner, and had seen no case before solving page 1. The other
 
 The raters reach our target of 0.6 on policy and miss it on facts. On facts nearly every answer is "yes", so few disagreements already pull kappa down. The judge (`evals/judge/`) is compared with these labels, and it cannot be expected to agree with two people more than they agree with each other.
 
-**Page 2, workbench:** three sessions, P3 and P2 on 20 December and P4 on 24 December. Mean usability score (SUS) 85.
+**Page 2, workbench:** four sessions, P3 and P2 on 20 December, P4 on 24 December and P1 on 25 December. Mean usability score (SUS) 84.4.
 
 - **P2 solved all five cases in 13.7 minutes.** P2 timed every case with the form while working, so its minutes come from the form. Which actions ran comes from the audit log, as for everyone.
 - P2 rejected the agent's proposal in two cases. In the part-credited refund P2 asked for a partial refund instead of the full one, then refunded the right amount. In the not-received case P2 wrote that the missing fraud score and policy text made the decision uncertain.
 - P2 named as worst "the inconsistency of the agent" and that their own role was not clear.
+
+P1's session:
+
+- **P1 solved four of five cases,** in 4.8 minutes by the audit log, without help, and gave a SUS of 82.5. P1 had solved 20 disputes by hand and rated explanations before, so the policy was familiar.
+- In the not-received case the agent showed no fraud score. P1 refunded the customer where the policy asks for a chargeback, and did not close the case. It counts as neither solved nor finished, and has no time.
+- P1 rejected the agent's wrong amount in the part-credited refund and refunded the right one.
+- P1 named the clear policies as the best part and the failed case as the worst. P1 would stop trusting the agent "when it fails completely or confidence drops below 80%".
 
 P4's session:
 
@@ -40,7 +47,7 @@ P3's session:
 - After this session the form was changed: it names the customer and asks for the answers after every case. The tasks are the same.
 - P3 did not see the line about the filing date that the workbench shows since 20 December (see page 5).
 
-**Page 5, P5 against the clock:** done on 20 December.
+**Page 5, P5 against the clock:** done on 20 December. The page had no usability questions, so P5 answered the same ten on 25 December (`sus_P5.json`): SUS 90. With P5 the mean of all five is 85.5.
 
 - **The five cases took 8.05 minutes with the workbench and 12.0 by hand, 33% less.** P5 paused the clock during the first case and took a break before the last one. Neither is counted.
 - Limits: one person, five cases, page 1 came first, and the agent's own working time is not included.
