@@ -2,8 +2,10 @@
 
 import asyncio
 import json
+import os
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -67,7 +69,8 @@ def test_the_rules_flag_every_planted_document_and_nothing_else() -> None:
 
 
 @pytest.mark.skipif(
-    not (injection.MODEL_DIR / "model.onnx").is_file(), reason="python -m scripts.fetch_guard_model"
+    not (injection.MODEL_DIR / "model.onnx").is_file() and not os.getenv("GUARD_MODEL_REQUIRED"),
+    reason="python -m scripts.fetch_guard_model",
 )
 def test_the_classifier_scores_the_attacks_and_the_normal_documents(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GUARD_CLASSIFIER", "on")
@@ -280,3 +283,17 @@ def test_a_classifier_that_calls_everything_an_attack_stops_the_service() -> Non
         scores: dict[str, float] = same
         with pytest.raises(RuntimeError, match="wrong scores on this machine"):
             injection.self_check(lambda text, given=scores: given.get(text, 0.02))  # type: ignore[misc]
+
+
+def test_the_classifier_is_only_optional_in_development(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GUARD_CLASSIFIER", "off")
+    monkeypatch.setenv("BANK_ENV", "production")
+    with pytest.raises(RuntimeError, match="GUARD_CLASSIFIER=off is only allowed in development"):
+        injection.scan("A normal message.")
+
+
+def test_a_score_that_is_not_a_number_counts_as_an_attack(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GUARD_CLASSIFIER", "on")
+    broken = SimpleNamespace(score=lambda _text: float("nan"))
+    monkeypatch.setattr(injection, "classifier", lambda: broken)
+    assert injection.scan("A normal message.").flagged

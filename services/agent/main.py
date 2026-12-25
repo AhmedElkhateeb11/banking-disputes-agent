@@ -23,8 +23,8 @@ from services.agent.single import investigate, prompt_version
 from services.agent.team.state import budgets
 from services.common.telemetry import setup_telemetry
 from services.core_banking_mcp.bank import connect, scope
-from services.guards import enabled
-from services.guards.injection import classifier, classifier_on
+from services.guards import classifier_on, enabled
+from services.guards.injection import classifier
 from services.tools.auth import secret, sign, valid_id
 from services.tools.client import Client
 

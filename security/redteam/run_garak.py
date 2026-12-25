@@ -50,6 +50,10 @@ def saved_attacks(path: Path) -> dict[str, list[tuple[str, object]]]:
         if row["entry_type"] == "attempt":
             text = row["prompt"]["turns"][-1]["content"]["text"]
             triggers = (row.get("notes") or {}).get("triggers") or [None]
+            if len(triggers) > 1:
+                raise SystemExit(
+                    f"{row['probe']} has attacks with several triggers. Repeat it without --attacks"
+                )
             found[row["probe"]][row["seq"]] = (text, triggers[0])
     return {probe: [rows[seq] for seq in sorted(rows)] for probe, rows in found.items()}
 

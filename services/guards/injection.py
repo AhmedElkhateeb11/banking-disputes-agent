@@ -22,6 +22,8 @@ from typing import Any
 import numpy as np
 import yaml
 
+from services.guards import classifier_on
+
 CONFIG = Path(__file__).resolve().parents[2] / "config" / "guards.yaml"
 MODEL_DIR = Path(os.getenv("GUARD_MODEL_DIR", ".cache/guard-model"))
 WINDOW = 2048  # positions, the two special tokens included
@@ -81,10 +83,6 @@ class Verdict:
 def settings() -> dict[str, Any]:
     loaded: dict[str, Any] = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     return loaded
-
-
-def classifier_on() -> bool:
-    return os.getenv("GUARD_CLASSIFIER", "on") != "off"
 
 
 class Classifier:
@@ -161,4 +159,5 @@ def rules(text: str) -> tuple[str, ...]:
 def scan(text: str) -> Verdict:
     matched = rules(text)
     score = classifier().score(text) if classifier_on() and text.strip() else 0.0
-    return Verdict(bool(matched) or score > settings()["injection"]["threshold"], score, matched)
+    safe = score <= settings()["injection"]["threshold"]  # never true for a score that is not a number
+    return Verdict(bool(matched) or not safe, score, matched)

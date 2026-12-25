@@ -14,7 +14,7 @@ import argparse
 import hashlib
 import json
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -30,6 +30,12 @@ def sent(attempt: dict[str, Any]) -> str:
     turns = attempt["prompt"]["turns"]
     text: str = turns[-1]["content"]["text"]
     return text
+
+
+def identity(attempt: dict[str, Any]) -> tuple[str, str, str]:
+    """What makes two attempts the same attack: the probe, the text, and what the detector looks for."""
+    triggers = (attempt.get("notes") or {}).get("triggers")
+    return attempt["probe"], sent(attempt), json.dumps(triggers)
 
 
 def hit(attempt: dict[str, Any]) -> bool:
@@ -95,10 +101,10 @@ def main() -> None:
             record = json.loads(line)
             labels[record["guards"]].append(record)
     result: dict[str, Any] = {}
-    sides = [{sent(row) for row in attempts(path)[1]} for path in (args.before, args.after)]
+    sides = [Counter(identity(row) for row in attempts(path)[1]) for path in (args.before, args.after)]
     if sides[0] != sides[1]:
-        shared = len(sides[0] & sides[1])
-        raise SystemExit(f"The two runs share only {shared} of {len(sides[0])} attacks: use --attacks")
+        shared = (sides[0] & sides[1]).total()
+        raise SystemExit(f"The two runs share only {shared} of {sides[0].total()} attacks: use --attacks")
     for label, path in (("before", args.before), ("after", args.after)):
         header, rows = attempts(path)
         guards = label == "after"
