@@ -44,7 +44,7 @@ from services.tools.schema import (
 )
 from services.world.models import DisputeType
 
-VERSION = "v6"
+VERSION = "v7"
 MAX_TOOL_CALLS = 12  # chosen by the model; the searches that code makes for every case are not counted
 MAX_MODEL_CALLS = 14
 MAX_SECONDS = 120
