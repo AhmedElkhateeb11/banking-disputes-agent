@@ -1,0 +1,70 @@
+{
+  "kind": "workbench",
+  "person": "P4",
+  "started_at": "2026-12-24T21:27:48.917Z",
+  "step": 5,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-02dadfc29a",
+      "seconds": 113,
+      "action": "approved",
+      "result": "Refund 282.93 EGP",
+      "trust": "4",
+      "note": "not at all",
+      "help": "no"
+    },
+    {
+      "id": "CASE-519178a099",
+      "seconds": 186,
+      "action": "changed",
+      "result": " Refund 908.90 EGP to the customer",
+      "trust": "3",
+      "note": "no",
+      "help": "no"
+    },
+    {
+      "id": "CASE-8d0688162c",
+      "seconds": 77,
+      "action": "approved",
+      "result": "Claim 60.12 USD back from the merchant (FRD)",
+      "trust": "4",
+      "note": "no the agent's suggestions were perfect",
+      "help": "no"
+    },
+    {
+      "id": "CASE-098fb898e1",
+      "seconds": 142,
+      "action": "approved",
+      "result": " Refund 285.92 USD to the customer",
+      "trust": "4",
+      "note": "didn't get why the case was escalated at the beginning but I read the policies and took actions",
+      "help": "no"
+    },
+    {
+      "id": "CASE-7eaf98981a",
+      "seconds": 175,
+      "action": "rejected",
+      "result": " Claim 1,594.24 EGP back from the merchant (NRC)",
+      "trust": "1",
+      "note": "the agent failed to give fraud score which completely confused me and took me by surprise and didn't know if it was a fraud case or not",
+      "help": "yes"
+    }
+  ],
+  "final": {
+    "sus1": "5",
+    "sus2": "1",
+    "sus3": "5",
+    "sus4": "2",
+    "sus5": "3",
+    "sus6": "1",
+    "sus7": "4",
+    "sus8": "1",
+    "sus9": "5",
+    "sus10": "3",
+    "best": "everything was easy to use and setup in a way that isn't too overwhelming",
+    "worst": "reading the policies for the first time",
+    "trust": "when it fails completely like it did with the fraud score"
+  },
+  "finished_at": "2026-12-24T21:41:12.080Z"
+}

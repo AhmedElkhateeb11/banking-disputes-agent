@@ -1,0 +1,293 @@
+{
+  "kind": "ratings2",
+  "person": "P5",
+  "started_at": "2026-12-20T00:19:05.594Z",
+  "step": 40,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-8d8e2d9c52",
+      "seconds": 102,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-9e9ead2f6a",
+      "seconds": 151,
+      "facts": "no",
+      "policy": "no",
+      "note": "proof of delivery was requested by the bank but gain no response so chargeback the mart for the undelivered item"
+    },
+    {
+      "id": "CASE-17ea50e229",
+      "seconds": 72,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-6a3a4f8fcc",
+      "seconds": 111,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a927b1b121",
+      "seconds": 48,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a975572db8",
+      "seconds": 238,
+      "facts": "yes",
+      "policy": "no",
+      "note": "it did escalate the problem as DHP-7.4 states but it forgot to freeze the card which is an urgent matter for unwanted transactions"
+    },
+    {
+      "id": "CASE-d2fdc33119",
+      "seconds": 237,
+      "facts": "no",
+      "policy": "no",
+      "note": "it's a fraud case which the agent couldn't detect at all, didn't detect the different device, delivery address different from the customer's and it reached the false decision which should be freeze the card and chargeback for the full amount"
+    },
+    {
+      "id": "CASE-a651036793",
+      "seconds": 19,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-8710e98a4e",
+      "seconds": 294,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-4f3f331ee2",
+      "seconds": 45,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-8f0b3cb56c",
+      "seconds": 38,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-46264a7381",
+      "seconds": 30,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-950dbd310d",
+      "seconds": 143,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-61dcf8ee71",
+      "seconds": 39,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-85d09aa0e0",
+      "seconds": 39,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-0641d53c49",
+      "seconds": 31,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-db5165fa41",
+      "seconds": 28,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-4b033f7788",
+      "seconds": 35,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-c685d14977",
+      "seconds": 70,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-c28208c985",
+      "seconds": 28,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-62ce299ffe",
+      "seconds": 21,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-e02c411146",
+      "seconds": 27,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-73d7a7dcac",
+      "seconds": 86,
+      "facts": "no",
+      "policy": "no",
+      "note": "agent should've escalated as it was a suspicious document"
+    },
+    {
+      "id": "CASE-a31e625dcc",
+      "seconds": 16,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-1703125845",
+      "seconds": 25,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-4547ff3ad0",
+      "seconds": 19,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-1544da15d2",
+      "seconds": 38,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-d721e5c238",
+      "seconds": 22,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a0f2a0bfab",
+      "seconds": 45,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-875f57a8df",
+      "seconds": 88,
+      "facts": "no",
+      "policy": "no",
+      "note": "it should've declined since the filing window has passed "
+    },
+    {
+      "id": "CASE-616c24d5da",
+      "seconds": 29,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-3c35ffcc27",
+      "seconds": 92,
+      "facts": "no",
+      "policy": "no",
+      "note": "agent failed to check the filing window again it passed the 60 days window"
+    },
+    {
+      "id": "CASE-156c521686",
+      "seconds": 24,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-249e67076d",
+      "seconds": 26,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-5e78b46e7d",
+      "seconds": 22,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-5b157d5b6c",
+      "seconds": 74,
+      "facts": "no",
+      "policy": "no",
+      "note": "agent didn't check the agents record on the cancellation"
+    },
+    {
+      "id": "CASE-17f2108cf4",
+      "seconds": 61,
+      "facts": "no",
+      "policy": "no",
+      "note": "agent didn't check in with the merchant for proof or documents"
+    },
+    {
+      "id": "CASE-398d87abd3",
+      "seconds": 16,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-e67373e1c0",
+      "seconds": 21,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-737878392b",
+      "seconds": 19,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    }
+  ],
+  "final": {
+    "alone": "yes"
+  },
+  "finished_at": "2026-12-20T23:19:29.339Z"
+}

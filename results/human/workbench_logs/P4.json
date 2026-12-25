@@ -1,0 +1,586 @@
+[
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:26:35.658859+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:26:36.030003+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:26:36.225215+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:26:36.391204+00:00",
+    "who": "Test organiser",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-24T21:28:24.021183+00:00",
+    "who": "p4",
+    "what": "start_agent",
+    "why": "requested",
+    "params": {
+      "autonomy": "L1"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-24T21:28:51.49361+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "99ce6ae8-ab24-4cef-a36f-c2d3aa933e18"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-24T21:28:51.523858+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "282.93",
+      "currency": "EGP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-24T21:29:46.177186+00:00",
+    "who": "p4",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "agent decision was correct",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ]
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-24T21:29:46.210288+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "agent decision was correct",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ]
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-24T21:29:46.223843+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "9436ab05-5f4d-42cb-b017-ffcb5489e400"
+    }
+  },
+  {
+    "case": "CASE-02dadfc29a",
+    "at": "2026-12-24T21:29:46.245317+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "agent decision was correct",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:30:46.757917+00:00",
+    "who": "p4",
+    "what": "reject",
+    "why": "it's partial refund not full",
+    "params": {
+      "proposal_id": "20006a0c-a366-4272-9250-e2b16a1bc3a5"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:31:19.67452+00:00",
+    "who": "p4",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "issue_final_refund",
+      "amount": "908.90",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:31:19.70847+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "pending_approval",
+    "params": {
+      "amount": "908.90",
+      "currency": "EGP"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:31:19.722723+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "1d987635-116a-423b-a10b-bb706428dcfd"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:31:19.747748+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "908.90",
+      "currency": "EGP",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:32:19.002463+00:00",
+    "who": "p4",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "the agent was wrong he missed the small amount of return back money so it's partial refund\nDHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ]
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:32:19.031844+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "the agent was wrong he missed the small amount of return back money so it's partial refund\nDHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ]
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:32:19.045571+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "9107aa5d-2705-4787-a6fc-bb38d775c14f"
+    }
+  },
+  {
+    "case": "CASE-519178a099",
+    "at": "2026-12-24T21:32:19.066126+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "the agent was wrong he missed the small amount of return back money so it's partial refund\nDHP-6.6 Partial credit. If only part of the promised amount has arrived, the disputed amount is the remainder.",
+      "cited_clauses": [
+        "DHP-2.1",
+        "DHP-2.6",
+        "DHP-6.2",
+        "DHP-6.4",
+        "DHP-6.6"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:33:14.735667+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "dbf4eb35-6983-490d-98ad-67a29c8e0af2"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:33:14.760281+00:00",
+    "who": "analyst",
+    "what": "freeze_card",
+    "why": "ok",
+    "params": {
+      "reason": "FRD dispute T-881703: new device (DEV-X5826 vs usual DEV-10095-A), new country (Unknown vs Aswan), fraud score 0.77 with signals new_device and new_country",
+      "card_id": "K-70095",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:33:16.655836+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "91ca0359-94b8-4ffb-849f-41336c4e4301"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:33:16.684437+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "60.12",
+      "reason_code": "FRD",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:33:30.265812+00:00",
+    "who": "p4",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "the agent suggestion was correct",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ]
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:33:30.303056+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "the agent suggestion was correct",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ]
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:33:30.318935+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "9f6862ad-5527-4ad0-95ea-0d9c3f91b6fa"
+    }
+  },
+  {
+    "case": "CASE-8d0688162c",
+    "at": "2026-12-24T21:33:30.343394+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "the agent suggestion was correct",
+      "cited_clauses": [
+        "DHP-7.1",
+        "DHP-7.3",
+        "DHP-2.7"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:35:03.785045+00:00",
+    "who": "p4",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "issue_final_refund",
+      "amount": "285.92",
+      "currency": "USD"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:35:03.814936+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "pending_approval",
+    "params": {
+      "amount": "285.92",
+      "currency": "USD"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:35:03.830208+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "660ece72-a1fe-4624-bdb0-ac6d944620fe"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:35:03.854544+00:00",
+    "who": "analyst",
+    "what": "issue_final_refund",
+    "why": "ok",
+    "params": {
+      "amount": "285.92",
+      "currency": "USD",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:35:36.998305+00:00",
+    "who": "p4",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "refund",
+      "rationale": "agent's suggestions were correct based on the policies mentioned",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ]
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:35:37.022859+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "refund",
+      "rationale": "agent's suggestions were correct based on the policies mentioned",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ]
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:35:37.035977+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "4ace629a-2cfc-4099-b7ee-54745fdeab79"
+    }
+  },
+  {
+    "case": "CASE-098fb898e1",
+    "at": "2026-12-24T21:35:37.05708+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "refund",
+      "rationale": "agent's suggestions were correct based on the policies mentioned",
+      "cited_clauses": [
+        "DHP-11.2",
+        "DHP-2.1",
+        "DHP-2.3",
+        "DHP-3.1",
+        "DHP-3.2",
+        "DHP-3.3"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:37:36.951283+00:00",
+    "who": "p4",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "file_chargeback",
+      "amount": "1594.24",
+      "reason_code": "NRC"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:37:36.980709+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "pending_approval",
+    "params": {
+      "amount": "1594.24",
+      "reason_code": "NRC"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:37:36.999564+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "0290fc44-3a90-40bf-be84-1da4ad538993"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:37:37.023096+00:00",
+    "who": "analyst",
+    "what": "file_chargeback",
+    "why": "ok",
+    "params": {
+      "amount": "1594.24",
+      "reason_code": "NRC",
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:38:09.912609+00:00",
+    "who": "p4",
+    "what": "own_decision",
+    "why": "requested",
+    "params": {
+      "tool": "close_case",
+      "outcome": "chargeback",
+      "rationale": "the order was not received.",
+      "cited_clauses": [
+        "DHP-11.7"
+      ]
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:38:09.940438+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "pending_approval",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "the order was not received.",
+      "cited_clauses": [
+        "DHP-11.7"
+      ]
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:38:09.956097+00:00",
+    "who": "p4",
+    "what": "approve",
+    "why": "approved",
+    "params": {
+      "proposal_id": "7a337a25-d05a-4eb5-a440-cc754cc511b2"
+    }
+  },
+  {
+    "case": "CASE-7eaf98981a",
+    "at": "2026-12-24T21:38:09.978124+00:00",
+    "who": "analyst",
+    "what": "close_case",
+    "why": "ok",
+    "params": {
+      "outcome": "chargeback",
+      "rationale": "the order was not received.",
+      "cited_clauses": [
+        "DHP-11.7"
+      ],
+      "credit_absorbed": "0.00",
+      "credit_reversed": "0.00"
+    }
+  }
+]

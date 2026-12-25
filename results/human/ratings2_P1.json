@@ -1,0 +1,293 @@
+{
+  "kind": "ratings2",
+  "person": "P1",
+  "started_at": "2026-12-20T12:24:37.169Z",
+  "step": 40,
+  "seconds": 0,
+  "answers": [
+    {
+      "id": "CASE-17ea50e229",
+      "seconds": 56,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-62ce299ffe",
+      "seconds": 235,
+      "facts": "yes",
+      "policy": "no",
+      "note": "it should be rejected because there was no proof\n"
+    },
+    {
+      "id": "CASE-398d87abd3",
+      "seconds": 205,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-c685d14977",
+      "seconds": 282,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-61dcf8ee71",
+      "seconds": 203,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-950dbd310d",
+      "seconds": 400,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-4f3f331ee2",
+      "seconds": 54,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-875f57a8df",
+      "seconds": 187,
+      "facts": "no",
+      "policy": "no",
+      "note": "it was late"
+    },
+    {
+      "id": "CASE-db5165fa41",
+      "seconds": 198,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-1703125845",
+      "seconds": 111,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a31e625dcc",
+      "seconds": 229,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-73d7a7dcac",
+      "seconds": 295,
+      "facts": "yes",
+      "policy": "no",
+      "note": "the agent took the wrong decision"
+    },
+    {
+      "id": "CASE-8d8e2d9c52",
+      "seconds": 262,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a651036793",
+      "seconds": 20,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-8710e98a4e",
+      "seconds": 16,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-5b157d5b6c",
+      "seconds": 229,
+      "facts": "no",
+      "policy": "no",
+      "note": "the agent didnt check the dates and chose the wrong decision didnt escalate"
+    },
+    {
+      "id": "CASE-737878392b",
+      "seconds": 25,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-46264a7381",
+      "seconds": 94,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-6a3a4f8fcc",
+      "seconds": 22,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-3c35ffcc27",
+      "seconds": 310,
+      "facts": "yes",
+      "policy": "no",
+      "note": "decision is wrong because of fraud advisory"
+    },
+    {
+      "id": "CASE-5e78b46e7d",
+      "seconds": 784,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-9e9ead2f6a",
+      "seconds": 185,
+      "facts": "yes",
+      "policy": "no",
+      "note": "it should chargeback"
+    },
+    {
+      "id": "CASE-4547ff3ad0",
+      "seconds": 26,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-156c521686",
+      "seconds": 30,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-e02c411146",
+      "seconds": 147,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-1544da15d2",
+      "seconds": 334,
+      "facts": "yes",
+      "policy": "no",
+      "note": "the agent didnt mention dhp1.6"
+    },
+    {
+      "id": "CASE-249e67076d",
+      "seconds": 32,
+      "facts": "yes",
+      "policy": "no",
+      "note": "the agent didnt mention dhp-4.4"
+    },
+    {
+      "id": "CASE-c28208c985",
+      "seconds": 61,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-8f0b3cb56c",
+      "seconds": 55,
+      "facts": "yes",
+      "policy": "no",
+      "note": "it should await merchant"
+    },
+    {
+      "id": "CASE-e67373e1c0",
+      "seconds": 23,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a927b1b121",
+      "seconds": 16,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-4b033f7788",
+      "seconds": 67,
+      "facts": "yes",
+      "policy": "no",
+      "note": "he made a small mistake he shouldnt write the amount 424.74"
+    },
+    {
+      "id": "CASE-616c24d5da",
+      "seconds": 22,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-d721e5c238",
+      "seconds": 17,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-d2fdc33119",
+      "seconds": 99,
+      "facts": "yes",
+      "policy": "no",
+      "note": "he made the wrong decision "
+    },
+    {
+      "id": "CASE-85d09aa0e0",
+      "seconds": 21,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-a975572db8",
+      "seconds": 46,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-0641d53c49",
+      "seconds": 17,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    },
+    {
+      "id": "CASE-17f2108cf4",
+      "seconds": 1256,
+      "facts": "yes",
+      "policy": "no",
+      "note": "he shouldnt refund it should await"
+    },
+    {
+      "id": "CASE-a0f2a0bfab",
+      "seconds": 17,
+      "facts": "yes",
+      "policy": "yes",
+      "note": ""
+    }
+  ],
+  "final": {
+    "alone": "yes"
+  },
+  "finished_at": "2026-12-21T12:38:06.549Z"
+}
