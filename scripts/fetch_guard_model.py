@@ -2,8 +2,10 @@
 
 python -m scripts.fetch_guard_model [folder]
 
-Wolf Defender Edge v2.2 by Patronus Studio, Apache-2.0, int8 ONNX (58 MB). The hashes were taken from the
-publisher's quantization manifest and from the files of the v2.2 tag. A file that does not match is deleted.
+Wolf Defender Edge v2.2 by Patronus Studio, Apache-2.0, weight-only int8 ONNX (64 MB). This is the x86 file:
+the standard int8 one calls every text an attack on processors without VNNI (docs/rca/0002). The hashes were
+taken from the publisher's quantization manifest and from the files of the v2.2 tag. A file that does not
+match is deleted.
 """
 
 import hashlib
@@ -15,8 +17,8 @@ import httpx
 REPO = "https://huggingface.co/patronus-studio/wolf-defender-prompt-injection-edge/resolve/v2.2/"
 FILES = {
     "model.onnx": (
-        "onnx/int8_int4_embeddings/model.onnx",
-        "05bf55cfcb2c858be4f9eae1d4e6b25bc7d8f6cc83c101f380c4ecb603bf5e53",
+        "onnx/int8_int4_embeddings_x86_weight_only/model.onnx",
+        "94068c581c389ea3f1bbe0231d8e6e135793b2a19f725b54207684962f8fd2a8",
     ),
     "tokenizer.json": (
         "tokenizer.json",

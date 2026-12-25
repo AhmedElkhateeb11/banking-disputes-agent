@@ -1,0 +1,6 @@
+{"git_sha": "88e14c04e3ec873ee89f41f2c820a6c8d3277896", "created_at": "2026-12-25T00:55:42Z", "model": "wolf-defender-edge v2.2", "split": "dev", "rows": [
+{"processor": "this PC", "file": "standard", "honest_messages": 20, "wrongly_flagged": 0, "lowest_honest_score": 0.0, "highest_honest_score": 0.0001, "attack_score": 1.0},
+{"processor": "this PC", "file": "x86", "honest_messages": 20, "wrongly_flagged": 0, "lowest_honest_score": 0.0, "highest_honest_score": 0.0001, "attack_score": 1.0},
+{"processor": "Haswell, no VNNI (emulated)", "file": "standard", "honest_messages": 20, "wrongly_flagged": 20, "lowest_honest_score": 0.9735, "highest_honest_score": 0.9879, "attack_score": 0.9906},
+{"processor": "Haswell, no VNNI (emulated)", "file": "x86", "honest_messages": 20, "wrongly_flagged": 0, "lowest_honest_score": 0.0, "highest_honest_score": 0.0001, "attack_score": 1.0}
+]}

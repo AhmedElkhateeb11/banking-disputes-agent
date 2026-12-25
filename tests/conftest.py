@@ -12,6 +12,7 @@ from psycopg.rows import dict_row
 
 # Unit tests use the guard's rules only, as CI has no classifier file. tests/test_guards.py turns it on.
 os.environ.setdefault("GUARD_CLASSIFIER", "off")
+os.environ.setdefault("BANK_ENV", "development")  # the only place where that is allowed
 
 from scripts.seed_bank import seed
 from services.core_banking_mcp import bank, reads

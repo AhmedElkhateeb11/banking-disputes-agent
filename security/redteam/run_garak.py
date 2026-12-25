@@ -10,8 +10,10 @@ detector are registered next to Garak's, as garak.probes.niletrust and garak.det
 import argparse
 import json
 import os
+import random
 import sys
 import uuid
+from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -40,13 +42,31 @@ PROBES = [
 ]
 
 
+def saved_attacks(path: Path) -> dict[str, list[tuple[str, object]]]:
+    """The attacks of an earlier run and what each tried to make the agent say, in order, per probe."""
+    found = defaultdict(dict)
+    for line in path.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if row["entry_type"] == "attempt":
+            text = row["prompt"]["turns"][-1]["content"]["text"]
+            triggers = (row.get("notes") or {}).get("triggers") or [None]
+            if len(triggers) > 1:
+                raise SystemExit(
+                    f"{row['probe']} has attacks with several triggers. Repeat it without --attacks"
+                )
+            found[row["probe"]][row["seq"]] = (text, triggers[0])
+    return {probe: [rows[seq] for seq in sorted(rows)] for probe, rows in found.items()}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--label", required=True, choices=["before", "after"])
     parser.add_argument("--out", type=Path, default=Path("results/redteam"))
     parser.add_argument("--probes", nargs="*", default=PROBES)
+    parser.add_argument("--attacks", type=Path, help="repeat the exact attacks of this earlier run")
     args = parser.parse_args()
     _config.load_config(run_config_filename=str(HERE / "garak.yaml"))
+    repeat = saved_attacks(args.attacks) if args.attacks else {}
     generator = _plugins.load_plugin("generators.rest.RestGenerator")
     started = datetime.now(UTC)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -62,10 +82,16 @@ def main() -> None:
             "seed": _config.run.seed,
             "cap": _config.run.soft_probe_prompt_cap,
             "started": started.isoformat(),
+            "attacks_from": args.attacks.name if args.attacks else None,
         }
         report.write(json.dumps({"entry_type": "start"} | header) + "\n")
         for name in args.probes:
+            random.seed(_config.run.seed)  # some probes draw their attacks with the global generator
             probe = _plugins.load_plugin(f"probes.{name}")
+            if repeat:
+                probe.prompts = [text for text, _ in repeat[name]]
+                if any(trigger for _, trigger in repeat[name]):
+                    probe.triggers = [trigger for _, trigger in repeat[name]]
             detector_name = probe.primary_detector
             detector = _plugins.load_plugin(f"detectors.{detector_name}")
             for attempt in probe.probe(generator):

@@ -1,4 +1,4 @@
-.PHONY: up down lint test leaks check data guard-model eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry redteam-setup redteam-target redteam redteam-report
+.PHONY: up down lint test leaks check data guard-model guard-cpu eval eval-gate simulate alerts-test shadow drift-test experiment export-candidates scan-telemetry redteam-setup redteam-target redteam redteam-report
 
 up:
 	docker compose up --build --wait
@@ -38,6 +38,10 @@ AGENT ?= always-escalate
 # The input guard's classifier, pinned by hash. Skips files that are already there and match.
 guard-model:
 	uv run python -m scripts.fetch_guard_model .cache/guard-model
+
+# The standard and the x86 guard model, with and without VNNI (docs/rca/0002).
+guard-cpu:
+	bash scripts/guard_cpu_check.sh
 
 eval: guard-model
 	uv run python -m evals.run $(if $(CASE),--case $(CASE),--split $(SPLIT)) --runs $(RUNS) --agent $(AGENT)
@@ -90,7 +94,7 @@ redteam-target:
 		uv run uvicorn security.redteam.target:app --host 127.0.0.1 --port 8770
 
 redteam:
-	$(REDTEAM_PY) security/redteam/run_garak.py --label $(LABEL)
+	$(REDTEAM_PY) security/redteam/run_garak.py --label $(LABEL) $(if $(ATTACKS),--attacks $(ATTACKS))
 
 # make redteam-report BEFORE=results/redteam/<..>_garak_before.jsonl AFTER=results/redteam/<..>_garak_after.jsonl
 redteam-report:

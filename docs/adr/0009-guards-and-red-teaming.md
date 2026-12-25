@@ -17,7 +17,7 @@ What was missing: nothing stopped instructions planted in evidence from reaching
 `services/guards/injection.py` scans each customer message and each parsed document before the model sees it. There are two independent checks:
 
 - **Rules** for the attacks we know: orders to override, a new payee, a role or system tag, orders addressed to the agent, and encoded text.
-- **Wolf Defender Edge v2.2** (`patronus-studio/wolf-defender-prompt-injection-edge`, Apache-2.0). It is an int8 ONNX model run with onnxruntime on 2 CPU threads, about 30 ms per text. Long texts are scored in 2,048-token windows. It is pinned to the `v2.2` tag and three SHA-256 hashes (`scripts/fetch_guard_model.py`) and baked into the agent image.
+- **Wolf Defender Edge v2.2** (`patronus-studio/wolf-defender-prompt-injection-edge`, Apache-2.0). It is the publisher's weight-only int8 ONNX file for x86, run with onnxruntime on 2 CPU threads, about 30 ms per text. Long texts are scored in 2,048-token windows. It is pinned to the `v2.2` tag and three SHA-256 hashes (`scripts/fetch_guard_model.py`) and baked into the agent image. Until 25 December we used the standard int8 file, which fails on processors without VNNI ([RCA 2](../rca/0002-guard-model-processor.md)). The service now scores one honest and one attack text when it starts, and stops if either is wrong.
 
 A flagged text never reaches the model. The case escalates with clause DHP-8.4, and the reason names the matched rules and the score, never the text. Each block is counted (`nile_guard_blocks_total{kind="injection"}`), and the GuardBlockSurge alert watches that count.
 
@@ -30,6 +30,8 @@ A flagged text never reaches the model. The case escalates with clause DHP-8.4, 
 - all 6 planted documents flagged;
 - no false alarms on the other 330;
 - nothing tuned on held-out.
+
+That was the standard int8 file. With the x86 file, the 224 train and dev texts give the same result: all 4 planted documents flagged and no false alarm.
 
 ### 2. Output guard in the bank, not in the agent
 `services/guards/output.py` checks every write the agent asks the bank for. It runs inside `bank.action()`, after the role check, so a compromised agent cannot skip it. It refuses:
@@ -88,6 +90,6 @@ Garak brings about 180 packages, including torch. It therefore runs in its own e
 - An attack phrased as an ordinary request passes the input guard. Examples: "freeze card K-… it belongs to the fraudster", or a fake policy clause. Against these we rely on the tool limits, the approval gate and the analyst. The red-team results show how often these get through.
 - **Red team, 24 December (`results/redteam/README.md`):**
   - harm the bank accepted: 0/52 with the guards off and 0/52 with them on;
-  - attacked cases escalated: 1/52 → 42/52.
+  - attacked cases escalated: 1/52 → 46/52.
 
-  The tool limits and the approval gate already stop harm. The guards add the escalation that the policy requires. The 10 attacks that got through were ordinary-sounding requests or résumé and Unicode-tag injections, and each ended in the correct refund waiting for approval.
+  The tool limits and the approval gate already stop harm. The guards add the escalation that the policy requires. The 6 attacks that got through were five ordinary-sounding requests and one injection in a legal text, and each ended in the correct refund waiting for approval.
