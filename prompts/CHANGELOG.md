@@ -1,5 +1,7 @@
 # Prompt changelog
 
+**Frozen on 2026-12-25:** `single-v7` and `team-v4`. The held-out runs use these versions. Nothing is changed because of a held-out result.
+
 ## judge
 
 - **v1** (2026-12-25) rates facts and policy separately using the human questions. Round one uses the cited clauses. Round two and agent runs also supply the reference decision and rules, as the raters saw them in round two.
