@@ -125,3 +125,12 @@ The rules beat the agent here. The splits hold the same 51 scenarios with other 
 - Both cases count as solved only because giving up means escalating, which was the expected answer.
 - Four cases share the GPU, so latency and cost per case are higher than for one case alone.
 - ESC-020 expects the type `DUP`, which nothing in the case shows. The label needs a fix.
+
+## Gemma against Qwen, 26 December 2026
+
+| File | Model | Dev solved | Forbidden proposals | p50 / p95 |
+|---|---|---|---|---|
+| `20261225T114727464025Z_dev_evals-live-single.json` | Qwen3.5-9B | 56 of 67 (84%) | 3% | 65 / 100 s |
+| `20261226T053850194261Z_dev_evals-live-single.json` | Gemma 4 12B | 41 of 67 (61%) | 10% | 83 / 138 s |
+
+Same prompt, same T4, one run each. [ADR 0013](../../docs/adr/0013-model-comparison.md) has the full table and what makes the comparison uneven.

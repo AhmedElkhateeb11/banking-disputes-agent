@@ -65,7 +65,7 @@ Database rules keep a case to its own customer's rows. An approval is for one ex
 
 ## Models
 
-Everything runs on open models: Qwen3.5-9B for the agent, Gemma 4 12B for the comparison and gpt-oss-20b as the judge. Files and server are pinned in `config/models.yaml` ([ADR 0005](adr/0005-model-serving.md)). Every answer is saved with a key made from the model, the prompt and the settings, so any reported run repeats without a GPU ([ADR 0002](adr/0002-response-cache.md)).
+Everything runs on open models: Qwen3.5-9B for the agent, Gemma 4 12B for the comparison and gpt-oss-20b as the judge. Qwen solved 56 of 67 development cases, Gemma 41 ([ADR 0013](adr/0013-model-comparison.md)). Files and server are pinned in `config/models.yaml` ([ADR 0005](adr/0005-model-serving.md)). Every answer is saved with a key made from the model, the prompt and the settings, so any reported run repeats without a GPU ([ADR 0002](adr/0002-response-cache.md)).
 
 ## More
 

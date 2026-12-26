@@ -48,6 +48,7 @@ line behind each target in the `Makefile` also runs directly in PowerShell.
 | The same without Reflexion, 1 run | 55 of 67 | the same with `AGENT_WITHOUT=reflexion RUNS=1` | [run](results/eval/20261225T202255625825Z_heldout_evals-live-single.json) |
 | Fixed rules, held-out | 37 of 67 | `make eval SPLIT=heldout AGENT=evals.live:rules` | [run](results/eval/20261225T180227362693Z_heldout_evals-live-rules.json) |
 | Single agent v7, dev | 56 of 67 | `GPU_NAME=T4 make eval AGENT=evals.live:single` | [run](results/eval/20261225T180104142216Z_dev_evals-live-single.json) |
+| The same with Gemma 4 12B, dev | 41 of 67 | `MODEL_NAME=gemma GPU_NAME=T4 make eval AGENT=evals.live:single` | [run](results/eval/20261226T053850194261Z_dev_evals-live-single.json), [comparison](docs/adr/0013-model-comparison.md) |
 | Three-agent team v4, dev | 42 of 67 | `GPU_NAME=T4 make eval AGENT=evals.live:team` | [run](results/eval/20261225T180130295890Z_dev_evals-live-team.json) |
 | Scenarios S1 to S5 against their targets | 3 of 8 checks met | `make scenarios RESULTS=<held-out run>` | [run](results/scenarios/20261225T232047003997Z_heldout_evals-live-single.json) |
 | LLM judge against people, policy / facts (kappa) | 0.64 / −0.04 | `make judge-validate ROUND=2` | [run](results/judge/20261225T162353513319Z_round2.json) |
