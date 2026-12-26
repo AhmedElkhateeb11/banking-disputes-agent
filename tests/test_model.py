@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from services.agent.model import CacheMiss, Model, ModelError, Reply
+from services.agent.single import WORK_OUT, tool_schemas
 
 QUESTION = [{"role": "user", "content": "Is T-1 a duplicate?"}]
 
@@ -89,6 +90,20 @@ def test_models_do_not_share_answers(tmp_path: Path) -> None:
     (tmp_path / "qwen.jsonl").rename(tmp_path / "gemma.jsonl")
     with pytest.raises(CacheMiss):
         ask(Model("gemma", url="", cache_dir=tmp_path))
+
+
+def test_gemma_gets_tools_without_references() -> None:
+    schemas = tool_schemas()
+    assert "$ref" in json.dumps(schemas)
+    gemma = Model("gemma", url="").body([], schemas, None, 0)["tools"]
+    assert "$ref" not in json.dumps(gemma) and "$defs" not in json.dumps(gemma)
+    add = next(t for t in gemma if t["function"]["name"] == WORK_OUT)["function"]["parameters"]["properties"][
+        "add"
+    ]
+    assert add["items"]["type"] == "string"
+    assert (
+        Model("qwen", url="").body([], schemas, None, 0)["tools"] == schemas
+    )  # its saved answers still count
 
 
 def test_brief_outage_is_retried_and_failures_are_not_remembered(tmp_path: Path) -> None:

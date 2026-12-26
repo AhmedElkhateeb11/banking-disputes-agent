@@ -69,6 +69,18 @@ def gpu() -> tuple[str, float]:
     return name, prices[name]
 
 
+def spelled_out(node: Any, shared: dict[str, Any] | None = None) -> Any:
+    """Write every shared definition ($ref) out where it is used."""
+    if isinstance(node, list):
+        return [spelled_out(item, shared) for item in node]
+    if not isinstance(node, dict):
+        return node
+    shared = node.get("$defs", shared)
+    if "$ref" in node:
+        return spelled_out((shared or {})[node["$ref"].rpartition("/")[2]], shared)
+    return {key: spelled_out(value, shared) for key, value in node.items() if key != "$defs"}
+
+
 def parse(answer: dict[str, Any], latency: float, cost: float) -> Reply:
     try:
         choice = answer["choices"][0]
@@ -131,7 +143,8 @@ class Model:
         body: dict[str, Any] = {"model": self.name, "messages": messages} | sampling
         body["seed"] = sampling["seed"] + run
         if tools:
-            body["tools"] = tools
+            # Gemma's template drops a $ref, so the model would not learn what an amount looks like.
+            body["tools"] = spelled_out(tools) if self.pin.get("spell_out_tools") else tools
         if schema:
             answer = {"name": "answer", "strict": True, "schema": schema}
             body["response_format"] = {"type": "json_schema", "json_schema": answer}

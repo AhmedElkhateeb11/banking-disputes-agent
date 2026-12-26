@@ -27,6 +27,7 @@ models:
     bytes: 6975879296
     sha256: 93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b
     quantization: QAT-Q4_0
+    spell_out_tools: true  # its chat template does not resolve $ref in tool descriptions
     context: 65536
     parallel: 4
   gpt-oss:
