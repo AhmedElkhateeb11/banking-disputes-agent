@@ -104,7 +104,7 @@ def serve(name: str, engine: Path, weights: Path, model: dict[str, Any]) -> floa
     server = next(engine.rglob("llama-server"))
     command = [str(server), "-m", str(weights), "--alias", name, "--host", "127.0.0.1", "--port", str(PORT)]
     command += ["-ngl", "999", "-c", str(model["context"]), "-np", str(model["parallel"])]
-    command += ["--jinja", "--metrics"]
+    command += ["--jinja", "--metrics", *model.get("server_options", [])]
     libraries = {str(path.parent) for path in engine.rglob("*.so*")}
     environment = os.environ | {"LD_LIBRARY_PATH": ":".join([*sorted(libraries), "/usr/lib64-nvidia"])}
     started = time.monotonic()
