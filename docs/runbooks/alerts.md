@@ -31,6 +31,8 @@ Some sessions get a fault on one tool for that session's own customer, account, 
 
 Without a GPU (`MODEL_URL` unset) the agent answers from saved answers. A fault that reaches the model changes its question, and the agent then escalates because it has no saved answer. With a GPU the agent handles the fault itself.
 
+Which alerts a random storm fires depends on the seed. To show the tool alert for certain, break one tool completely, as in the [rehearsal](../rehearsal.md).
+
 ## The alerts
 
 ### ToolErrorRateHigh

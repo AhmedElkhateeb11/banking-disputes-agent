@@ -54,7 +54,7 @@ Both fail on both splits for proof of delivery that belongs to another order, tw
 The agent is justified for cases that need reading, not for all of them. Code should keep doing what it does better: dates, sums, limits and checks of the agent's decision. We have not built the hybrid, in which clear cases never reach a model.
 
 ## Third measurement, 25 December, held-out cases
-Both systems were finished before they saw these cases. Solved: rules 37 of 67, agent (`single-v7`) 55, 55 and 53 in three runs. On the first 51 cases it is 34 against 43 to 45, on the 16 harder ones 3 against 10.
+Both systems were finished before they saw these cases. Solved: rules 37 of 67, agent (`single-v7`) 55, 55, 53 and 52 in four runs. On the first 51 cases it is 34 against 43 to 45, on the 16 harder ones 3 against 9 or 10.
 
 20 of the rules' 30 failures are "no keyword matches a dispute type". The keywords were written while reading train and dev messages, and the held-out messages use other words. That is a real weakness of fixed keywords, and it is also easy to repair with a menu on the form. With the right type in every case the rules could reach at most 57. So the honest claim is: the agent understands wording that nobody prepared for, and it is better on cases that need reading. It is not better at the arithmetic.
 

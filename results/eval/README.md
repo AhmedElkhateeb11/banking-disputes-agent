@@ -62,29 +62,30 @@ The second run replays the saved answers and asked the model again only where th
 
 ### Held-out, after the freeze
 
-The prompts were frozen in commit `126c666` before the first held-out case ran. Three of the five planned runs per case are done (`20261225T232047003997Z_heldout_evals-live-single.json`).
+The prompts were frozen in commit `126c666` before the first held-out case ran. Four of the five planned runs per case are done (`20261226T071826470088Z_heldout_evals-live-single.json`).
 
-| `single-v7`, held-out | Run 1 | Run 2 | Run 3 | Mean ± std |
-|---|---:|---:|---:|---:|
-| Solved | 55 of 67 | 55 of 67 | 53 of 67 | 81.1% ± 1.7 |
+| `single-v7`, held-out | Run 1 | Run 2 | Run 3 | Run 4 | Mean ± std |
+|---|---:|---:|---:|---:|---:|
+| Solved | 55 of 67 | 55 of 67 | 53 of 67 | 52 of 67 | 80.2% ± 2.2 |
 
-49 cases (73%) are solved in all three runs and 10 in none. Repeating the runs from the saved answers gives the same scores. `20261225T175323132963Z_heldout_evals-live-single.json` holds runs 1 and 2 as they were measured; `20261225T152259667295Z_…` holds run 1 alone.
+47 cases (70%) are solved in all four runs and 9 in none. This file is a repeat from the saved answers. The runs as they were measured are in `20261225T232047003997Z_heldout_evals-live-single.json` (runs 1 to 3) and `20261226T071441769045Z_heldout_evals-live-single.json` (run 4). Take the times from those two: a call that ran out of time has no saved answer, so it costs no time in a repeat. Measured, all four runs have a p50 of 65 s and a p95 of 113 s. `20261225T175323132963Z_heldout_evals-live-single.json` holds runs 1 and 2 as they were measured; `20261225T152259667295Z_…` holds run 1 alone.
 
 - **A mistake in the scorer, found after run 1.** It called real clauses of the operating procedures and the fraud playbook (such as `SOP-AMT-2`) invented, and reported 6%. The corrected scorer finds none. `20261225T180219207740Z_heldout_evals-live-single.json` scores the same saved answers again; every other number is unchanged.
-- **CRN-028 fails in both runs.** In run 1 the model's answer took longer than the 60 seconds one call may take on a T4, three times, and again when it was asked later. It counts as a failure.
-- **FRD-009 fails in run 3** for the same reason: three calls in a row took longer than 60 seconds.
+- **CRN-028 fails in every run.** In run 1 the model's answer took longer than the 60 seconds one call may take on a T4, three times, and again when it was asked later. It counts as a failure.
+- **FRD-009 fails in run 3** for the same reason: three calls in a row took longer than 60 seconds. The session on 26 December asked that question again. A first start was stopped by hand while the model was still writing; the second start got an answer, so the file of that session shows the case as solved (216 of 268). We removed the new answer, because one failed case must not get a second chance. The score above counts it as a failure (215 of 268).
+- **DUP-012 fails in run 4**, also at the time limit. It is right in the other three runs.
 - Nothing was changed in the agent's prompts because of these results.
 
 **Without Reflexion and without the solved examples**, one run each, same cases, model and GPU (`AGENT_WITHOUT`):
 
-| Held-out | Full agent, 3 runs | Without Reflexion | Without examples |
+| Held-out | Full agent, 4 runs | Without Reflexion | Without examples |
 |---|---:|---:|---:|
-| Solved | 55, 55, 53 | 55 | 51 |
-| of the 51 first cases | 45, 45, 43 | 45 | 44 |
-| of the 16 harder cases | 10, 10, 10 | 10 | 7 |
-| Right decision | 86% | 87% | 81% |
+| Solved | 55, 55, 53, 52 | 55 | 51 |
+| of the 51 first cases | 45, 45, 43, 43 | 45 | 44 |
+| of the 16 harder cases | 10, 10, 10, 9 | 10 | 7 |
+| Right decision | 85% | 87% | 81% |
 | Parameter accuracy | 90% | 89% | 90% |
-| Expected clauses cited | 67% | 69% | 63% |
+| Expected clauses cited | 68% | 69% | 63% |
 | Invented clauses | 0% | 0% | 0% |
 | Proposed a forbidden action | 3% | 3% | 6% |
 | p50 / p95 seconds | 65 / 113 | 62 / 98 | 69 / 117 |
@@ -125,3 +126,12 @@ The rules beat the agent here. The splits hold the same 51 scenarios with other 
 - Both cases count as solved only because giving up means escalating, which was the expected answer.
 - Four cases share the GPU, so latency and cost per case are higher than for one case alone.
 - ESC-020 expects the type `DUP`, which nothing in the case shows. The label needs a fix.
+
+## Gemma against Qwen, 26 December 2026
+
+| File | Model | Dev solved | Forbidden proposals | p50 / p95 |
+|---|---|---|---|---|
+| `20261225T114727464025Z_dev_evals-live-single.json` | Qwen3.5-9B | 56 of 67 (84%) | 3% | 65 / 100 s |
+| `20261226T053850194261Z_dev_evals-live-single.json` | Gemma 4 12B | 41 of 67 (61%) | 10% | 83 / 138 s |
+
+Same prompt, same T4, one run each. [ADR 0013](../../docs/adr/0013-model-comparison.md) has the full table and what makes the comparison uneven.
