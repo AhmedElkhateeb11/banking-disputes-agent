@@ -2,6 +2,8 @@
 
 An agentic workbench that helps the analysts of NileTrust, a fictional bank, investigate disputed card transactions. All data is synthetic.
 
+**Report and slides:** [PDF](docs/report/report.pdf), [PowerPoint](docs/report/slides.pptx)
+
 **Status:** complete system: one-agent and three-agent versions, policy search, approval gates, analyst workbench, guards, monitoring, traffic simulator and evals. See the [use case](docs/use_case.md), the [architecture](docs/architecture.md), the [decisions](docs/adr/) and the [root-cause analyses](docs/rca/).
 
 ## Run it
@@ -17,6 +19,11 @@ No configuration is required. To set your own database password before the first
 The analysts' screen is at http://127.0.0.1:8501. The local passcode is `local-analyst-only`; set
 `ANALYST_PASSCODE` in `.env` for anything else. The case list is empty until cases are opened.
 `.\scripts\human\session.ps1` opens five example cases.
+
+The five demo checks were rehearsed from a fresh clone: [what was done and what happened](docs/rehearsal.md).
+If the first build runs out of memory, run `docker compose build ui` by itself, then `docker compose up --build --wait` again.
+
+![The workbench: a fraud case with two actions waiting for approval](docs/img/workbench.png)
 
 ## Check it
 Needs [uv](https://docs.astral.sh/uv/).
@@ -78,7 +85,7 @@ To add a situation, add a function to `scripts/worldgen/scenarios.py` and regene
 uv run python -m evals.run --split dev --agent always-escalate
 uv run python -m evals.run --case path/to/new_case.json --agent package.module:function
 ```
-`make eval CASE=...` does the same. Each run writes a file to `results/eval/` with the git SHA, model, prompt version, seed and every tool call. Use `--split heldout` only for numbers that will be reported. `evals/score.py` defines each metric.
+`make eval CASE=...` does the same. Without a GPU a new case has no saved answer, so the agent runs, cannot reach a model, and hands the case to an analyst. Two examples are in `evals/examples/`. Each run writes a file to `results/eval/` with the git SHA, model, prompt version, seed and every tool call. Use `--split heldout` only for numbers that will be reported. `evals/score.py` defines each metric.
 
 ### Evaluate the single agent
 

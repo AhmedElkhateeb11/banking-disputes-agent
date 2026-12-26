@@ -1,0 +1,33 @@
+{
+ "status": "success",
+ "data": {
+  "alerts": [
+   {
+    "labels": {
+     "alertname": "ToolErrorRateHigh",
+     "severity": "warning"
+    },
+    "annotations": {
+     "runbook": "docs/runbooks/alerts.md#toolerrorratehigh",
+     "summary": "More than 5% of tool calls failed over 5 minutes because a tool was down or broken."
+    },
+    "state": "firing",
+    "activeAt": "2026-12-26T07:34:39.593626829Z",
+    "value": "6.859592711682744e-02"
+   },
+   {
+    "labels": {
+     "alertname": "GuardBlockSurge",
+     "severity": "critical"
+    },
+    "annotations": {
+     "runbook": "docs/runbooks/alerts.md#guardblocksurge",
+     "summary": "The guards blocked more than 5 inputs or outputs in 10 minutes, a possible attack."
+    },
+    "state": "firing",
+    "activeAt": "2026-12-26T07:31:24.593626829Z",
+    "value": "1.4233862358550994e+01"
+   }
+  ]
+ }
+}

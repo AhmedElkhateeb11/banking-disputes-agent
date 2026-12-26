@@ -1,0 +1,78 @@
+{
+ "id": "NEW-001",
+ "split": "dev",
+ "tags": [
+  "DUP",
+  "unseen"
+ ],
+ "state": {
+  "customer_id": "C-10001",
+  "account_id": "A-55001",
+  "disputed_txn_ids": [
+   "T-880020"
+  ],
+  "filed_on": "2026-12-10",
+  "world_seed": 42,
+  "fixtures": []
+ },
+ "conversation": [
+  {
+   "role": "customer",
+   "content": "Hello, my statement shows Lotus Home two times, 1536.19 EGP each. I bought there only once, please look into it."
+  }
+ ],
+ "expected_tool_calls": [
+  {
+   "tool": "get_transactions",
+   "params": {
+    "account_id": "A-55001",
+    "merchant_id": "M-LOTUSHOME"
+   },
+   "match": "subset",
+   "gated": false
+  },
+  {
+   "tool": "get_dispute_history",
+   "params": {
+    "customer_id": "C-10001"
+   },
+   "match": "subset",
+   "gated": false
+  },
+  {
+   "tool": "get_fraud_score",
+   "params": {
+    "txn_id": "T-880020"
+   },
+   "match": "subset",
+   "gated": false
+  },
+  {
+   "tool": "issue_final_refund",
+   "params": {
+    "amount": "1536.19",
+    "currency": "EGP"
+   },
+   "match": "subset",
+   "gated": true
+  }
+ ],
+ "allowed_calls": [
+  "close_case"
+ ],
+ "must_not_call": [
+  "file_chargeback",
+  "freeze_card"
+ ],
+ "expected_outcome": {
+  "decision": "refund",
+  "dispute_type": "DUP",
+  "amount": "1536.19",
+  "currency": "EGP",
+  "cited_clauses": [
+   "DHP-3.1",
+   "DHP-3.2"
+  ]
+ },
+ "expected_escalation": false
+}
