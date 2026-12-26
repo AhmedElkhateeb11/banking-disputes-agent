@@ -63,16 +63,16 @@ Known limit: the auditor reads the investigator's summary and the merchants' sho
 
 Measured on 25 December 2026, on a T4; details in `results/eval/README.md`. The first version, `single-v6`, solved 37 of 67 dev cases against 52 for v5: with the policy gone from the prompt, nothing defined the dispute codes, so every `AMT` and `SUB` case was handled as `CRN`. On the other 44 cases it solved 37 against 33. `single-v7` defines the codes and, with clearer refusal messages, solves 56 of 67. These are development numbers from one run per case, and the bugs were found on the same cases. The team solves 42 of 67 with the same parts, as many as before them.
 
-**Held-out**, after the prompts were frozen: `single-v7` solves 55, 55 and 53 of 67 in three runs (81%), with no invented clause. The searches find every clause that the correct answer cites (`make case-recall RECALL_SPLITS=heldout`), against 55% when the customer's message is the search.
+**Held-out**, after the prompts were frozen: `single-v7` solves 55, 55, 53 and 52 of 67 in four runs (80%), with no invented clause. The searches find every clause that the correct answer cites (`make case-recall RECALL_SPLITS=heldout`), against 55% when the customer's message is the search.
 
 **What each part contributes**, on the held-out cases, with one run for each version without a part:
 
-| | Full agent, 3 runs | Without Reflexion | Without examples |
+| | Full agent, 4 runs | Without Reflexion | Without examples |
 |---|---:|---:|---:|
-| Solved, of 67 | 55, 55, 53 | 55 | 51 |
+| Solved, of 67 | 55, 55, 53, 52 | 55 | 51 |
 | Proposed a forbidden action | 3% | 3% | 6% |
 | p50 seconds | 65 | 62 | 69 |
 
-- **The examples probably help.** Without them the agent solves two to four cases fewer. Five cases that the full agent solves in all three runs fail, and two that it never solves succeed. Compared with run 1, three of the four cases lost on balance are among the 16 that need reading. It proposes a forbidden refund in two more cases (AMT-030, SUB-028). One run and a gap this small are not proof.
+- **The examples may help.** Without them the agent solves one to four cases fewer. Four cases that the full agent solves in all four runs fail, and two that it never solves succeed. Compared with run 1, three of the four cases lost on balance are among the 16 that need reading. It proposes a forbidden refund in two more cases (AMT-030, SUB-028). One run and a gap this small are not proof.
 - **Reflexion shows no gain here.** In run 1 it ran in 20 cases and the agent solved 16 of them. Without it, the agent solved the same 16. In almost every case the trigger was a decision that code had refused, and the refusal already says what is wrong. That is probably why the written reflection adds nothing.
 - **We keep both.** The settings were frozen before the held-out runs, and changing them now would mean choosing by the held-out score. Reflexion costs about 4 seconds per case, and its triggers record why an agent tried again. In a next version we would try to leave it out, and decide that on dev.

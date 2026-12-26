@@ -43,14 +43,14 @@ line behind each target in the `Makefile` also runs directly in PowerShell.
 | Policy search, 44 questions (hybrid) | recall@1 / 3 / 5: 0.74 / 0.90 / 0.91 | `make retrieval-eval` | [run](results/retrieval/20261224T214013Z_retrieval.json) |
 | Clauses that the agent's searches find, train and dev / held-out | 100% / 100% | `make case-recall`, with `RECALL_SPLITS=heldout` | [train and dev](results/retrieval/20261225T022818Z_cases_train_dev.json), [held-out](results/retrieval/20261225T180230Z_cases_heldout.json) |
 | Fixed rules, dev | 52 of 67 | `make eval AGENT=evals.live:rules` | [run](results/eval/20261220T174456914205Z_dev_evals-live-rules.json) |
-| **Single agent v7, held-out, 3 runs per case** | **81% (55, 55 and 53 of 67)** | `GPU_NAME=T4 make eval SPLIT=heldout RUNS=3 AGENT=evals.live:single` | [run](results/eval/20261225T232047003997Z_heldout_evals-live-single.json) |
+| **Single agent v7, held-out, 4 runs per case** | **80% (55, 55, 53 and 52 of 67)** | `GPU_NAME=T4 make eval SPLIT=heldout RUNS=4 AGENT=evals.live:single` | [run](results/eval/20261226T071826470088Z_heldout_evals-live-single.json) |
 | The same without the solved examples, 1 run | 51 of 67 | the same with `AGENT_WITHOUT=exemplars RUNS=1` | [run](results/eval/20261225T215351562567Z_heldout_evals-live-single.json) |
 | The same without Reflexion, 1 run | 55 of 67 | the same with `AGENT_WITHOUT=reflexion RUNS=1` | [run](results/eval/20261225T202255625825Z_heldout_evals-live-single.json) |
 | Fixed rules, held-out | 37 of 67 | `make eval SPLIT=heldout AGENT=evals.live:rules` | [run](results/eval/20261225T180227362693Z_heldout_evals-live-rules.json) |
 | Single agent v7, dev | 56 of 67 | `GPU_NAME=T4 make eval AGENT=evals.live:single` | [run](results/eval/20261225T180104142216Z_dev_evals-live-single.json) |
 | The same with Gemma 4 12B, dev | 41 of 67 | `MODEL_NAME=gemma GPU_NAME=T4 make eval AGENT=evals.live:single` | [run](results/eval/20261226T053850194261Z_dev_evals-live-single.json), [comparison](docs/adr/0013-model-comparison.md) |
 | Three-agent team v4, dev | 42 of 67 | `GPU_NAME=T4 make eval AGENT=evals.live:team` | [run](results/eval/20261225T180130295890Z_dev_evals-live-team.json) |
-| Scenarios S1 to S5 against their targets | 3 of 8 checks met | `make scenarios RESULTS=<held-out run>` | [run](results/scenarios/20261225T232047003997Z_heldout_evals-live-single.json) |
+| Scenarios S1 to S5 against their targets | 3 of 8 checks met | `make scenarios RESULTS=<held-out run>` | [run](results/scenarios/20261226T071826470088Z_heldout_evals-live-single.json) |
 | LLM judge against people, policy / facts (kappa) | 0.64 / −0.04 | `make judge-validate ROUND=2` | [run](results/judge/20261225T162353513319Z_round2.json) |
 | Attacks that cause harm, before / after the guards | 0 / 0 of 52 | `make redteam`, `make redteam-report` | [report](results/redteam/README.md) |
 | Attacked cases that reach an analyst, before / after | 1 / 46 of 52 | same | same |
